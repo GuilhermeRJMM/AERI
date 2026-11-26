@@ -38,7 +38,9 @@ def banco(monkeypatch):
     @contextmanager
     def conectar():
         with psycopg.connect(url, row_factory=dict_row) as con:
-            con.execute("SELECT set_config('search_path', %s, false)", (schema,))
+            con.execute("SELECT set_config('search_path', %s, true)", (schema,))
+            con.execute("SET LOCAL lock_timeout='3s'")
+            con.execute("SET LOCAL statement_timeout='15s'")
             yield con
 
     try:

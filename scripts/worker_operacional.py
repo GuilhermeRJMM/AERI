@@ -225,6 +225,12 @@ def main():
                                         backupCount=3, encoding="utf-8")):
         destino.setFormatter(formato)
         raiz_log.addHandler(destino)
+    try:
+        from backend.app.servicos.rtd_provisionamento import carregar_credencial
+        if carregar_credencial(instalacao=RAIZ):
+            logging.info('credencial_rtd_local carregada protecao=DPAPI_CurrentUser')
+    except Exception:
+        logging.error('credencial_rtd_local indisponivel; RTD aguardara configuracao, sem consumir envios')
     # Os nomes aceitos aqui espelham quem le de verdade: database.py aceita
     # POSTGRES_URL ou DATABASE_URL, e cifrador() aceita a chave dos contratos ou
     # a das buscas. Exigir so um nome reprovaria maquina bem configurada.
