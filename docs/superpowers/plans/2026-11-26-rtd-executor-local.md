@@ -50,7 +50,7 @@
 - [x] Trocar upload Blob por preparação local, confirmação e acompanhamento de job; preservar formulário e sequência de destinatários.
 - [x] Documentar pasta do IN, configuração, atualização e retomada segura.
 - [x] Verificar backend/Node, migração isolada e interface; revisão final e um passe de correções, se necessário.
-- [ ] Commit somente do escopo, atualizar executor com backup e publicar; verificar versão/saúde sem disparar notificações reais.
+- [x] Commit somente do escopo, atualizar executor com backup e publicar; verificar versão/saúde sem disparar notificações reais.
 
 ## Registro de execução
 
@@ -68,3 +68,4 @@
 - Ruling: não publicar nem substituir o executor sem sua configuração RTD — isso deixaria usuários com intenções que não poderiam ser processadas. Custo: publicação aguarda configuração da chave original que o Vercel não permite recuperar.
 - Verificação conjunta final: 170 testes aprovados, 9 subtestes, 1 skip (permissão de symlink no Windows); testes Node aprovados; rotas novas sem sessão retornam 401/403; git diff --check limpo.
 - Responsável informou não possuir mais o token original. Orientado a solicitar novo token à Central RTD e coordenar eventual revogação do anterior; não feita rotação, alteração de ambiente, instalação nem publicação.
+- Resolução posterior autorizada: reaproveitar o token do Vercel por provisionamento cifrado, autenticado, temporário e de uso único. Concluído conforme `2026-11-26-rtd-provisionamento-seguro.md`, sem solicitar/rotacionar token. Fluxo RTD local publicado junto ao commit `5568eab`; executor atualizado e ativo. 193 testes finais aprovados; GET real na Central validado, sem notificação real.

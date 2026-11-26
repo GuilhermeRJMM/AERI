@@ -31,8 +31,8 @@
 - [x] Testes RED para carregamento da credencial protegida sem substituir configuração explícita, falhas de transporte e consumo único.
 - [x] Implementar CLI sem segredos em argumentos/logs e integrar carregamento DPAPI ao worker.
 - [x] Revisão independente do conjunto; uma rodada RED→GREEN de correções importantes, se houver.
-- [ ] Verificar regressões PostgreSQL/Node, commit restrito, publicar, atualizar executor com backup, provisionar e validar somente leitura.
-- [ ] Conferir saúde/versão, configurações preservadas, presença do worker e ausência de novas notificações reais.
+- [x] Verificar regressões PostgreSQL/Node, commit restrito, publicar, atualizar executor com backup, provisionar e validar somente leitura.
+- [x] Conferir saúde/versão, configurações preservadas, presença do worker e ausência de novas notificações reais.
 
 ## Ledger
 
@@ -46,3 +46,9 @@
 - Verificação final pré-publicação: 193 testes aprovados, 9 subtestes, 1 skip (symlink sem permissão Windows); ambos os testes Node RTD aprovados; diff --check limpo.
 - Correção adicional no isolamento do harness PostgreSQL: search_path passa a SET LOCAL, com lock_timeout/statement_timeout. A execução anterior foi interrompida, seu schema exclusivo removido e as duas conexões do pool restauradas ao padrão public. Nova bateria passou em 48,63 s; consulta externa paralela confirmou schema public e site saudável. Nenhuma fixture usa tabelas operacionais.
 - Baseline operacional antes da implantação: 39 registros de tentativa de envio e 400 pedidos RTD. Nenhum POST à Central foi feito pela implementação ou pelos testes.
+- Publicado: commit de código `5568eabc26696bf9f3668e9035e209af1b71f062`, Vercel success. Saúde 200, JS local novo 200, rota de provisionamento somente POST (GET 405).
+- Instalação atualizada com `atualizar_executor.py`, 282 arquivos, motor preservado `2.2.1+0ceb31e9b9aa`, configurações preservadas e backup em `.tmp/atualizacoes/20261126T175528Z` da instalação.
+- Provisionamento real concluído: mesmo token já configurado no Vercel; envelope consumido e apagado, credencial DPAPI CurrentUser instalada, GET de cartórios validado. Nenhuma rotação de chave nem escrita na Central.
+- Tarefa reiniciada: log de carga DPAPI e presença RTD recente confirmados; outro processo do Python instalado também abriu a credencial. `.env` e `.env.buscas.local` mantêm alteração de 21/10/2026, sem gravação nesta tarefa.
+- Pós-validação: 39 envios e 400 pedidos (iguais ao baseline), zero schemas de testes restantes, conexão default em public, site saudável. Não foi realizado envio real para validar a operação final de notificação; foi validado com Central simulada e consulta real de leitura.
+- Task 2: complete. Sem achados menores adiados pelo revisor.
