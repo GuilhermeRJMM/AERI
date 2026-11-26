@@ -195,8 +195,9 @@ def executar_rotina_continua(nome, passo, parar, intervalo):
 
 
 def iniciar_sincronizadores(parar, intervalo):
+    from backend.app.servicos.rtd_executor_local import processar_rtd_local
     rotinas = []
-    for nome, passo in (("indice", ciclo_indexacao), ("movimentacoes", recuperar_movimentacoes)):
+    for nome, passo in (("indice", ciclo_indexacao), ("movimentacoes", recuperar_movimentacoes), ("rtd-local", processar_rtd_local)):
         rotina = threading.Thread(
             name=f"aeri-{nome}", target=executar_rotina_continua,
             args=(nome, passo, parar, intervalo), daemon=True,

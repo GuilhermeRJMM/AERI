@@ -618,7 +618,11 @@ def listar_envios(identificador: UUID,
     return {'envios': [_resumo_envio(item) for item in registros]}
 
 
-@router.post('/notificacoes', status_code=201, dependencies=[Depends(proteger_csrf)])
+def exigir_fluxo_local():
+    raise HTTPException(409, 'O envio agora é pelo executor local. Atualize a página e prepare o PDF novamente; consulte o histórico antes de reenviar.')
+
+
+@router.post('/notificacoes', status_code=201, dependencies=[Depends(proteger_csrf), Depends(exigir_fluxo_local)])
 async def enviar_notificacao_rtd(
     request: Request,
     usuario: str = Depends(exigir_permissao('alterar_intimacoes')),
@@ -700,6 +704,11 @@ async def enviar_notificacao_rtd(
             return {'ok': True, 'repetido': True, **_resumo_envio(existente)}
         raise HTTPException(409, 'Este envio já está em processamento ou precisa ser conferido na Central.') from None
 
+    return _concluir_envio_rtd(request, usuario, id_intimacao, registro_id, dados, ambiente, nome_arquivo, conteudo)
+
+
+def _concluir_envio_rtd(request, usuario, id_intimacao, registro_id, dados, ambiente, nome_arquivo, conteudo):
+    """Entrega compartilhada; o chamador já persistiu o marco ENVIANDO."""
     cliente = None
     try:
         cliente = ClienteRTD(ambiente=ambiente)
@@ -734,13 +743,24 @@ async def enviar_notificacao_rtd(
                 'falha', usuario, str(id_intimacao), {'estado': estado})
         raise HTTPException(502, f'{exc} A notificação ainda não foi enviada.') from None
 
-    with conectar() as con, con.cursor() as cur:
-        cur.execute('''UPDATE rtd_notificacao_envios_aeri SET arquivo_id=%s,alterado_em=NOW()
-            WHERE id=%s''', (arquivo_id, registro_id))
-    con.commit()
-
     try:
-        resposta = cliente.criar_notificacao(dados.para_api(arquivo_id))
+        if request is None:
+            from backend.app.servicos.rtd_executor_local import autorizacao_atual_cursor
+            with conectar() as con, con.cursor() as cur:
+                if not autorizacao_atual_cursor(cur, registro_id, ambiente, 'ENVIANDO'):
+                    raise HTTPException(409, 'Autorização de despacho encerrada. Confira o histórico e a Central.')
+                cur.execute('''UPDATE rtd_notificacao_envios_aeri SET arquivo_id=%s,alterado_em=clock_timestamp()
+                    WHERE id=%s AND estado='ENVIANDO' ''', (arquivo_id, registro_id))
+                # O lock impede um watchdog de anunciar INCERTO enquanto este
+                # processo ainda pode despachar. Queda de processo libera o lock.
+                resposta = cliente.criar_notificacao(dados.para_api(arquivo_id))
+                con.commit()
+        else:
+            with conectar() as con, con.cursor() as cur:
+                cur.execute('''UPDATE rtd_notificacao_envios_aeri SET arquivo_id=%s,alterado_em=NOW()
+                    WHERE id=%s''', (arquivo_id, registro_id))
+                con.commit()
+            resposta = cliente.criar_notificacao(dados.para_api(arquivo_id))
     except ErroRTD as exc:
         estado = 'INCERTO' if exc.resultado_incerto else 'RECUSADO'
         with conectar() as con, con.cursor() as cur:
@@ -748,7 +768,7 @@ async def enviar_notificacao_rtd(
                 WHERE id=%s''', (estado, str(exc)[:240], registro_id))
             registrar_auditoria_cursor(cur, request, 'rtd_notificacao_envio',
                 'incerto' if estado == 'INCERTO' else 'falha', usuario, str(id_intimacao), {'estado': estado})
-        con.commit()
+            con.commit()
         if estado == 'INCERTO':
             raise HTTPException(502, 'A Central não confirmou se recebeu a notificação. Confira o histórico no RTD antes de tentar novamente.') from None
         raise HTTPException(502, 'A Central recusou a notificação. Revise os dados antes de tentar novamente.') from None

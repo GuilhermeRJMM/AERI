@@ -3,6 +3,7 @@ import {baixarArquivo, escaparHtml, hojeLocal} from './util.js';
 import {temNovidadeRtd, ordenarNovidadesRtd, resumoRtd, detalhesRtd, carregarDocumentosRtd} from './rtd_intimacoes.js?v=20261103-marca-rgi-v1';
 import {abrirDocumentosIntimacao, iniciarDocumentosIntimacao} from './intimacao_documentos.js?v=20261103-folhas-v1';
 import {iniciarConsultaOficio, carregarConsultaOficio, limparConsultaOficio, statusOficioHtml} from './oficio_consultas.js?v=20261110-consulta-v1';
+import {prepararPdfLocal, enviarRtdLocal} from './rtd_local.js?v=20261126-executor-v1';
 
 let intimacoes = [];
 const intimacoesPendentes = new Set();
@@ -42,19 +43,10 @@ function opcoesJsonRtd(dados, signal) {
     return {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(dados), signal};
 }
 
-async function urlTemporariaRtd(uploadId, operacao, signal) {
-    return requisicaoAeri('/api/rtd-intimacoes/uploads/signed-url',
-        opcoesJsonRtd({upload_id:uploadId, operacao}, signal));
-}
-
 async function removerUploadRtd(upload = uploadRtdAtual) {
     if (!upload?.id) return;
     if (uploadRtdAtual?.id === upload.id) uploadRtdAtual = null;
-    try {
-        await urlTemporariaRtd(upload.id, 'delete');
-    } catch (_erro) {
-        // O varredor diário elimina uploads abandonados se a janela fechar sem rede.
-    }
+    // Preparações expiram em 24 h. Fechar o formulário nunca cancela um envio confirmado.
 }
 
 function novaChaveOperacaoRtd() {
@@ -463,6 +455,7 @@ function detalhesFaseInicial(item) {
         : '<li><span>Carregando histórico operacional…</span></li>';
     const envios = enviosRtdPorIntimacao.get(item.id) || [];
     const rotulosEnvio = {
+        AGUARDANDO_EXECUTOR: 'Confirmado · aguardando executor local',
         ENVIANDO: 'Envio em andamento', CRIADO: 'Enviado à Central',
         HOMOLOGACAO_OK: 'Teste aceito na homologação',
         CRIADO_REVISAR: 'Enviado · conferir protocolo e vínculo', INCERTO: 'Verificar na Central antes de reenviar',
@@ -742,30 +735,26 @@ async function extrairDocumentoRtdSelecionado(arquivoForcado = null) {
     }
     extracaoRtdEmCurso = true;
     document.getElementById('btn-confirmar-rtd-notificacao').disabled = true;
-    mostrarStatus('Enviando o PDF com segurança para leitura e envio ao RTD…');
+    mostrarStatus('Conferindo o PDF pelo executor local. O mesmo Documentos RTD.pdf precisa estar salvo na pasta deste IN.');
     let uploadConcluido = false;
     let etapaExtracao = 'iniciar o envio seguro do PDF';
     try {
         if (uploadAnterior) await removerUploadRtd(uploadAnterior);
-        etapaExtracao = 'registrar o PDF temporário no Analisador RGI';
-        const sessao = await requisicaoAeri('/api/rtd-intimacoes/uploads', opcoesJsonRtd({
-            intimacao_id:id, nome_arquivo:arquivo.name, tamanho:arquivo.size,
-        }, controlador.signal));
-        const upload = {id:sessao.upload_id, arquivo};
-        uploadRtdAtual = upload;
-        etapaExtracao = 'autorizar o envio ao armazenamento privado';
-        const autorizacao = await urlTemporariaRtd(upload.id, 'put', controlador.signal);
-        etapaExtracao = 'enviar o PDF ao armazenamento privado';
-        const respostaUpload = await fetch(autorizacao.url, {
-            method:'PUT', body:arquivo, signal:controlador.signal,
+        etapaExtracao = 'verificar o PDF pelo executor local';
+        const sessao = await prepararPdfLocal(requisicaoAeri, id, arquivo, {
+            signal:controlador.signal,
+            onStatus:dados => mostrarStatus(dados.executorAtivo === false
+                ? 'Aguardando o executor local. Deixe a máquina do executor ligada e com acesso à pasta do IN. Nenhuma notificação foi enviada.'
+                : 'Executor verificando o PDF e lendo os devedores e endereços…'),
         });
-        if (!respostaUpload.ok) throw new Error('O armazenamento não confirmou o envio. Tente selecionar o PDF novamente.');
+        const upload = {id:sessao.id, arquivo};
+        uploadRtdAtual = upload;
         uploadConcluido = true;
         arquivoRtdPendente = null;
         if (versao !== versaoExtracaoRtd || document.getElementById('rtd-envio-intimacao-id').value !== id
             || arquivoInput.files?.[0] !== arquivo) return;
         if (filaRtdDosOriginais) {
-            mostrarStatus('PDF enviado com segurança. Os devedores e endereços vieram dos documentos originais; confira-os antes de enviar ao RTD.');
+            mostrarStatus('PDF verificado pelo executor local. Os devedores e endereços vieram dos documentos originais; confira-os antes de enviar ao RTD.');
             return;
         }
         filaRtdSeparada = null;
@@ -774,12 +763,7 @@ async function extrairDocumentoRtdSelecionado(arquivoForcado = null) {
         document.getElementById('rtd-notificados-lista').replaceChildren();
         novoCampoNotificado();
         atualizarFilaRtd();
-        mostrarStatus('PDF recebido. Lendo os devedores e endereços…');
-        etapaExtracao = 'autorizar a leitura do PDF temporário';
-        const leitura = await urlTemporariaRtd(upload.id, 'get', controlador.signal);
-        etapaExtracao = 'extrair os devedores e endereços do PDF';
-        const dados = await requisicaoAeri(`/api/intimacoes/${id}/extrair-documento-rtd`,
-            opcoesJsonRtd({upload_id:upload.id, url_assinada:leitura.url}, controlador.signal));
+        const dados = sessao.dados;
         if (versao !== versaoExtracaoRtd || document.getElementById('rtd-envio-intimacao-id').value !== id
             || arquivoInput.files?.[0] !== arquivo) return;
         const pessoas = dados.devedores || [];
@@ -818,7 +802,7 @@ async function extrairDocumentoRtdSelecionado(arquivoForcado = null) {
                 arquivoRtdPendente = arquivo;
                 document.getElementById('btn-repetir-envio-pdf-rtd').hidden = false;
                 const motivo = falhaDeRede ? `A conexão falhou ao ${etapaExtracao}.` : erro.message;
-                mostrarStatus(`${motivo} O PDF ainda não foi guardado; por isso não pode ser anexado nem enviado ao RTD. Mantive o arquivo selecionado. Tente enviar o PDF novamente.`);
+                mostrarStatus(`${motivo} O PDF ainda não foi confirmado pelo executor; por isso não pode ser enviado ao RTD. Mantive o arquivo selecionado. Salve o mesmo PDF na pasta do IN e tente novamente.`);
             } else {
                 const motivo = falhaDeRede ? `A conexão falhou ao ${etapaExtracao}.` : erro.message;
                 mostrarStatus(`${motivo} O PDF já foi guardado e será anexado quando você confirmar o envio ao RTD. A leitura automática não terminou; confira e preencha os campos manualmente. A notificação ainda não foi enviada.`);
@@ -942,22 +926,21 @@ async function enviarNotificacaoRtd(evento) {
     status.textContent = 'Preparando o documento privado e solicitando a notificação à Central. Não feche esta janela.';
     let removerAoFinal = false;
     try {
-        const leitura = await urlTemporariaRtd(uploadRtdAtual.id, 'get');
-        status.textContent = 'Enviando o documento e solicitando a notificação à Central. Não feche esta janela.';
+        status.textContent = 'Envio confirmado na fila do executor. Aguardando a Central. Não confirme outro envio deste destinatário.';
         const dados = {
             intimacao_id:document.getElementById('rtd-envio-intimacao-id').value,
             chave_operacao:document.getElementById('rtd-envio-operacao-id').value,
             pedido,
-            upload_id:uploadRtdAtual.id,
-            url_assinada:leitura.url,
+            preparacao_id:uploadRtdAtual.id,
         };
-        const resultado = await requisicaoAeri('/api/rtd-intimacoes/notificacoes', opcoesJsonRtd(dados));
+        const resultado = await enviarRtdLocal(requisicaoAeri, dados);
         if (resultado.estado === 'CRIADO') {
             status.textContent = `Notificação enviada à Central. Protocolo: ${resultado.protocolo}.`;
         } else if (resultado.estado === 'HOMOLOGACAO_OK') {
             status.textContent = `Teste aceito pela Central de homologação. Protocolo: ${resultado.protocolo}. Não entrou na fila de produção.`;
         } else {
             status.textContent = `A Central respondeu, mas o Analisador RGI marcou o resultado para revisão. Protocolo: ${resultado.protocolo || 'não informado'}.`;
+            throw new Error(resultado.erro || 'Envio não concluído. Confira o histórico e a Central antes de qualquer nova tentativa.');
         }
         await carregarEnviosRtd(document.getElementById('rtd-envio-intimacao-id').value, true);
         await carregarIntimacoes();
