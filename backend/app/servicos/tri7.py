@@ -174,10 +174,15 @@ class ClienteTri7:
         """Retorna somente o caminho, sem consulta, credencial ou conteúdo."""
         return urlsplit(requisicao.full_url).path
 
+    @staticmethod
+    def _limite_resposta(requisicao: UrlRequest) -> int:
+        return (85_000_000 if urlsplit(requisicao.full_url).path ==
+                "/api/v1/imoveis/ged-documento" else TAMANHO_MAXIMO_RESPOSTA)
+
     def _ler_json_uma_vez(self, requisicao: UrlRequest) -> tuple[int, object]:
         inicio = time.perf_counter()
         # Limite ampliado somente no GED, que transporta o arquivo em base64.
-        limite = 85_000_000 if self._rota_segura(requisicao) == "/api/v1/imoveis/ged-documento" else TAMANHO_MAXIMO_RESPOSTA
+        limite = self._limite_resposta(requisicao)
         try:
             with self._abridor(requisicao, timeout=self.configuracao.timeout) as resposta:
                 conteudo = resposta.read(limite + 1)
@@ -471,5 +476,12 @@ def cliente_tri7() -> ClienteTri7:
     global _cliente_compartilhado
     with _trava_cliente:
         if _cliente_compartilhado is None:
-            _cliente_compartilhado = ClienteTri7()
+            provedor = os.getenv("TRI7_API_PROVIDER", "legada").strip().lower()
+            if provedor == "legada":
+                _cliente_compartilhado = ClienteTri7()
+            elif provedor == "hibrida":
+                from backend.app.servicos.tri7_v2 import ClienteTri7Hibrido
+                _cliente_compartilhado = ClienteTri7Hibrido()
+            else:
+                raise ConfiguracaoTri7Invalida("O provedor da integração Tri7 é inválido.")
         return _cliente_compartilhado
