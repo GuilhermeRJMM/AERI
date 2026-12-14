@@ -14,6 +14,7 @@ const catalogo = JSON.parse(fonte.stdout);
 const pendencia = 'requerimento-nao-apresentado';
 const idSolicitacao = '10000000-0000-4000-8000-000000000001';
 let exigeContato = true, novaNota = null, aprovada = false, salvas = 0;
+let expirou = false, geracoes = 0;
 const erros = [];
 
 async function preparar(b, podeSupervisionar) {
@@ -43,6 +44,7 @@ async function preparar(b, podeSupervisionar) {
         if (url.pathname === '/api/gerador-notas/consultar-protocolo') return json({titulo:'',protocolo:'999001'});
         if (url.pathname === '/api/gerador-notas/previa') return json({html:'<p>Prévia de teste</p>',faltando:[]});
         if (url.pathname === '/api/gerador-notas/gerar') {
+            geracoes++;
             const igual = JSON.stringify(req.postDataJSON()) === JSON.stringify(novaNota);
             if (exigeContato && !(aprovada && igual)) return json({detail:'A nota exige liberação da supervisão.'},409);
             return json({resumo_incluido:true, arquivo:'nota-teste.docx', conteudo:'UEsDBA==', nao_revisadas:[]});
@@ -50,13 +52,20 @@ async function preparar(b, podeSupervisionar) {
         if (url.pathname === '/api/gerador-notas/tratativa/solicitacoes') {
             if (req.method() === 'POST') {
                 assert.equal(req.headers()['x-csrf-token'], 'csrf-teste');
-                novaNota = req.postDataJSON();
-                return json({id:idSolicitacao,estado:'PENDENTE'});
+                const carga = req.postDataJSON();
+                if (JSON.stringify(carga) !== JSON.stringify(novaNota)) aprovada = false;
+                novaNota = carga;
+                return json({id:idSolicitacao,estado:aprovada?'APROVADA':'PENDENTE'});
             }
             return json(novaNota && !aprovada
                 ? [{id:idSolicitacao,usuario:'escrevente-teste',protocolo:'999001',pendencias:[pendencia]}] : []);
         }
         if (url.pathname.endsWith('/solicitacoes/'+idSolicitacao)) {
+            if (req.method() === 'GET') {
+                assert(!podeSupervisionar);
+                assert.equal(req.headers()['x-aeri-background'], '1');
+                return json({estado:expirou ? 'EXPIRADA' : aprovada ? 'APROVADA' : 'PENDENTE'});
+            }
             assert(podeSupervisionar);
             aprovada = req.postDataJSON().aprovar === true;
             return json({estado:'APROVADA'});
@@ -90,11 +99,11 @@ async function preparar(b, podeSupervisionar) {
         await editor.locator('[data-gn-exigencia="'+pendencia+'"]').check();
         await editor.locator('[data-gn-campo="tipo_requerimento"]').fill('atualização cadastral de teste');
         assert.match(await editor.locator('#gn-tratativa-texto').textContent(),/contato antes de emitir/);
-        await editor.locator('#gn-gerar').click();
-        await editor.getByText('A nota exige liberação da supervisão.').waitFor({state:'visible'});
-        assert(await editor.locator('#gn-modal').isHidden());
+        assert(await editor.locator('#gn-gerar').isDisabled(), 'DOCX deve ficar bloqueado antes da liberação');
         await editor.locator('#gn-solicitar-liberacao').click();
-        await editor.getByText(/Solicitação enviada/).waitFor({state:'visible'});
+        await editor.getByRole('button',{name:'Aguardando aprovação',exact:true}).waitFor({state:'visible'});
+        assert(await editor.locator('#gn-solicitar-liberacao').isDisabled());
+        assert(await editor.locator('#gn-gerar').isDisabled());
         const supervisor=await preparar(browser,true);
         await supervisor.locator('[data-gn-aba=tratativa]').click();
         await supervisor.getByText('Protocolo 999001').waitFor({state:'visible'});
@@ -103,13 +112,28 @@ async function preparar(b, podeSupervisionar) {
         await supervisor.locator('#gn-tratativa').screenshot({path:path.join(pasta,'supervisao.png')});
         await supervisor.getByRole('button',{name:'Liberar por 20 minutos'}).click();
         await supervisor.getByText(/Nenhuma solicitação aguardando/).waitFor({state:'visible'});
+        await editor.getByRole('button',{name:'Aprovação recebida',exact:true}).waitFor({state:'visible'});
+        assert(await editor.locator('#gn-gerar').isEnabled());
+        assert.equal(await editor.locator('#gn-titulo').inputValue(),'Averbação fictícia');
+        assert.equal(await editor.locator('#gn-protocolo').inputValue(),'999001');
+        assert.equal(await editor.locator('[data-gn-campo="tipo_requerimento"]').inputValue(),'atualização cadastral de teste');
+        assert.equal(geracoes,0,'aprovação não dispara um download');
         const download=editor.waitForEvent('download');
         await editor.locator('#gn-gerar').click();
         assert.equal((await download).suggestedFilename(),'nota-teste.docx');
         await editor.locator('#gn-modal-ok').click();
         await editor.locator('#gn-titulo').fill('Outro rascunho');
-        await editor.locator('#gn-gerar').click();
-        await editor.getByText('A nota exige liberação da supervisão.').waitFor({state:'visible'});
+        assert(await editor.locator('#gn-gerar').isDisabled());
+        assert(await editor.locator('#gn-solicitar-liberacao').isEnabled());
+        await editor.locator('#gn-titulo').fill('Averbação fictícia');
+        assert(await editor.locator('#gn-gerar').isDisabled());
+        // O mesmo pedido pode ser retomado sem novo registro no servidor.
+        await editor.locator('#gn-solicitar-liberacao').click();
+        await editor.getByRole('button',{name:'Aprovação recebida',exact:true}).waitFor({state:'visible'});
+        expirou = true;
+        await editor.getByText(/A liberação expirou/).waitFor({state:'visible'});
+        assert(await editor.locator('#gn-gerar').isDisabled());
+        assert(await editor.locator('#gn-solicitar-liberacao').isEnabled());
         await supervisor.locator('#gn-tratativa-filtro').fill('Requerimento não apresentado');
         await supervisor.locator('[data-gn-regra="'+pendencia+'"]').uncheck();
         await supervisor.getByText('Regra de tratativa atualizada.').waitFor({state:'visible'});

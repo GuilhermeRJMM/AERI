@@ -1,6 +1,7 @@
 """Tratativa prévia: integração do catálogo, da API e da autorização por rascunho."""
 from copy import deepcopy
 from unittest.mock import patch
+from uuid import UUID
 
 import pytest
 from fastapi import FastAPI, HTTPException
@@ -113,3 +114,29 @@ def test_solicitacao_vincula_protocolo_operador_e_pendencia_sem_guardar_nota():
         with pytest.raises(HTTPException) as erro:
             rotas.solicitar_liberacao({**a, "protocolo": "fictício/URL"}, r, "operador")
         assert erro.value.status_code == 422
+
+
+def test_estado_da_solicitacao_e_privado_e_nao_fica_em_cache():
+    app = FastAPI()
+    app.include_router(rotas.router)
+    app.dependency_overrides[rotas.preparar_banco] = lambda: None
+    token = "sessao-de-teste"
+    sessao = {"usuario": "operador", "perfil": "PRODUTOR", "deve_trocar_senha": False,
+              "pode_acessar_gerador_notas": True}
+    id_ = UUID("10000000-0000-4000-8000-000000000001")
+    rota = f"/api/gerador-notas/tratativa/solicitacoes/{id_}"
+    def obter_sessao(request):
+        return sessao if request.cookies.get(autenticacao.COOKIE_SESSAO) == token else None
+
+    with TestClient(app) as client, patch.object(autenticacao, "_obter_sessao", side_effect=obter_sessao):
+        assert client.get(rota).status_code == 401
+        client.cookies.set(autenticacao.COOKIE_SESSAO, token)
+        with patch.object(rotas.tratativa, "estado_solicitacao") as buscar:
+            buscar.side_effect = lambda id_, usuario: "APROVADA" if usuario == "operador" else None
+            resposta = client.get(rota)
+            assert resposta.status_code == 200
+            assert resposta.json() == {"estado": "APROVADA"}
+            assert resposta.headers["cache-control"] == "no-store"
+            buscar.assert_called_once_with(id_, "operador")
+            sessao["usuario"] = "outro-operador"
+            assert client.get(rota).status_code == 404

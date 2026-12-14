@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 
 from backend.app.autenticacao import exigir_perfis, exigir_permissao, proteger_csrf
@@ -125,6 +125,15 @@ def solicitar_liberacao(dados: dict, request: Request, usuario: str = Depends(ac
 @router.get("/tratativa/solicitacoes", dependencies=[Depends(acesso_notas)])
 def listar_liberacoes(_usuario: str = Depends(acesso_supervisao)):
     return tratativa.fila_supervisao()
+
+
+@router.get("/tratativa/solicitacoes/{id_}")
+def consultar_liberacao(id_: UUID, response: Response, usuario: str = Depends(acesso_notas)):
+    response.headers["Cache-Control"] = "no-store"
+    estado = tratativa.estado_solicitacao(id_, usuario)
+    if estado is None:
+        raise HTTPException(404, "Solicitação indisponível.", headers={"Cache-Control": "no-store"})
+    return {"estado": estado}
 
 
 @router.post("/tratativa/solicitacoes/{id_}", dependencies=[Depends(proteger_csrf), Depends(acesso_notas)])

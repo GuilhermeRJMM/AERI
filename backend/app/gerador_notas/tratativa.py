@@ -59,6 +59,18 @@ def autorizacao(usuario: str, assinatura: str) -> str | None:
         return str(registro["id"]) if registro else None
 
 
+def estado_solicitacao(id_: UUID, usuario: str) -> str | None:
+    """Consulta somente o estado e a validade do próprio pedido."""
+    with conectar() as con, con.cursor() as cur:
+        cur.execute(
+            """SELECT CASE WHEN expira_em <= NOW() THEN 'EXPIRADA' ELSE estado END AS estado
+            FROM notas_liberacoes_aeri WHERE id=%s AND usuario=%s""",
+            (id_, usuario),
+        )
+        registro = cur.fetchone()
+        return registro["estado"] if registro else None
+
+
 def solicitar(usuario: str, assinatura: str, protocolo: str, pendencias: list[str], request) -> dict:
     with conectar() as con, con.cursor() as cur:
         cur.execute(
