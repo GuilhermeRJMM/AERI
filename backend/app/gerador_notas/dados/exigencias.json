@@ -187,6 +187,10 @@
    "rotulo": "Tipo de requerimento",
    "exemplo": "para averbação da atualização do CCI"
   },
+  "dado_incorreto": {
+   "rotulo": "Dado incorreto ou divergente",
+   "exemplo": "o número da matrícula"
+  },
   "transmitentes": {
    "rotulo": "Transmitentes no título",
    "exemplo": "João da Silva Pereira e Maria de Souza"
@@ -2454,6 +2458,20 @@
       "*"
      ]
     }
+   ]
+  },
+  {
+   "id": "requerimento-dado-incorreto",
+   "rotulo": "Requerimento com dado incorreto",
+   "assunto": "requerimento",
+   "revisado": false,
+   "campos": ["tipo_requerimento", "dado_incorreto"],
+   "defeito": "Verifica-se que o requerimento {tipo_requerimento} contém divergência no seguinte dado: {dado_incorreto}. Quando o ato depende da iniciativa do interessado e a divergência impede identificar o pedido, é preciso esclarecê-la antes de prosseguir.",
+   "providencia": "a correção ou a complementação do requerimento pelo legitimado, {assinatura}, conforme a espécie do ato, caso o dado correto não possa ser confirmado no título ou no acervo",
+   "fecho": "fecho",
+   "fundamentos": [
+    {"norma": "LRP", "artigo": "Art. 13", "partes": []},
+    {"norma": "CNPFE-GO", "artigo": "Art. 917", "partes": []}
    ]
   },
   {

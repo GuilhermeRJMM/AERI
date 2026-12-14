@@ -1,10 +1,10 @@
 """Clareza editorial e prevenção de mensagens que pareçam autorizar o registro."""
 from backend.app.gerador_notas.resumo import catalogo_resumos
 
-def test_72_resumos_com_mensagem_especifica_e_acao():
+def test_resumos_com_mensagem_especifica_e_acao():
     dados=catalogo_resumos()
-    assert dados['versao']=='2026-11-11.2'
-    assert len(dados['itens'])==72
+    assert dados['versao']=='2026-12-14.1'
+    assert len(dados['itens'])==73
     for id_,partes in dados['itens'].items():
         assert len(partes)==4
         assert all(10<=len(t)<=1100 for t in partes), id_

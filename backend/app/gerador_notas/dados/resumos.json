@@ -1,5 +1,5 @@
 {
-  "versao": "2026-11-11.2",
+  "versao": "2026-12-14.1",
   "itens": {
     "area-divergente-itcd": [
       "Conferir a área do imóvel no ITCD",
@@ -312,6 +312,12 @@
       "A profissão de {parte} não está suficientemente informada no documento nem nos dados disponíveis no cartório.",
       "A profissão integra a identificação da pessoa exigida para o ato apresentado.",
       "Informe a profissão de {parte} por documento oficial ou declaração aceita para esse caso. Se ela já constar de documento entregue ao cartório, indique esse documento para que a informação seja aproveitada."
+    ],
+    "requerimento-dado-incorreto": [
+      "Conferir o dado incorreto no pedido",
+      "No requerimento {tipo_requerimento}, este dado precisa ser conferido: {dado_incorreto}.",
+      "O dado correto ajuda a confirmar o que foi pedido e a que registro o pedido se refere.",
+      "Se o dado correto já estiver nos documentos entregues, indique onde ele aparece. Se o requerimento precisar de correção, entregue uma versão corrigida ou um complemento assinado por quem pode fazer o pedido."
     ],
     "requerimento-nao-apresentado": [
       "Apresentar o pedido que falta",

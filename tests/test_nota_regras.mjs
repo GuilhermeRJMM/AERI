@@ -14,7 +14,7 @@ for(const [titulo,perfil] of casos)for(const variante of [titulo,titulo.toUpperC
  assert(perfisDoTitulo(variante,cat.filtros_titulo).some(p=>p.id===perfil),variante);
 for(const titulo of ['', 'Escritura Pública','Mandado judicial','Título não classificado']) {
  const perfis=perfisDoTitulo(titulo,cat.filtros_titulo);assert.equal(perfis.length,0);
- assert.equal(cat.exigencias.filter(e=>pertinenteAoTitulo(e,perfis)).length,72);
+ assert.equal(cat.exigencias.filter(e=>pertinenteAoTitulo(e,perfis)).length,73);
 }
 assert(cat.exigencias.every(e=>e.contextos.length>0),'Todos os itens classificados explicitamente');
 const construcao=perfisDoTitulo('Averbação de construção',cat.filtros_titulo);
@@ -23,4 +23,4 @@ assert(!pertinenteAoTitulo(cat.exigencias.find(e=>e.id==='itbi-nao-apresentado')
 assert.equal(perfisDoTitulo('Compra e venda com alienação fiduciária',cat.filtros_titulo).length,2);
 for(const [entrada,saida] of [['',''],['18552','18552'],['18.552','18552'],['1.234.567','1234567']])assert.equal(numeroDigitado(entrada),saida);
 for(const invalido of ['R.20','123 e 456','12,34','1e3','-10','１２３','1234567890123','1.23'])assert.equal(numeroDigitado(invalido),null);
-console.log('OK: perfis, acentos/caixa, títulos mistos e desconhecidos, cobertura dos 72 itens e entradas numéricas.');
+console.log('OK: perfis, acentos/caixa, títulos mistos e desconhecidos, cobertura dos 73 itens e entradas numéricas.');

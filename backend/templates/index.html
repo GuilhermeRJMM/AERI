@@ -12,7 +12,7 @@
         .nav-item[data-autorizado="true"] { display: flex !important; }
     </style>
     <link rel="stylesheet" href="/static/tokens.css?v=20261029-sistema-v1">
-    <link rel="stylesheet" href="/static/styles.css?v=20261029-hover-contraste-v2">
+    <link rel="stylesheet" href="/static/styles.css?v=20261214-notas-tratativa-v1">
     <link rel="stylesheet" href="/static/painel.css?v=20260904-barra">
     <link id="sync-theme" rel="stylesheet" href="/static/sync-theme.css?v=20261029-componentes-v4">
     <link rel="stylesheet" href="/static/design-system.css?v=20261106-protocolo-v1">
@@ -262,6 +262,7 @@
                         <button type="button" class="ativa" data-gn-aba="editor">Criar nota</button>
                         <button type="button" data-gn-aba="legislacao">Legislação</button>
                         <button type="button" data-gn-aba="base">Conferência da base</button>
+                        <button type="button" data-gn-aba="tratativa" hidden>Tratativa prévia</button>
                     </nav>
 
                     <div id="gn-estado" class="modulo-estado" role="status" aria-live="polite">
@@ -295,6 +296,10 @@
                                 <div id="gn-previa" class="gerador-notas-previa"></div>
                             </section>
                         </div>
+                        <div id="gn-tratativa-aviso" class="gerador-notas-explica" hidden>
+                            <p id="gn-tratativa-texto" role="status"></p>
+                            <button id="gn-solicitar-liberacao" type="button" class="rotina-btn-secondary">Solicitar liberação</button>
+                        </div>
                         <footer class="gerador-notas-rodape"><span id="gn-aviso"></span><button id="gn-gerar" type="button" class="btn btn-primary">Gerar resumo e nota em DOCX</button></footer>
                     </section>
 
@@ -323,6 +328,15 @@
                         <header><div><span class="eyebrow">CONFERÊNCIA INTERNA</span><h2>Textos e fundamentos cadastrados</h2></div><input id="gn-base-filtro" placeholder="Filtrar exigência…"></header>
                         <p class="gerador-notas-explica">Esta área é somente leitura. Ela permite conferir o texto cadastrado e as referências usadas antes da expedição.</p>
                         <div id="gn-base-lista" class="gerador-notas-base-lista"></div>
+                    </section>
+
+                    <section id="gn-tratativa" class="gerador-notas-pagina aeri-card gerador-notas-consulta" hidden>
+                        <header><div><span class="eyebrow">SUPERVISÃO</span><h2>Tratativa prévia</h2></div>
+                            <button id="gn-atualizar-liberacoes" type="button" class="rotina-btn-secondary">Atualizar solicitações</button></header>
+                        <p class="gerador-notas-explica">Marque as pendências que devem ser tentadas por contato antes de emitir a nota. Confira o protocolo e a tratativa com o escrevente antes de liberar.</p>
+                        <div id="gn-liberacoes-lista" class="gerador-notas-base-lista" aria-live="polite"></div>
+                        <header><h2>Pendências que exigem tratativa</h2><input id="gn-tratativa-filtro" placeholder="Filtrar pendência…" aria-label="Filtrar pendências para tratativa"></header>
+                        <div id="gn-tratativa-lista" class="gerador-notas-base-lista"></div>
                     </section>
                 </main>
             </div>
@@ -1295,7 +1309,7 @@
     </div>
 
 
-    <script type="module" src="/static/js/app.js?v=20261126-rtd-local-v1"></script>
+    <script type="module" src="/static/js/app.js?v=20261214-notas-tratativa-v1"></script>
 </body>
 </html>
 

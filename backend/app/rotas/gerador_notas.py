@@ -3,18 +3,21 @@
 import base64
 import re
 from pathlib import Path
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 
-from backend.app.autenticacao import exigir_permissao, proteger_csrf
+from backend.app.autenticacao import exigir_perfis, exigir_permissao, proteger_csrf
 from backend.app.database import preparar_banco
+from backend.app.gerador_notas import tratativa
 from backend.app.gerador_notas.servico import (
     catalogo_para_tela,
     gerar_documento_com_resumo,
     legislacao,
     previa,
     procurar_artigos,
+    redator,
     revisao,
 )
 from backend.app.seguranca_web import registrar_auditoria
@@ -28,6 +31,8 @@ router = APIRouter(
 INTERFACES = Path(__file__).resolve().parents[2] / "private" / "gerador_notas"
 MAXIMO_ITENS = 100
 MAXIMO_TEXTO_CAMPO = 4_000
+acesso_notas = exigir_permissao("acessar_gerador_notas")
+acesso_supervisao = exigir_perfis(*tratativa.PERFIS_SUPERVISAO)
 
 
 def _validar_carga(dados: object, exigir_titulo: bool = False) -> dict:
@@ -48,7 +53,10 @@ def _validar_carga(dados: object, exigir_titulo: bool = False) -> dict:
     for item in itens:
         if not isinstance(item, dict) or not isinstance(item.get("valores", {}), dict):
             raise HTTPException(status_code=422, detail="Exigência inválida.")
-        if len(str(item.get("exigencia", ""))) > 100 or len(item.get("valores", {})) > 80:
+        eid = item.get("exigencia")
+        if not isinstance(eid, str) or eid not in redator().cat.exigencias:
+            raise HTTPException(status_code=422, detail="Pendência não encontrada no catálogo.")
+        if len(item.get("valores", {})) > 80:
             raise HTTPException(status_code=422, detail="Exigência excede o limite permitido.")
         if any(len(str(valor)) > MAXIMO_TEXTO_CAMPO for valor in item.get("valores", {}).values()):
             raise HTTPException(status_code=422, detail="Um campo da exigência excede o limite permitido.")
@@ -71,8 +79,63 @@ def abrir_revisao(_usuario: str = Depends(exigir_permissao("acessar_gerador_nota
 
 
 @router.get("/catalogo")
-def obter_catalogo(_usuario: str = Depends(exigir_permissao("acessar_gerador_notas"))):
-    return catalogo_para_tela()
+def obter_catalogo(request: Request, _usuario: str = Depends(acesso_notas)):
+    catalogo = catalogo_para_tela()
+    restritas = tratativa.obter_restritas()
+    for item in catalogo["exigencias"]:
+        item["resolucao_direta"] = item["id"] in restritas
+    catalogo["pode_supervisionar"] = request.state.sessao["perfil"] in tratativa.PERFIS_SUPERVISAO
+    return catalogo
+
+
+@router.put("/tratativa/{exigencia}", dependencies=[Depends(proteger_csrf), Depends(acesso_notas)])
+def configurar_tratativa(exigencia: str, dados: dict, request: Request,
+                         usuario: str = Depends(acesso_supervisao)):
+    if exigencia not in redator().cat.exigencias:
+        raise HTTPException(404, "Pendência não encontrada no catálogo.")
+    exige = dados.get("exige_contato")
+    if not isinstance(exige, bool):
+        raise HTTPException(422, "Informe se a pendência exige contato prévio.")
+    tratativa.gravar_regra(exigencia, exige, usuario, request)
+    return {"id": exigencia, "resolucao_direta": exige}
+
+
+def _protocolo_tratativa(protocolo: str) -> str:
+    if not re.fullmatch(r"(?:[0-9]{1,10}|[0-9]{1,3}(?:\.[0-9]{3}){1,2})", protocolo):
+        raise HTTPException(422, "Informe um protocolo válido para solicitar liberação.")
+    return protocolo.replace(".", "")
+
+
+@router.post("/tratativa/solicitacoes", dependencies=[Depends(proteger_csrf)])
+def solicitar_liberacao(dados: dict, request: Request, usuario: str = Depends(acesso_notas)):
+    carga = _validar_carga(dados, exigir_titulo=True)
+    pendencias = tratativa.restritas_da_nota(carga, tratativa.obter_restritas())
+    if not pendencias:
+        raise HTTPException(409, "A nota não exige liberação pela regra atual.")
+    protocolo = _protocolo_tratativa(carga["protocolo"])
+    try:
+        campos_faltando = previa(carga)["faltando"]
+    except (KeyError, ValueError) as erro:
+        raise HTTPException(422, str(erro)) from erro
+    if campos_faltando:
+        raise HTTPException(422, "Preencha os campos da nota antes de solicitar liberação.")
+    return tratativa.solicitar(usuario, tratativa.assinatura_nota(carga, pendencias), protocolo, pendencias, request)
+
+
+@router.get("/tratativa/solicitacoes", dependencies=[Depends(acesso_notas)])
+def listar_liberacoes(_usuario: str = Depends(acesso_supervisao)):
+    return tratativa.fila_supervisao()
+
+
+@router.post("/tratativa/solicitacoes/{id_}", dependencies=[Depends(proteger_csrf), Depends(acesso_notas)])
+def decidir_liberacao(id_: UUID, dados: dict, request: Request, usuario: str = Depends(acesso_supervisao)):
+    aprovar = dados.get("aprovar")
+    if not isinstance(aprovar, bool):
+        raise HTTPException(422, "Informe se a liberação foi aprovada.")
+    item = tratativa.decidir(id_, aprovar, usuario, request)
+    if not item:
+        raise HTTPException(409, "A solicitação já foi decidida ou expirou.")
+    return item
 
 
 @router.post("/consultar-protocolo", dependencies=[Depends(proteger_csrf)])
@@ -149,6 +212,15 @@ def gerar_nota(
     usuario: str = Depends(exigir_permissao("acessar_gerador_notas")),
 ):
     carga = _validar_carga(dados, exigir_titulo=True)
+    pendencias = tratativa.restritas_da_nota(carga, tratativa.obter_restritas())
+    liberacao = None
+    if pendencias:
+        liberacao = tratativa.autorizacao(usuario, tratativa.assinatura_nota(carga, pendencias))
+        if not liberacao:
+            raise HTTPException(
+                status_code=409,
+                detail="Esta nota exige liberação da supervisão. Tente a tratativa direta antes de emitir.",
+            )
     try:
         nome, conteudo, nao_revisadas, resumo = gerar_documento_com_resumo(carga)
     except (KeyError, ValueError, FileNotFoundError) as erro:
@@ -160,7 +232,8 @@ def gerar_nota(
         usuario,
         carga.get("protocolo") or None,
         {"especie": carga["especie"], "quantidade_exigencias": len(carga["itens"]),
-         "resumo_incluido": True, "versao_resumo": resumo['versao']},
+         "resumo_incluido": True, "versao_resumo": resumo['versao'],
+         "liberacao_tratativa": liberacao},
     )
     return {
         "ok": True,

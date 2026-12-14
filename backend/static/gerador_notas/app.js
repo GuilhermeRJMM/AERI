@@ -82,12 +82,14 @@ async function requisicao(caminho, opcoes = {}) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const resposta = await fetch(`${API}${caminho}`, {
-    ...opcoes,
-    method: metodo,
-    headers,
-    credentials: 'same-origin',
-  });
+  let resposta;
+  try {
+    resposta = await fetch(`${API}${caminho}`, {
+      ...opcoes, method: metodo, headers, credentials: 'same-origin',
+    });
+  } catch (_) {
+    throw new Error('Não foi possível conectar ao Analisador RGI. Confira sua conexão e tente novamente. Seus dados permanecem nesta tela.');
+  }
   const texto = await resposta.text();
   let dados = {};
   try {
@@ -97,7 +99,9 @@ async function requisicao(caminho, opcoes = {}) {
   }
 
   if (!resposta.ok) {
-    throw new Error(dados.detail || dados.erro || `Não foi possível concluir a operação (${resposta.status}).`);
+    const erro = new Error(dados.detail || dados.erro || `Não foi possível concluir a operação (${resposta.status}).`);
+    erro.status = resposta.status;
+    throw erro;
   }
   return dados;
 }
@@ -121,6 +125,7 @@ async function iniciar() {
     desenhaLista();
   });
   $('gerar').addEventListener('click', gerar);
+  $('solicitar-liberacao').addEventListener('click', solicitarLiberacao);
   for (const id of ['especie', 'titulo', 'judicial'])
     $(id).addEventListener('input', pedePrevia);
   $('judicial').addEventListener('change', pedePrevia);
@@ -167,6 +172,7 @@ function desenhaLista() {
       div.classList.toggle('marcado', cx.checked);
       desenhaCampos();
       atualizaContagem();
+      $('solicitar-liberacao').hidden = !CAT.exigencias.some(i => selecionadas.has(i.id) && i.resolucao_direta);
       pedePrevia();
       if (apenasSelecionadas && !cx.checked) desenhaLista();
       else atualizaAlternador();
@@ -175,7 +181,7 @@ function desenhaLista() {
     const texto = document.createElement('div');
     const nome = document.createElement('div');
     nome.className = 'nome';
-    nome.textContent = e.rotulo;
+    nome.textContent = e.rotulo + (e.resolucao_direta ? ' · contato prévio' : '');
     const meta = document.createElement('div');
     meta.className = 'meta';
     if (!e.revisado) {
@@ -445,25 +451,35 @@ function avisa(titulo, html, caminho) {
   $('modal').hidden = false;
 }
 
+function cargaNota() {
+  return {especie: $('especie').value, titulo: $('titulo').value.trim(),
+    protocolo: $('protocolo').value.trim(), judicial: $('judicial').checked, itens: montaItens()};
+}
+
+async function solicitarLiberacao() {
+  $('solicitar-liberacao').disabled = true;
+  try {
+    const res = await requisicao('/tratativa/solicitacoes', {method: 'POST', body: JSON.stringify(cargaNota())});
+    const texto = res.estado === 'APROVADA' ? 'Liberação ativa para este rascunho. Gere a nota.'
+      : res.estado === 'RECUSADA' ? 'A supervisão recusou a liberação.'
+        : 'Solicitação enviada. Após a aprovação, tente gerar a nota sem modificar o rascunho.';
+    avisa('Tratativa prévia', `<p>${escaparHtml(texto)}</p>`);
+  } catch (erro) {
+    avisa('Não foi possível solicitar', `<p>${escaparHtml(erro.message)}</p>`);
+  } finally { $('solicitar-liberacao').disabled = false; }
+}
+
 async function gerar() {
   const invalido=$('campos').querySelector('input:invalid');if(invalido){invalido.reportValidity();return;}
   if (!selecionadas.size) return avisa('Nota vazia', '<p>Selecione ao menos uma pendência.</p>');
   if (!$('titulo').value.trim())
     return avisa('Falta o título', '<p>Informe o título apresentado — ele entra no preâmbulo.</p>');
 
-  const itens = montaItens();
-
   $('gerar').disabled = true;
   try {
     const res = await requisicao('/gerar', {
       method: 'POST',
-      body: JSON.stringify({
-        especie: $('especie').value,
-        titulo: $('titulo').value.trim(),
-        protocolo: $('protocolo').value.trim(),
-        judicial: $('judicial').checked,
-        itens,
-      }),
+      body: JSON.stringify(cargaNota()),
     });
 
     if (res.resumo_incluido !== true) throw new Error('O documento não confirmou a inclusão do resumo. Atualize a página e tente novamente.');
@@ -482,6 +498,7 @@ async function gerar() {
     }
     avisa('Resumo e nota gerados', html, res.caminho);
   } catch (erro) {
+    if (erro.status === 409) $('solicitar-liberacao').hidden = false;
     avisa('Não foi possível gerar', `<p>${escaparHtml(erro.message)}</p>`);
   } finally {
     $('gerar').disabled = false;

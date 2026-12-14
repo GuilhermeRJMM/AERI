@@ -30,9 +30,9 @@ def paragrafo_texto(p):
     return ''.join(t.text or '' for t in p.findall('.//w:t', NS))
 
 
-def test_72_ids_exatamente_e_sem_campos_inventados():
+def test_ids_exatamente_e_sem_campos_inventados():
     resumo = catalogo_resumos()['itens']
-    assert len(resumo) == 72
+    assert len(resumo) == 73
     assert set(resumo) == {e['id'] for e in EXIGENCIAS}
     for e in EXIGENCIAS:
         textos = resumo[e['id']]
@@ -118,11 +118,11 @@ def test_nota_nunca_e_baixada_sem_resumo_ao_faltar_modelo():
             gerar_documento_com_resumo(dados)
 
 
-def test_todos_os_72_juntos_com_assinatura_protocolo_e_alternativas():
+def test_todas_as_exigencias_juntas_com_assinatura_protocolo_e_alternativas():
     dados = dados_para(EXIGENCIAS[0])
     dados['itens'] = [dados_para(e)['itens'][0] for e in EXIGENCIAS]
     r = previa(dados)['resumo']
-    assert len(r['itens']) == 72
+    assert len(r['itens']) == 73
     por_id = {i['exigencia']:i for i in r['itens']}
     for e in EXIGENCIAS:
         acao = por_id[e['id']]['comoResolver']
@@ -142,14 +142,16 @@ def test_endpoint_entrega_par_conjunto_e_audita_sem_textos_pessoais():
     from starlette.requests import Request
     from backend.app.rotas.gerador_notas import gerar_nota
     request = Request({'type':'http','method':'POST','path':'/api/gerador-notas/gerar','headers':[]})
-    with patch('backend.app.rotas.gerador_notas.registrar_auditoria') as auditoria:
+    with patch('backend.app.rotas.gerador_notas.registrar_auditoria') as auditoria, \
+         patch('backend.app.gerador_notas.tratativa.obter_restritas', return_value=set()):
         resultado = gerar_nota(dados_para(EXIGENCIAS[0]), request, 'operador-ficticio')
     assert resultado['resumo_incluido'] is True
     assert len(resultado['resumo']['itens']) == 1
     with ZipFile(BytesIO(base64.b64decode(resultado['conteudo']))) as z:
         assert '>RESUMO<' in z.read('word/document.xml').decode()
     detalhes = auditoria.call_args.args[-1]
-    assert detalhes == {'especie':'devolutiva','quantidade_exigencias':1,'resumo_incluido':True,'versao_resumo':catalogo_resumos()['versao']}
+    assert detalhes == {'especie':'devolutiva','quantidade_exigencias':1,'resumo_incluido':True,
+                        'versao_resumo':catalogo_resumos()['versao'], 'liberacao_tratativa':None}
 
 
 @pytest.mark.parametrize('rota', ['/previa', '/gerar'])

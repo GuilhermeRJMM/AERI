@@ -3009,6 +3009,9 @@ body.modo-incorporado .layout { padding-top:28px; }
 .gerador-notas-grade h3,.gerador-notas-base-item h3 { margin:0 0 7px; font-size:.77rem; }
 .gerador-notas-grade p,.gerador-notas-base-item p { margin:3px 0; color:var(--text-soft); font-size:.69rem; line-height:1.5; }
 .gerador-notas-explica { margin:14px 14px 0; padding:11px 13px; border-left:3px solid #6d4aff; border-radius:8px; color:var(--text-soft); background:rgba(109,74,255,.08); font-size:.72rem; }
+#gn-tratativa-lista { max-height: min(50vh, 28rem); overflow-y: auto; }
+#gn-tratativa > header, #gn-tratativa .gerador-notas-rodape { flex-wrap: wrap; }
+#gn-tratativa-texto { margin: 0 0 8px; }
 .gerador-notas-base-lista { display:grid; gap:10px; padding:14px; }
 .gerador-notas-base-item details { margin-top:8px; color:var(--text-soft); font-size:.69rem; }
 .gerador-notas-base-item summary { cursor:pointer; color:#c4b5fd; font-weight:800; }

@@ -35,7 +35,7 @@ function motor(acao,dados={}) {
         }return r.abort();
     });
     await p.goto('https://notas-ajustes.invalid/');await p.locator('#gn-editor').waitFor({state:'visible'});
-    assert.equal(await p.locator('[data-gn-exigencia]').count(),72);
+    assert.equal(await p.locator('[data-gn-exigencia]').count(),73);
     await p.locator('#gn-protocolo').fill('186804');
     await p.waitForFunction(()=>document.getElementById('gn-titulo').value==='Averbação de construção');
     assert(await p.locator('[data-gn-exigencia="construcao-sem-habite-se"]').isVisible());
@@ -62,7 +62,7 @@ function motor(acao,dados={}) {
     await p.waitForFunction(()=>document.getElementById('gn-titulo').value==='Escritura pública de compra e venda');
     assert(await p.locator('[data-gn-exigencia="itbi-nao-apresentado"]').isVisible());
     assert(await p.locator('[data-gn-exigencia="construcao-sem-habite-se"]').isChecked(),'Não apagar seleção anterior');
-    await p.locator('#gn-todas-pendencias').click();assert.equal(await p.locator('[data-gn-exigencia]').count(),72);
+    await p.locator('#gn-todas-pendencias').click();assert.equal(await p.locator('[data-gn-exigencia]').count(),73);
     await p.locator('[data-gn-exigencia="declaracao-limites-sem-assinatura"]').check();
     const numeros=p.locator('[data-gn-campo="matriculas_confrontantes"]');
     await numeros.first().fill('10100');await p.locator('[data-gn-adicionar-matricula="matriculas_confrontantes"]').click();
@@ -70,7 +70,7 @@ function motor(acao,dados={}) {
     await p.waitForTimeout(700);
     assert.deepEqual(previas.at(-1).itens.find(i=>i.exigencia==='declaracao-limites-sem-assinatura').valores.matriculas_confrontantes,['10100','10200']);
     assert.match(await p.locator('#gn-previa').textContent(),/10\.100 e 10\.200/);
-    await p.locator('#gn-titulo').fill('Documento excepcional sem classificação');assert.equal(await p.locator('[data-gn-exigencia]').count(),72);
+    await p.locator('#gn-titulo').fill('Documento excepcional sem classificação');assert.equal(await p.locator('[data-gn-exigencia]').count(),73);
     // Capturas do estado mais simples, sem alerta de formulário ou balão nativo.
     await p.locator('[data-gn-exigencia="declaracao-limites-sem-assinatura"]').uncheck();
     await p.locator('#gn-titulo').fill('Averbação de construção');await p.waitForTimeout(600);
@@ -96,9 +96,9 @@ function motor(acao,dados={}) {
         }return r.abort();
     });
     await legado.goto('https://notas-legado.invalid/');
-    await legado.waitForFunction(()=>document.querySelectorAll('#lista input[type=checkbox]').length===72);
+    await legado.waitForFunction(()=>document.querySelectorAll('#lista input[type=checkbox]').length===73);
     await legado.locator('#titulo').fill('Averbação de construção');
-    assert(await legado.locator('#lista input[type=checkbox]').count()<72);
+    assert(await legado.locator('#lista input[type=checkbox]').count()<73);
     await legado.locator('#lista label').filter({hasText:'Averbação de construção sem habite-se'}).locator('input').check();
     await legado.locator('[data-numero]').fill('18.552');
     assert.equal(await legado.locator('[data-numero]').inputValue(),'18552');
