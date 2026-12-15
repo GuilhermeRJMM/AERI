@@ -47,8 +47,8 @@ function motor(acao,dados={}){
   });
   await page.goto('https://nota-teste.invalid/');
   await page.locator('#gn-editor').waitFor({state:'visible'});
-  assert.equal(await page.locator('[data-gn-exigencia]').count(),73);
-  await page.locator('#gn-titulo').fill('Escritura pública de compra e venda');
+  assert.equal(await page.locator('[data-gn-exigencia]').count(),77);
+  await page.locator('#gn-titulo').fill('Formal de partilha');
   await page.locator('#gn-protocolo').fill('186.999');
   await page.locator('[data-gn-exigencia="area-divergente-itcd"]').check();
   await page.locator('[data-gn-campo="area_documento"]').fill('100,00 ha');
@@ -75,6 +75,6 @@ function motor(acao,dados={}){
   await page.setViewportSize({width:390,height:900});
   assert(await page.locator('#gn-gerar').isVisible());
   assert.deepEqual(erros,[]);
-  console.log('OK: 73 itens, prévia formal e simples sincronizadas, download conjunto e bloqueio de resposta sem resumo; tema branco e mobile.');
+  console.log('OK: 77 itens, prévia formal e simples sincronizadas, download conjunto e bloqueio de resposta sem resumo; tema branco e mobile.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

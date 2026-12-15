@@ -3,6 +3,89 @@
  "dispositivos": [
   {
    "norma": "CNPFE-GO",
+   "artigo": "Art. 1022",
+   "texto": "Art. 1.022. Todas cédulas sujeitas à qualificação registral deverão conter elementos mínimos e seguros à identificação do emitente, garantidor e avalista, sendo vedada a exigência de qualificação completa de quem não seja proprietário do imóvel dado em garantia ou em que se encontrem os bens apenhados. §1º. Caso o proprietário do imóvel dado em garantia ou em que se encontrem os bens apenhados seja casado, deve ser indicado o nome e qualificação completa do cônjuge e o regime de bens no casamento, bem como a data do casamento ou se este se realizou antes ou depois da Lei nº 6.515, de 26 de dezembro de 1977. §2º. Caso o avalista seja casado, será necessário mencionar o nome do cônjuge e o regime de bens no casamento, bem como a data do casamento ou se este se realizou antes ou depois da Lei nº 6.515, de 26 de dezembro de 1977. §3º. Quando se tratar de pessoa jurídica, deverá conter nome empresarial, a sede social e o número de inscrição no CNPJ.",
+   "caput": "Art. 1.022. Todas cédulas sujeitas à qualificação registral deverão conter elementos mínimos e seguros à identificação do emitente, garantidor e avalista, sendo vedada a exigência de qualificação completa de quem não seja proprietário do imóvel dado em garantia ou em que se encontrem os bens apenhados.",
+   "partes": [
+    {
+     "rotulo": "§ 1º",
+     "texto": "§1º. Caso o proprietário do imóvel dado em garantia ou em que se encontrem os bens apenhados seja casado, deve ser indicado o nome e qualificação completa do cônjuge e o regime de bens no casamento, bem como a data do casamento ou se este se realizou antes ou depois da Lei nº 6.515, de 26 de dezembro de 1977."
+    },
+    {
+     "rotulo": "§ 2º",
+     "texto": "§2º. Caso o avalista seja casado, será necessário mencionar o nome do cônjuge e o regime de bens no casamento, bem como a data do casamento ou se este se realizou antes ou depois da Lei nº 6.515, de 26 de dezembro de 1977."
+    },
+    {
+     "rotulo": "§ 3º",
+     "texto": "§3º. Quando se tratar de pessoa jurídica, deverá conter nome empresarial, a sede social e o número de inscrição no CNPJ."
+    }
+   ],
+   "revogadas": [],
+   "fonte": "fonte-oficial",
+   "url_oficial": "https://tjdocs.tjgo.jus.br/documentos/913955",
+   "sha256_fonte": "7d67c6c68847a593c749fc9620c0c5e5a586ec797dee03813435ec51dbfd04d4",
+   "conferido_em": "2026-12-14"
+  },
+  {
+   "norma": "CNPFE-GO",
+   "artigo": "Art. 1081",
+   "texto": "Art. 1.081. Em casos de desmembramentos voluntários, para a perfeita caracterização do imóvel deverão ser descritas no título todas as circunstâncias do art. 176, § 1º, II, item 3, e do art. 225 da Lei nº 6.015/1973, tanto do imóvel desmembrado quanto do remanescente.",
+   "caput": "Art. 1.081. Em casos de desmembramentos voluntários, para a perfeita caracterização do imóvel deverão ser descritas no título todas as circunstâncias do art. 176, § 1º, II, item 3, e do art. 225 da Lei nº 6.015/1973, tanto do imóvel desmembrado quanto do remanescente.",
+   "partes": [],
+   "revogadas": [],
+   "fonte": "fonte-oficial",
+   "url_oficial": "https://tjdocs.tjgo.jus.br/documentos/913955",
+   "sha256_fonte": "7d67c6c68847a593c749fc9620c0c5e5a586ec797dee03813435ec51dbfd04d4",
+   "conferido_em": "2026-12-14"
+  },
+  {
+   "norma": "CNN-CNJ",
+   "artigo": "Art. 440-AR",
+   "texto": "Art. 440-AR. Na qualificação registral dos títulos e documentos apresentados, o oficial de registro de imóveis deverá verificar se a matrícula é omissa em relação à caracterização do imóvel e/ou ao titular do domínio ou ao titular de outros direitos reais e pessoais ativos. § 1.º. Em caso de comprovado erro material na matrícula ou transcrição, será feita retificação de ofício sempre que houver informações no próprio acervo. § 2.º. Não sendo o caso de aplicação do § 1.º deste artigo, quando do primeiro ato registral solicitado pelos interessados, o oficial de registro de imóveis deverá apresentar nota devolutiva fundamentada, em 10 (dez) dias, contado da data do protocolo, indicando as averbações de saneamento necessárias, bem como os emolumentos e os documentos cabíveis para regularização da matrícula, antes de proceder com o registro ou averbação solicitados pelo interessado. § 3.º. Os dados consignados em escritura pública, quando não for exigida outra formalidade legal, poderão ser utilizados para fins de realização das averbações de saneamento. § 4.º. Os elementos de especialidade objetiva ou subjetiva que não alterarem elementos essenciais do ato ou negócio jurídico praticado, quando não constantes do título ou do acervo registral, poderão ser complementados por outros documentos ou, quando se tratar de manifestação de vontade, por declarações dos proprietários ou dos interessados, sob sua responsabilidade. § 5.º. É possível o saneamento de título apresentado na serventia, desde que apresentada documentação comprobatória, de forma a suprir eventual omissão de informações obrigatórias, caso em que será desnecessária a lavratura de escritura de aditamento.",
+   "caput": "Art. 440-AR. Na qualificação registral dos títulos e documentos apresentados, o oficial de registro de imóveis deverá verificar se a matrícula é omissa em relação à caracterização do imóvel e/ou ao titular do domínio ou ao titular de outros direitos reais e pessoais ativos.",
+   "partes": [
+    {
+     "rotulo": "§ 1º",
+     "texto": "§ 1.º. Em caso de comprovado erro material na matrícula ou transcrição, será feita retificação de ofício sempre que houver informações no próprio acervo."
+    },
+    {
+     "rotulo": "§ 2º",
+     "texto": "§ 2.º. Não sendo o caso de aplicação do § 1.º deste artigo, quando do primeiro ato registral solicitado pelos interessados, o oficial de registro de imóveis deverá apresentar nota devolutiva fundamentada, em 10 (dez) dias, contado da data do protocolo, indicando as averbações de saneamento necessárias, bem como os emolumentos e os documentos cabíveis para regularização da matrícula, antes de proceder com o registro ou averbação solicitados pelo interessado."
+    },
+    {
+     "rotulo": "§ 3º",
+     "texto": "§ 3.º. Os dados consignados em escritura pública, quando não for exigida outra formalidade legal, poderão ser utilizados para fins de realização das averbações de saneamento."
+    },
+    {
+     "rotulo": "§ 4º",
+     "texto": "§ 4.º. Os elementos de especialidade objetiva ou subjetiva que não alterarem elementos essenciais do ato ou negócio jurídico praticado, quando não constantes do título ou do acervo registral, poderão ser complementados por outros documentos ou, quando se tratar de manifestação de vontade, por declarações dos proprietários ou dos interessados, sob sua responsabilidade."
+    },
+    {
+     "rotulo": "§ 5º",
+     "texto": "§ 5.º. É possível o saneamento de título apresentado na serventia, desde que apresentada documentação comprobatória, de forma a suprir eventual omissão de informações obrigatórias, caso em que será desnecessária a lavratura de escritura de aditamento."
+    }
+   ],
+   "revogadas": [],
+   "fonte": "fonte-oficial",
+   "url_oficial": "https://atos.cnj.jus.br/atos/detalhar/5243",
+   "sha256_fonte": "29ad6a662d9a88882110016d42dff7802698c4e5231a6878281bfb4a48b07a8a",
+   "conferido_em": "2026-12-14"
+  },
+  {
+   "norma": "DEC4449",
+   "artigo": "Art. 10",
+   "texto": "Art. 10. A identificação da área do imóvel rural, a que se refere o art. 176, § 3º e § 4º, da Lei nº 6.015, de 31 de dezembro de 1973, será exigida nas hipóteses de desmembramento, parcelamento, remembramento e em qualquer situação de transferência de imóvel rural, na forma estabelecida no art. 9º, a partir de 21 de outubro de 2029.",
+   "caput": "Art. 10. A identificação da área do imóvel rural, a que se refere o art. 176, § 3º e § 4º, da Lei nº 6.015, de 31 de dezembro de 1973, será exigida nas hipóteses de desmembramento, parcelamento, remembramento e em qualquer situação de transferência de imóvel rural, na forma estabelecida no art. 9º, a partir de 21 de outubro de 2029.",
+   "partes": [],
+   "revogadas": [],
+   "fonte": "fonte-oficial",
+   "url_oficial": "https://www2.camara.leg.br/legin/fed/decret/2002/decreto-4449-30-outubro-2002-484374-normaatualizada-pe.html",
+   "sha256_fonte": "b0ee8d9ad7b421a80f9596be2ccc458e4db3e2ecfaeffb004b869a071b256ac6",
+   "conferido_em": "2026-12-14",
+   "recorte": "Caput com redação dada pelo Decreto nº 12.689/2025."
+  },
+  {
+   "norma": "CNPFE-GO",
    "artigo": "Art. 811",
    "texto": "Art. 811. Cabe ao oficial de registro de imóveis exigir, alternativamente, a prova de quitação, a comprovação da regularidade do parcelamento com garantia real do imposto estadual de transmissão causa mortis ou gratuita de bens imóveis – ITCD, o reconhecimento administrativo de não incidência, a imunidade ou a concessão de isenção pela Secretaria de Estado da Economia. §1º. Comprova-se a quitação mediante apresentação de Documento de Arrecadação de Receita Estadual – DARE, do Demonstrativo de Cálculo do ITCD e do comprovante de pagamento. §2º. Havendo excedente de quinhão ou de meação, deverão ser exigidos o DARE e Demonstrativo de Cálculo do excedente. §3º. Para aferição do excedente, será utilizado o valor de avaliação feito pela SEFAZ, e não o atribuído pelos interessados. §4º. Caso haja divergência entre o título e o Demonstrativo de Cálculo do ITCD com relação ao quinhão, meação ou bens deverá ser retificado este ou aquele. §5º. Não serão exigidos os documentos mencionados nos parágrafos anteriores quando, nas separações e divórcios, todos os bens comuns do casal forem partilhados individualmente 50% (cinquenta por cento) para cada ex-cônjuge. § 6º Nos casos de parcelamento do ITCD autorizados pela legislação estadual, admite-se o registro da escritura pública mediante apresentação do documento expedido pela Secretaria de Estado da Economia que comprove a regularização do parcelamento com garantia real, nos termos do art. 84, § 4º e 88-C da Lei nº 11.651/1991, desde que a garantia real em valor total equivalente ou superior ao do tributo esteja registrada no Cartório de Registro de Imóveis.",
    "caput": "Art. 811. Cabe ao oficial de registro de imóveis exigir, alternativamente, a prova de quitação, a comprovação da regularidade do parcelamento com garantia real do imposto estadual de transmissão causa mortis ou gratuita de bens imóveis – ITCD, o reconhecimento administrativo de não incidência, a imunidade ou a concessão de isenção pela Secretaria de Estado da Economia.",

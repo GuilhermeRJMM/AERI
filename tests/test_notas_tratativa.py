@@ -1,7 +1,6 @@
 """Tratativa prévia: integração do catálogo, da API e da autorização por rascunho."""
 from copy import deepcopy
 from unittest.mock import patch
-from uuid import UUID
 
 import pytest
 from fastapi import FastAPI, HTTPException
@@ -132,39 +131,108 @@ def test_editar_regra_exige_supervisao_e_csrf_mesmo_com_login():
         assert gravar.call_args.args[:3] == (FALTA, False, "operador")
 
 
-def test_solicitacao_vincula_protocolo_operador_e_pendencia_sem_guardar_nota():
-    a = nota()
-    with patch.object(rotas.tratativa, "obter_restritas", return_value={FALTA}), \
-         patch.object(rotas.tratativa, "solicitar", return_value={"estado": "PENDENTE"}) as gravar:
-        r = request()
-        assert rotas.solicitar_liberacao(a, r, "operador")["estado"] == "PENDENTE"
-        assert gravar.call_args.args == ("operador", assinatura_nota(a, [FALTA]), "185650", [FALTA], r)
-        with pytest.raises(HTTPException) as erro:
-            rotas.solicitar_liberacao({**a, "protocolo": "fictício/URL"}, r, "operador")
-        assert erro.value.status_code == 422
-
-
-def test_estado_da_solicitacao_e_privado_e_nao_fica_em_cache():
+def test_autorizacao_exige_sessao_csrf_e_rascunho_completo_sem_trocar_usuario():
     app = FastAPI()
     app.include_router(rotas.router)
     app.dependency_overrides[rotas.preparar_banco] = lambda: None
     token = "sessao-de-teste"
     sessao = {"usuario": "operador", "perfil": "PRODUTOR", "deve_trocar_senha": False,
               "pode_acessar_gerador_notas": True}
-    id_ = UUID("10000000-0000-4000-8000-000000000001")
-    rota = f"/api/gerador-notas/tratativa/solicitacoes/{id_}"
-    def obter_sessao(request):
-        return sessao if request.cookies.get(autenticacao.COOKIE_SESSAO) == token else None
-
-    with TestClient(app) as client, patch.object(autenticacao, "_obter_sessao", side_effect=obter_sessao):
-        assert client.get(rota).status_code == 401
+    rota = "/api/gerador-notas/tratativa/autorizar"
+    cabecalhos = {"X-CSRF-Token": autenticacao._derivar_csrf(token)}
+    carga = {"nota": nota(), "supervisor": " exemplo.supervisor ", "senha": "Senha fictícia!"}
+    with TestClient(app) as client, \
+         patch.object(autenticacao, "_obter_sessao", return_value=sessao), \
+         patch.object(rotas.tratativa, "obter_restritas", return_value={FALTA}), \
+         patch.object(rotas.tratativa, "autorizar_com_senha", return_value={"estado": "APROVADA", "validade_segundos": 1200}) as gravar:
+        assert client.post(rota, json=carga, headers=cabecalhos).status_code in (401, 403)
         client.cookies.set(autenticacao.COOKIE_SESSAO, token)
-        with patch.object(rotas.tratativa, "estado_solicitacao") as buscar:
-            buscar.side_effect = lambda id_, usuario: "APROVADA" if usuario == "operador" else None
-            resposta = client.get(rota)
-            assert resposta.status_code == 200
-            assert resposta.json() == {"estado": "APROVADA"}
-            assert resposta.headers["cache-control"] == "no-store"
-            buscar.assert_called_once_with(id_, "operador")
-            sessao["usuario"] = "outro-operador"
-            assert client.get(rota).status_code == 404
+        assert client.post(rota, json=carga).status_code == 403
+        assert client.post(rota, content="senha-ficticia", headers=cabecalhos).status_code == 415
+        for invalida in ({**carga, "senha": ""}, {**carga, "senha": "x" * 257},
+                         {**carga, "nota": {**nota(), "protocolo": "fictício/URL"}},
+                         {**carga, "nota": {**nota(), "itens": [{"exigencia": FALTA, "valores": {}}]}}):
+            assert client.post(rota, json=invalida, headers=cabecalhos).status_code == 422
+        assert client.post("/api/gerador-notas/tratativa/solicitacoes", json=nota(), headers=cabecalhos).status_code in (404, 405)
+        assert client.post("/api/gerador-notas/tratativa/solicitacoes/anterior", json={"aprovar": True},
+                           headers=cabecalhos).status_code in (404, 405)
+        gravar.assert_not_called()
+        resposta = client.post(rota, json=carga, headers=cabecalhos)
+        assert resposta.status_code == 200
+        assert resposta.json()["estado"] == "APROVADA"
+        assert resposta.headers["cache-control"] == "no-store"
+        assert "set-cookie" not in resposta.headers
+        assert gravar.call_args.args[:7] == (
+            "operador", assinatura_nota(nota(), [FALTA]), "185650", [FALTA],
+            "EXEMPLO.SUPERVISOR", carga["senha"], "",
+        )
+        sessao["pode_acessar_gerador_notas"] = False
+        assert client.post(rota, json=carga, headers=cabecalhos).status_code == 403
+
+
+@pytest.fixture
+def banco_autorizacao():
+    with patch.object(rotas.tratativa, "conectar") as conectar, \
+         patch.object(rotas.tratativa, "contar_tentativas_invalidas", return_value=0), \
+         patch.object(rotas.tratativa, "registrar_tentativa_cursor"), \
+         patch.object(rotas.tratativa, "registrar_auditoria_cursor") as auditoria:
+        con = conectar.return_value.__enter__.return_value
+        cur = con.cursor.return_value.__enter__.return_value
+        conta = {
+            "usuario": "SUP.TESTE", "perfil": "SUPERVISOR", "mfa_ativo": False,
+            "senha_hash": autenticacao.hash_senha("Senha fictícia!"), "mfa_segredo_criptografado": "",
+            "permissoes_relacionais": {"acessar_gerador_notas": True, "acessar_rgi": True},
+        }
+        yield con, cur, conta, auditoria
+
+
+def simular_autorizacao(senha="Senha fictícia!", codigo_mfa=""):
+    return rotas.tratativa.autorizar_com_senha(
+        "OPERADOR", "a" * 64, "185650", [FALTA], "SUP.TESTE", senha, codigo_mfa, request(),
+    )
+
+
+def test_senha_valida_libera_apenas_um_rascunho_com_auditoria_sem_segredos(banco_autorizacao):
+    _, cur, conta, auditoria = banco_autorizacao
+    cur.fetchone.side_effect = [{"ok": True}, {"ok": True}, {"operador": 0, "supervisor": 0}, conta, {"id": "liberacao"}]
+    assert simular_autorizacao() == {"estado": "APROVADA", "validade_segundos": 1200}
+    assert cur.execute.call_args.args[1][1:4] == ("OPERADOR", "a" * 64, "185650")
+    assert cur.execute.call_args.args[1][-1] == "SUP.TESTE"
+    assert auditoria.call_args.args[-1] == {"supervisor": "SUP.TESTE", "pendencias": [FALTA]}
+    assert "Senha fictícia!" not in repr(cur.execute.call_args_list)
+    assert "Senha fictícia!" not in repr(auditoria.call_args_list)
+
+
+@pytest.mark.parametrize("modo", ["errada", "inexistente", "sem_acesso", "limite", "paralela", "mfa_incorreto"])
+def test_supervisao_invalida_nao_grava_aprovacao(banco_autorizacao, modo):
+    con, cur, conta, auditoria = banco_autorizacao
+    falhas = {"operador": 0, "supervisor": 5 if modo == "limite" else 0}
+    if modo == "sem_acesso":
+        conta["permissoes_relacionais"]["acessar_gerador_notas"] = False
+    if modo == "mfa_incorreto":
+        conta["mfa_ativo"] = True
+    cur.fetchone.side_effect = [{"ok": modo != "paralela"}, {"ok": True}, falhas,
+                                conta if modo != "inexistente" else None]
+    with patch.object(rotas.tratativa, "decifrar_segredo", return_value="segredo-de-teste"), \
+         patch.object(rotas.tratativa, "validar_totp", return_value=False), pytest.raises(HTTPException) as erro:
+        simular_autorizacao(senha="incorreta" if modo == "errada" else "Senha fictícia!", codigo_mfa="000000")
+    assert erro.value.status_code == (429 if modo in {"limite", "paralela"} else 428 if modo == "mfa_incorreto" else 422)
+    assert not any("INSERT INTO notas_liberacoes_aeri" in c.args[0] for c in cur.execute.call_args_list)
+    if modo not in {"limite", "paralela"}:
+        con.commit.assert_called_once()
+        assert auditoria.call_args.args[3] == "credenciais_invalidas"
+
+
+def test_supervisor_com_mfa_exige_codigo_mas_nao_cria_sessao(banco_autorizacao):
+    _, cur, conta, _ = banco_autorizacao
+    conta["mfa_ativo"] = True
+    anteriores = [{"ok": True}, {"ok": True}, {"operador": 0, "supervisor": 0}, conta]
+    cur.fetchone.side_effect = anteriores
+    with pytest.raises(HTTPException) as erro:
+        simular_autorizacao()
+    assert erro.value.status_code == 428
+    cur.fetchone.side_effect = [*anteriores, {"id": "liberacao"}]
+    with patch.object(rotas.tratativa, "decifrar_segredo", return_value="segredo-de-teste"), \
+         patch.object(rotas.tratativa, "validar_totp", return_value=True):
+        assert simular_autorizacao(codigo_mfa="000001")["estado"] == "APROVADA"
+    assert not any("sessoes_aeri" in c.args[0] for c in cur.execute.call_args_list)

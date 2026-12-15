@@ -187,6 +187,12 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, b
          border-radius: 14px; box-shadow: var(--sombra); padding: 20px 22px;
          max-width: 560px; width: 100%; }
 .caixa h3 { margin: 0 0 10px; font-size: 15px; }
+.supervisao-modal { margin: auto; width: min(440px, calc(100% - 24px)); }
+.supervisao-modal::backdrop { background: #10192b75; }
+.supervisao-modal fieldset { min-width: 0; border: 0; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.supervisao-modal label:not([hidden]) { display: grid; gap: 4px; }
+.supervisao-modal input { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #8092ad; border-radius: 8px; color: #121c31; background: #fff; font: inherit; }
+#supervisao-erro { color: #a61e27; }
 .caixa p  { margin: 6px 0; font-size: 13.5px; line-height: 1.5; }
 .caixa .caminho { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px;
                   background: var(--superficie-2); border: 1px solid var(--borda);

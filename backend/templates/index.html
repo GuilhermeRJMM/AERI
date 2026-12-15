@@ -12,7 +12,7 @@
         .nav-item[data-autorizado="true"] { display: flex !important; }
     </style>
     <link rel="stylesheet" href="/static/tokens.css?v=20261029-sistema-v1">
-    <link rel="stylesheet" href="/static/styles.css?v=20261214-notas-tratativa-v3">
+    <link rel="stylesheet" href="/static/styles.css?v=20261215-tratativa-senha">
     <link rel="stylesheet" href="/static/painel.css?v=20260904-barra">
     <link id="sync-theme" rel="stylesheet" href="/static/sync-theme.css?v=20261029-componentes-v4">
     <link rel="stylesheet" href="/static/design-system.css?v=20261106-protocolo-v1">
@@ -298,7 +298,7 @@
                         </div>
                         <div id="gn-tratativa-aviso" class="gerador-notas-explica" hidden>
                             <p id="gn-tratativa-texto" role="status"></p>
-                            <button id="gn-solicitar-liberacao" type="button" class="rotina-btn-secondary">Solicitar liberação</button>
+                            <button id="gn-abrir-autorizacao" type="button" class="rotina-btn-secondary">Autorizar com senha</button>
                             <p id="gn-tratativa-retorno" class="gn-tratativa-retorno" role="status" aria-live="polite" hidden></p>
                         </div>
                         <footer class="gerador-notas-rodape"><span id="gn-aviso"></span><button id="gn-gerar" type="button" class="btn btn-primary">Gerar resumo e nota em DOCX</button></footer>
@@ -328,14 +328,17 @@
                     <section id="gn-base" class="gerador-notas-pagina aeri-card gerador-notas-consulta" hidden>
                         <header><div><span class="eyebrow">CONFERÊNCIA INTERNA</span><h2>Textos e fundamentos cadastrados</h2></div><input id="gn-base-filtro" placeholder="Filtrar exigência…"></header>
                         <p class="gerador-notas-explica">Esta área é somente leitura. Ela permite conferir o texto cadastrado e as referências usadas antes da expedição.</p>
+                        <details class="gerador-notas-candidatas" id="gn-candidatas">
+                            <summary id="gn-candidatas-titulo">Modelos candidatos em revisão</summary>
+                            <p>Minutas internas. A fundamentação aguarda validação do responsável e os modelos não estão disponíveis para emissão.</p>
+                            <div id="gn-candidatas-lista" class="gerador-notas-base-lista" aria-live="polite"></div>
+                        </details>
                         <div id="gn-base-lista" class="gerador-notas-base-lista"></div>
                     </section>
 
                     <section id="gn-tratativa" class="gerador-notas-pagina aeri-card gerador-notas-consulta" hidden>
-                        <header><div><span class="eyebrow">SUPERVISÃO</span><h2>Tratativa prévia</h2></div>
-                            <button id="gn-atualizar-liberacoes" type="button" class="rotina-btn-secondary">Atualizar solicitações</button></header>
-                        <p class="gerador-notas-explica">Marque as pendências que devem ser tentadas por contato antes de emitir a nota. Confira o protocolo e a tratativa com o escrevente antes de liberar.</p>
-                        <div id="gn-liberacoes-lista" class="gerador-notas-base-lista" aria-live="polite"></div>
+                        <header><div><span class="eyebrow">SUPERVISÃO</span><h2>Tratativa prévia</h2></div></header>
+                        <p class="gerador-notas-explica">Marque as pendências que exigem tentativa de contato antes de emitir. A supervisão autoriza com a própria senha na tela do rascunho.</p>
                         <header><h2>Pendências que exigem tratativa</h2><input id="gn-tratativa-filtro" placeholder="Filtrar pendência…" aria-label="Filtrar pendências para tratativa"></header>
                         <div id="gn-tratativa-lista" class="gerador-notas-base-lista"></div>
                     </section>
@@ -1273,11 +1276,31 @@
     <dialog id="gn-tratativa-modal" class="gn-tratativa-modal" aria-labelledby="gn-tratativa-modal-titulo" aria-describedby="gn-tratativa-modal-aviso">
         <span class="eyebrow">TRATATIVA PRÉVIA</span>
         <h2 id="gn-tratativa-modal-titulo">Antes de gerar a nota</h2>
-        <p id="gn-tratativa-modal-aviso">Tente resolver esta pendência diretamente com o requerente. Se não resolver, preencha os dados e solicite a liberação. O resumo e a nota só aparecem após a aprovação.</p>
+        <p id="gn-tratativa-modal-aviso">Tente resolver esta pendência diretamente com o requerente. Se não resolver, preencha os dados e chame a supervisão para autorizar com a senha. O resumo e a nota ficam bloqueados até lá.</p>
         <p>Pendência: <strong id="gn-tratativa-modal-pendencia"></strong></p>
         <form method="dialog" class="rotina-form-actions">
             <button type="submit" class="rotina-btn-secondary" value="contato" autofocus>Vou entrar em contato</button>
             <button type="submit" class="btn btn-primary" value="continuar">Tentativa sem êxito, seguir com a nota</button>
+        </form>
+    </dialog>
+
+    <dialog id="gn-supervisao-modal" class="gn-tratativa-modal" aria-labelledby="gn-supervisao-titulo" aria-describedby="gn-supervisao-instrucao">
+        <span class="eyebrow">TRATATIVA PRÉVIA</span>
+        <h2 id="gn-supervisao-titulo">Autorização da supervisão</h2>
+        <p id="gn-supervisao-rascunho"></p>
+        <p><strong>Pendências:</strong> <span id="gn-supervisao-pendencias"></span></p>
+        <p id="gn-supervisao-instrucao">Supervisor, confira o rascunho e digite sua senha do Analisador RGI. A autorização vale somente para esta versão da nota, por 20 minutos.</p>
+        <form id="gn-supervisao-form" method="dialog" autocomplete="off">
+            <fieldset id="gn-supervisao-campos" class="gn-supervisao-campos">
+                <label><span>Usuário da supervisão</span><input id="gn-supervisao-usuario" type="text" maxlength="80" spellcheck="false" autocapitalize="none" autocomplete="off" required autofocus></label>
+                <label><span>Senha da supervisão</span><input id="gn-supervisao-senha" type="password" maxlength="256" autocomplete="off" required></label>
+                <label id="gn-supervisao-mfa-campo" hidden><span>Código do autenticador</span><input id="gn-supervisao-mfa" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+                <div class="rotina-form-actions">
+                    <button type="button" id="gn-supervisao-cancelar" class="rotina-btn-secondary">Voltar ao rascunho</button>
+                    <button type="submit" class="btn btn-primary">Liberar este rascunho</button>
+                </div>
+            </fieldset>
+            <p id="gn-supervisao-erro" class="login-erro" role="alert"></p>
         </form>
     </dialog>
 
@@ -1321,7 +1344,7 @@
     </div>
 
 
-    <script type="module" src="/static/js/app.js?v=20261214-notas-tratativa-v3"></script>
+    <script type="module" src="/static/js/app.js?v=20261215-pendencias-por-titulo"></script>
 </body>
 </html>
 

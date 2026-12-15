@@ -13,7 +13,7 @@ from backend.app.gerador_notas.servico import (
 class GeradorNotasTest(unittest.TestCase):
     def test_importa_catalogo_completo_do_repositorio_fonte(self):
         catalogo = catalogo_para_tela()
-        self.assertEqual(len(catalogo["exigencias"]), 73)
+        self.assertEqual(len(catalogo["exigencias"]), 77)
         self.assertEqual(len(catalogo["especies"]), 4)
         self.assertTrue(catalogo["somente_leitura"])
         ids = {item["id"] for item in catalogo["exigencias"]}

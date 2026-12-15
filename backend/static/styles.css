@@ -3020,7 +3020,16 @@ body.modo-incorporado .layout { padding-top:28px; }
 .gn-tratativa-modal p { margin: 10px 0; line-height: 1.5; }
 #gn-tratativa-modal-aviso { border-left: 3px solid #248266; border-radius: 8px; padding: 12px; background: #eefaf4; color: #153f32; }
 .gn-tratativa-modal .rotina-form-actions { flex-wrap: wrap; }
+.gn-supervisao-campos { min-width: 0; padding: 0; border: 0; margin: 16px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.gn-supervisao-campos label:not([hidden]) { display: grid; gap: 5px; font-weight: 600; }
+.gn-supervisao-campos input { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid #8092ad; border-radius: 8px; color: #121c31; background: #fff; font: inherit; }
+#gn-supervisao-rascunho { overflow-wrap: anywhere; font-weight: 600; }
+#gn-supervisao-erro { color: #a61e27; text-align: left; }
+#gn-supervisao-erro:empty { display: none; }
 .gn-previa-bloqueada { display: grid; gap: 6px; color: #234438; }
+.gerador-notas-candidatas { margin: 14px; padding: 12px; border: 1px solid #c9ddda; border-radius: 10px; background: #fff; color: #16253d; }
+.gerador-notas-candidatas > summary { cursor: pointer; color: #185d4a; font-weight: 700; }
+.gerador-notas-candidatas > p { margin: 8px 0; font-size: .78rem; }
 .gerador-notas-base-lista { display:grid; gap:10px; padding:14px; }
 .gerador-notas-base-item details { margin-top:8px; color:var(--text-soft); font-size:.69rem; }
 .gerador-notas-base-item summary { cursor:pointer; color:#c4b5fd; font-weight:800; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gerador de Notas — Analisador RGI</title>
 <link rel="stylesheet" href="/static/tokens.css?v=20261029-sistema-v1">
-<link rel="stylesheet" href="/static/gerador_notas/estilo.css?v=20261029-sistema-v2">
+<link rel="stylesheet" href="/static/gerador_notas/estilo.css?v=20261215-tratativa-senha">
 <link rel="stylesheet" href="/static/nota-resumo.css?v=20261111-formatacao-v2">
 </head>
 <body>
@@ -78,9 +78,27 @@
 
 <footer class="rodape">
   <div id="aviso" class="aviso"></div>
-  <button id="solicitar-liberacao" type="button" hidden>Solicitar liberação da supervisão</button>
+  <button id="abrir-autorizacao" class="secundario" type="button" hidden>Autorizar com senha</button>
   <button id="gerar" class="primario">Gerar nota</button>
 </footer>
+
+<dialog id="supervisao-modal" class="caixa supervisao-modal" aria-labelledby="supervisao-titulo">
+  <h3 id="supervisao-titulo">Autorização da supervisão</h3>
+  <p id="supervisao-rascunho"></p>
+  <p>Se a tentativa de contato não resolveu a pendência, a supervisão pode autorizar este rascunho com a senha do Analisador RGI.</p>
+  <form id="supervisao-form" method="dialog" autocomplete="off">
+    <fieldset id="supervisao-campos">
+      <label>Usuário da supervisão<input id="supervisao-usuario" maxlength="80" autocomplete="off" required autofocus></label>
+      <label>Senha da supervisão<input id="supervisao-senha" type="password" maxlength="256" autocomplete="off" required></label>
+      <label id="supervisao-mfa-campo" hidden>Código do autenticador<input id="supervisao-mfa" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+      <div class="acoes">
+        <button type="button" id="supervisao-cancelar" class="secundario">Voltar ao rascunho</button>
+        <button type="submit" class="primario">Liberar este rascunho</button>
+      </div>
+    </fieldset>
+    <p id="supervisao-erro" role="alert"></p>
+  </form>
+</dialog>
 
 <div id="modal" class="modal" hidden>
   <div class="caixa">
@@ -93,6 +111,6 @@
   </div>
 </div>
 
-<script type="module" src="/static/gerador_notas/app.js?v=20261214-tratativa-v1"></script>
+<script type="module" src="/static/gerador_notas/app.js?v=20261215-pendencias-por-titulo"></script>
 </body>
 </html>

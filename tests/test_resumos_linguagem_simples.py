@@ -3,8 +3,8 @@ from backend.app.gerador_notas.resumo import catalogo_resumos
 
 def test_resumos_com_mensagem_especifica_e_acao():
     dados=catalogo_resumos()
-    assert dados['versao']=='2026-12-14.1'
-    assert len(dados['itens'])==73
+    assert dados['versao']=='2026-12-14.2'
+    assert len(dados['itens'])==77
     for id_,partes in dados['itens'].items():
         assert len(partes)==4
         assert all(10<=len(t)<=1100 for t in partes), id_

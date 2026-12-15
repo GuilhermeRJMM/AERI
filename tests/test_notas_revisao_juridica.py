@@ -95,7 +95,13 @@ def test_edificacao_cita_dispensa_legal_de_habite_se():
 
 def test_fundamentos_72_rastreaveis_sem_fingir_aprovacao_humana():
     dados=json.loads((BASE/'revisoes'/'2026-11-11.json').read_text(encoding='utf-8'))
-    assert set(CAT.exigencias)-{x['id'] for x in dados['itens']}=={'requerimento-dado-incorreto'}
+    ids_base = {x['id'] for x in dados['itens']}
+    assert ids_base <= set(CAT.exigencias)
+    assert set(CAT.exigencias)-ids_base == {
+        'requerimento-dado-incorreto', 'cedula-proprietario-localizacao-incompleto',
+        'cedula-conjuge-localizacao-incompleto', 'desmembramento-sem-remanescente',
+        'parcelas-nao-somam-area-global',
+    }
     assert len(dados['itens'])==72
     for item in dados['itens']:
         assert item['correcao'] and item['aplicabilidade']

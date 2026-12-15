@@ -1,6 +1,6 @@
 // Tela da nota devolutiva. Conversa com o servidor local em notadev/servidor.py.
 'use strict';
-import {perfisDoTitulo,pertinenteAoTitulo,numeroDigitado,listaMatriculas} from '/static/js/nota_regras.js?v=20261110-notas-v1';
+import {perfisDoTitulo,pertinenteAoTitulo,numeroDigitado,listaMatriculas} from '/static/js/nota_regras.js?v=20261215-pendencias-por-titulo';
 
 const API = '/api/gerador-notas';
 let csrfToken = '';
@@ -9,6 +9,8 @@ const selecionadas = new Set();
 let apenasSelecionadas = false;            // filtro: esconder o que ainda não foi selecionado
 let mostrarTodas=false,assinaturaFiltro='';
 const valores = new Map();         // "exigencia|campo" -> texto digitado
+let liberacao = null, exigePorServidor = null, relogioAutorizacao, chaveApresentada = null;
+let autorizando = false, gerando = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -125,8 +127,21 @@ async function iniciar() {
     desenhaLista();
   });
   $('gerar').addEventListener('click', gerar);
-  $('solicitar-liberacao').addEventListener('click', solicitarLiberacao);
-  for (const id of ['especie', 'titulo', 'judicial'])
+  $('abrir-autorizacao').addEventListener('click', abrirAutorizacao);
+  $('supervisao-form').addEventListener('submit', autorizarRascunho);
+  $('supervisao-cancelar').addEventListener('click', () => $('supervisao-modal').close());
+  $('supervisao-modal').addEventListener('cancel', e => { if (autorizando) e.preventDefault(); });
+  $('supervisao-modal').addEventListener('close', () => {
+    if (!$('supervisao-modal').open) limparCredenciais();
+  });
+  $('supervisao-usuario').addEventListener('input', () => {
+    $('supervisao-senha').value = $('supervisao-mfa').value = '';
+    $('supervisao-mfa-campo').hidden = true;
+    $('supervisao-mfa').required = false;
+    $('supervisao-erro').textContent = '';
+  });
+  window.addEventListener('focus', atualizarAutorizacao);
+  for (const id of ['especie', 'titulo', 'protocolo', 'judicial'])
     $(id).addEventListener('input', pedePrevia);
   $('judicial').addEventListener('change', pedePrevia);
   atualizaPrevia();
@@ -147,7 +162,9 @@ function desenhaLista() {
     (!termo || (e.rotulo + ' ' + e.assunto + ' ' + e.defeito).toLowerCase().includes(termo)));
 
   atualizaAlternador();
-  $('contexto-titulo').textContent=perfis.length?perfis.map(p=>p.rotulo).join(' + '):'Título não específico: todas as pendências.';
+  $('contexto-titulo').textContent=perfis.length
+    ? `${perfis.map(p=>p.rotulo).join(' + ')} · ${mostrarTodas ? 'Catálogo completo' : 'Filtro pelo título'}`
+    : 'Tipo de título não identificado. Catálogo completo, sem filtro por título.';
   $('todas-pendencias').hidden=!perfis.length;
   $('todas-pendencias').textContent=mostrarTodas?'Voltar ao filtro do título':'Ver todas as pendências';
 
@@ -172,9 +189,8 @@ function desenhaLista() {
       div.classList.toggle('marcado', cx.checked);
       desenhaCampos();
       atualizaContagem();
-      $('solicitar-liberacao').hidden = !CAT.exigencias.some(i => selecionadas.has(i.id) && i.resolucao_direta);
       pedePrevia();
-      if (apenasSelecionadas && !cx.checked) desenhaLista();
+      if ((apenasSelecionadas && !cx.checked) || !pertinenteAoTitulo(e,perfis)) desenhaLista();
       else atualizaAlternador();
     });
 
@@ -184,6 +200,12 @@ function desenhaLista() {
     nome.textContent = e.rotulo + (e.resolucao_direta ? ' · contato prévio' : '');
     const meta = document.createElement('div');
     meta.className = 'meta';
+    if (cx.checked && !pertinenteAoTitulo(e,perfis)) {
+      const p = document.createElement('span');
+      p.className = 'pilula';
+      p.textContent = 'selecionada, fora do filtro do título';
+      meta.append(p);
+    }
     if (!e.revisado) {
       const p = document.createElement('span');
       p.className = 'pilula';
@@ -380,6 +402,7 @@ function desenhaCampos() {
 let relogioPrevia;
 function pedePrevia() {
   clearTimeout(relogioPrevia);
+  if (atualizarAutorizacao()) return;
   relogioPrevia = setTimeout(atualizaPrevia, 350);
 }
 
@@ -393,29 +416,33 @@ function montaItens() {
 }
 
 async function atualizaPrevia() {
+  if (atualizarAutorizacao()) return;
   const alvo = $('previa');
   if (!selecionadas.size) {
     alvo.innerHTML = '<div class="vazio">A nota aparece aqui conforme você seleciona as pendências.</div>';
     $('previa-aviso').textContent = '';
     return;
   }
+  const corpo = JSON.stringify(cargaNota());
   try {
     const res = await requisicao('/previa', {
       method: 'POST',
-      body: JSON.stringify({
-        especie: $('especie').value,
-        titulo: $('titulo').value.trim(),
-        protocolo: $('protocolo').value.trim(),
-        judicial: $('judicial').checked,
-        itens: montaItens(),
-      }),
+      body: corpo,
     });
+    if (corpo !== JSON.stringify(cargaNota()) || atualizarAutorizacao()) return;
     const semConteudo = res.erro || 'A prévia ainda não possui conteúdo.';
     alvo.innerHTML = res.html || `<div class="vazio">${escaparHtml(semConteudo)}</div>`;
     $('previa-aviso').textContent = res.faltando && res.faltando.length
       ? `falta preencher: ${res.faltando.join(', ')}`
       : '';
   } catch (erro) {
+    if (corpo !== JSON.stringify(cargaNota())) return;
+    if (erro.status === 409) {
+      exigePorServidor = corpo;
+      liberacao = null;
+      atualizarAutorizacao();
+      return;
+    }
     alvo.innerHTML = `<div class="vazio">${escaparHtml(erro.message)}</div>`;
     $('previa-aviso').textContent = '';
   }
@@ -456,26 +483,82 @@ function cargaNota() {
     protocolo: $('protocolo').value.trim(), judicial: $('judicial').checked, itens: montaItens()};
 }
 
-async function solicitarLiberacao() {
-  $('solicitar-liberacao').disabled = true;
+function atualizarAutorizacao() {
+  const chave = JSON.stringify(cargaNota());
+  if (liberacao && (liberacao.chave !== chave || Date.now() >= liberacao.expiraEm)) liberacao = null;
+  const exige = exigePorServidor === chave || CAT.exigencias.some(i => selecionadas.has(i.id) && i.resolucao_direta);
+  const bloqueada = exige && !liberacao;
+  $('abrir-autorizacao').hidden = !bloqueada;
+  $('gerar').disabled = gerando || bloqueada;
+  if (bloqueada) {
+    $('previa').innerHTML = '<div class="vazio">Prévia bloqueada até a autorização da supervisão.</div>';
+    $('previa-aviso').textContent = '';
+  }
+  return bloqueada;
+}
+
+function limparCredenciais() {
+  $('supervisao-form').reset();
+  $('supervisao-mfa-campo').hidden = true;
+  $('supervisao-mfa').required = false;
+  $('supervisao-erro').textContent = '';
+  chaveApresentada = null;
+}
+
+function abrirAutorizacao() {
+  const nota = cargaNota();
+  if (!nota.protocolo || !nota.titulo) return avisa('Faltam dados', '<p>Preencha o protocolo e o título antes de autorizar.</p>');
+  limparCredenciais();
+  chaveApresentada = JSON.stringify(nota);
+  $('supervisao-rascunho').textContent = `Protocolo ${nota.protocolo} · ${nota.titulo}`;
+  $('supervisao-modal').showModal();
+}
+
+async function autorizarRascunho(evento) {
+  evento.preventDefault();
+  if (autorizando) return;
+  const nota = cargaNota(), chave = JSON.stringify(nota), inicio = Date.now();
+  if (chave !== chaveApresentada) {
+    $('supervisao-senha').value = $('supervisao-mfa').value = '';
+    $('supervisao-erro').textContent = 'O rascunho mudou. Feche e abra a autorização novamente.';
+    return;
+  }
+  autorizando = $('supervisao-campos').disabled = true;
+  $('supervisao-erro').textContent = '';
   try {
-    const res = await requisicao('/tratativa/solicitacoes', {method: 'POST', body: JSON.stringify(cargaNota())});
-    const texto = res.estado === 'APROVADA' ? 'Liberação ativa para este rascunho. Gere a nota.'
-      : res.estado === 'RECUSADA' ? 'A supervisão recusou a liberação.'
-        : 'Solicitação enviada. Após a aprovação, tente gerar a nota sem modificar o rascunho.';
-    avisa('Tratativa prévia', `<p>${escaparHtml(texto)}</p>`);
+    const envio = requisicao('/tratativa/autorizar', {method: 'POST', cache: 'no-store',
+      signal: AbortSignal.timeout(15_000), body: JSON.stringify({nota, supervisor: $('supervisao-usuario').value,
+        senha: $('supervisao-senha').value, codigoMfa: $('supervisao-mfa-campo').hidden ? '' : $('supervisao-mfa').value})});
+    $('supervisao-senha').value = $('supervisao-mfa').value = '';
+    const res = await envio;
+    if (res.estado !== 'APROVADA' || !Number.isFinite(res.validade_segundos) || res.validade_segundos <= 0) {
+      throw new Error('A autorização não foi confirmada pelo servidor.');
+    }
+    liberacao = {chave, expiraEm: inicio + res.validade_segundos * 1000};
+    clearTimeout(relogioAutorizacao);
+    relogioAutorizacao = setTimeout(atualizarAutorizacao, Math.max(0, liberacao.expiraEm - Date.now()));
+    $('supervisao-modal').close();
+    pedePrevia();
   } catch (erro) {
-    avisa('Não foi possível solicitar', `<p>${escaparHtml(erro.message)}</p>`);
-  } finally { $('solicitar-liberacao').disabled = false; }
+    if (erro.status === 428) {
+      $('supervisao-mfa-campo').hidden = false;
+      $('supervisao-mfa').required = true;
+    }
+    $('supervisao-erro').textContent = erro.message;
+  } finally {
+    autorizando = $('supervisao-campos').disabled = false;
+    if ($('supervisao-modal').open) $('supervisao-senha').focus();
+  }
 }
 
 async function gerar() {
+  if (gerando || atualizarAutorizacao()) return;
   const invalido=$('campos').querySelector('input:invalid');if(invalido){invalido.reportValidity();return;}
   if (!selecionadas.size) return avisa('Nota vazia', '<p>Selecione ao menos uma pendência.</p>');
   if (!$('titulo').value.trim())
     return avisa('Falta o título', '<p>Informe o título apresentado — ele entra no preâmbulo.</p>');
 
-  $('gerar').disabled = true;
+  gerando = $('gerar').disabled = true;
   try {
     const res = await requisicao('/gerar', {
       method: 'POST',
@@ -498,10 +581,14 @@ async function gerar() {
     }
     avisa('Resumo e nota gerados', html, res.caminho);
   } catch (erro) {
-    if (erro.status === 409) $('solicitar-liberacao').hidden = false;
+    if (erro.status === 409) {
+      liberacao = null;
+      exigePorServidor = JSON.stringify(cargaNota());
+    }
     avisa('Não foi possível gerar', `<p>${escaparHtml(erro.message)}</p>`);
   } finally {
-    $('gerar').disabled = false;
+    gerando = false;
+    atualizarAutorizacao();
   }
 }
 

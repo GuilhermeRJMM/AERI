@@ -216,6 +216,27 @@ def revisao() -> list[dict]:
     return saida
 
 
+def candidatas_em_revisao() -> dict:
+    """Minutas de estudo. Não é um catálogo aceito pela prévia ou pela emissão."""
+    caminho = BASE / "dados" / "candidatas_em_revisao.json"
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    fontes = dados["fontes"]
+    return {
+        "estado": dados["estado"],
+        "exemplos": dados["lote_exemplos_unicos"],
+        "modelos": [
+            {
+                **item,
+                "fundamentos": [
+                    {**fundamento, **fontes[fundamento["fonte"]]}
+                    for fundamento in item["fundamentos"]
+                ],
+            }
+            for item in dados["modelos"]
+        ],
+    }
+
+
 def previa(dados: dict) -> dict:
     dados=preparar_campos(dados)
     motor = redator()

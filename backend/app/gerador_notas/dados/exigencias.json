@@ -191,6 +191,23 @@
    "rotulo": "Dado incorreto ou divergente",
    "exemplo": "o número da matrícula"
   },
+  "vinculo_imovel_cedula": {
+   "rotulo": "Relação do imóvel com a garantia",
+   "exemplo": "em que se encontram os bens empenhados",
+   "opcoes": ["dado em garantia", "em que se encontram os bens empenhados"]
+  },
+  "dado_qualificacao_cedula": {
+   "rotulo": "Dado de qualificação faltante",
+   "exemplo": "nacionalidade e estado civil"
+  },
+  "soma_parcelas": {
+   "rotulo": "Soma das parcelas nas peças técnicas",
+   "exemplo": "94,2000 ha"
+  },
+  "area_global_retificada": {
+   "rotulo": "Área global indicada na retificação",
+   "exemplo": "94,7616 ha"
+  },
   "transmitentes": {
    "rotulo": "Transmitentes no título",
    "exemplo": "João da Silva Pereira e Maria de Souza"
@@ -2458,6 +2475,64 @@
       "*"
      ]
     }
+   ]
+  },
+  {
+   "id": "cedula-proprietario-localizacao-incompleto",
+   "rotulo": "Cédula: qualificação incompleta do proprietário do imóvel",
+   "assunto": "cedula",
+   "revisado": false,
+   "campos": ["vinculo_imovel_cedula", "dado_qualificacao_cedula"],
+   "defeito": "Verifica-se que, na análise da cédula e dos documentos aproveitáveis, não foi possível confirmar os seguintes dados do proprietário do imóvel {vinculo_imovel_cedula}: {dado_qualificacao_cedula}. Em relação ao emitente, garantidor ou avalista que não seja proprietário do imóvel nessa hipótese, não cabe exigir qualificação completa, sem prejuízo dos elementos mínimos e seguros de identificação.",
+   "providencia": "a complementação dos dados faltantes por documentação hábil, quando suficiente, ou a regularização do título quando a espécie da cédula ou a natureza da omissão assim exigir",
+   "fecho": "fecho",
+   "fundamentos": [
+    {"norma": "CNPFE-GO", "artigo": "Art. 1022", "partes": ["§ 3º"]},
+    {"norma": "CNN-CNJ", "artigo": "Art. 440-AR", "partes": ["§ 4º", "§ 5º"]}
+   ]
+  },
+  {
+   "id": "cedula-conjuge-localizacao-incompleto",
+   "rotulo": "Cédula: qualificação incompleta do cônjuge do proprietário",
+   "assunto": "cedula",
+   "revisado": false,
+   "campos": ["vinculo_imovel_cedula", "dado_qualificacao_cedula"],
+   "exemplos": {"dado_qualificacao_cedula": "nome do cônjuge e regime de bens"},
+   "defeito": "Verifica-se que o proprietário do imóvel {vinculo_imovel_cedula} é casado e que, na análise da cédula e dos documentos aproveitáveis, ainda não foi possível confirmar: {dado_qualificacao_cedula}. A indicação dos dados do cônjuge e do casamento nessa hipótese decorre do art. 1.022, § 1º, do CNPFE-GO. Esta pendência diz respeito à qualificação; não constitui, por si só, exigência de outorga conjugal.",
+   "providencia": "a complementação dos dados do cônjuge e do casamento que ainda faltarem, por documentação hábil quando suficiente, ou a regularização do título quando exigida pela espécie da cédula ou pela natureza da omissão",
+   "fecho": "fecho",
+   "fundamentos": [
+    {"norma": "CNPFE-GO", "artigo": "Art. 1022", "partes": ["§ 1º"]},
+    {"norma": "CNN-CNJ", "artigo": "Art. 440-AR", "partes": ["§ 4º", "§ 5º"]}
+   ]
+  },
+  {
+   "id": "desmembramento-sem-remanescente",
+   "rotulo": "Desmembramento voluntário sem descrição do remanescente",
+   "assunto": "desmembramento",
+   "revisado": false,
+   "campos": ["matricula"],
+   "defeito": "Verifica-se que o título de desmembramento voluntário[ da matrícula n.º {matricula}] descreve a área destacada, mas não individualiza o remanescente existente. Devem ser identificadas tanto a área destacada quanto a parte que permanece no imóvel de origem, observados os requisitos de caracterização aplicáveis ao imóvel urbano ou rural.",
+   "providencia": "a complementação do título, com as peças técnicas que o instruírem, para que seja possível identificar o remanescente por suas características, confrontações, localização, área e demais dados pertinentes à espécie do imóvel",
+   "fecho": "fecho",
+   "fundamentos": [
+    {"norma": "CNPFE-GO", "artigo": "Art. 1081", "partes": []},
+    {"norma": "LRP", "artigo": "Art. 176", "partes": ["especialidade-imovel"]},
+    {"norma": "LRP", "artigo": "Art. 225", "partes": ["§ 1º"]}
+   ]
+  },
+  {
+   "id": "parcelas-nao-somam-area-global",
+   "rotulo": "Retificação com desmembramento rural: soma das parcelas divergente",
+   "assunto": "desmembramento",
+   "revisado": false,
+   "campos": ["soma_parcelas", "area_global_retificada"],
+   "defeito": "Verifica-se pedido concomitante de retificação da área global de imóvel rural e de desmembramento com parcelas georreferenciadas e certificadas pelo Incra. A soma informada nas peças técnicas é de {soma_parcelas}, enquanto a área global indicada na retificação é de {area_global_retificada}. A divergência não permite demonstrar a correspondência integral exigida para a dispensa específica de certificação da área global.",
+   "providencia": "a conferência da composição da área, incluindo o remanescente quando integrar o todo, e o esclarecimento ou a correção do mapa e do memorial por profissional habilitado, com comprovação da certificação da área global somente se for exigível pela via aplicável ao caso",
+   "fecho": "fecho",
+   "fundamentos": [
+    {"norma": "CNN-CNJ", "artigo": "Art. 440-AX", "partes": ["§ 4º", "§ 5º"]},
+    {"norma": "DEC4449", "artigo": "Art. 10", "partes": []}
    ]
   },
   {

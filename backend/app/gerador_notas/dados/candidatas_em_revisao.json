@@ -1,0 +1,751 @@
+{
+  "versao": "2026-12-15.1",
+  "lote_exemplos_unicos": 458,
+  "estado": "aguardando_validacao_juridica",
+  "fontes": {
+    "LRP": {
+      "nome": "Lei de Registros Públicos",
+      "url": "https://www2.camara.leg.br/legin/fed/lei/1970-1979/lei-6015-31-dezembro-1973-357511-normaatualizada-pl.html"
+    },
+    "CC": {
+      "nome": "Código Civil",
+      "url": "https://www2.camara.leg.br/legin/fed/lei/2002/lei-10406-10-janeiro-2002-432893-normaatualizada-pl.html"
+    },
+    "CPC": {
+      "nome": "Código de Processo Civil",
+      "url": "https://www2.camara.leg.br/legin/fed/lei/2015/lei-13105-16-marco-2015-780273-normaatualizada-pl.html"
+    },
+    "CNPFE": {
+      "nome": "Código de Normas de Goiás",
+      "url": "https://tjdocs.tjgo.jus.br/documentos/913955"
+    },
+    "CNN": {
+      "nome": "Código Nacional de Normas do CNJ (Provimento 149/2023)",
+      "url": "https://atos.cnj.jus.br/atos/detalhar/5243"
+    },
+    "CNIB": {
+      "nome": "Provimento CNJ 188/2024",
+      "url": "https://atos.cnj.jus.br/atos/detalhar/5897"
+    },
+    "GEO": {
+      "nome": "Provimento CNJ 195/2025",
+      "url": "https://atos.cnj.jus.br/atos/detalhar/6151"
+    },
+    "RES35": {
+      "nome": "Resolução CNJ 35/2007, texto consolidado",
+      "url": "https://atos.cnj.jus.br/atos/detalhar/179"
+    },
+    "RES695": {
+      "nome": "Resolução CNJ 695/2026",
+      "url": "https://atos.cnj.jus.br/atos/detalhar/7010"
+    },
+    "L9514": {
+      "nome": "Lei 9.514/1997",
+      "url": "https://www2.camara.leg.br/legin/fed/lei/1997/lei-9514-20-novembro-1997-365383-normaatualizada-pl.html"
+    },
+    "L6766": {
+      "nome": "Lei 6.766/1979",
+      "url": "https://www2.camara.leg.br/legin/fed/lei/1970-1979/lei-6766-19-dezembro-1979-366130-normaatualizada-pl.html"
+    },
+    "L5868": {
+      "nome": "Lei 5.868/1972",
+      "url": "https://www2.camara.leg.br/legin/fed/lei/1970-1979/lei-5868-12-dezembro-1972-358040-normaatualizada-pl.html"
+    },
+    "D4449": {
+      "nome": "Decreto 4.449/2002, texto atualizado",
+      "url": "https://www2.camara.leg.br/legin/fed/decret/2002/decreto-4449-30-outubro-2002-484374-normaatualizada-pe.html"
+    },
+    "D12689": {
+      "nome": "Decreto 12.689/2025",
+      "url": "https://planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12689.htm"
+    },
+    "L9393": {
+      "nome": "Lei 9.393/1996",
+      "url": "https://www2.camara.leg.br/legin/fed/lei/1996/lei-9393-19-dezembro-1996-372239-normaatualizada-pl.html"
+    },
+    "GO19191": {
+      "nome": "Lei de Goiás 19.191/2015",
+      "url": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/98371/lei-19191"
+    },
+    "L14063": {
+      "nome": "Lei 14.063/2020",
+      "url": "https://www2.camara.leg.br/legin/fed/lei/2020/lei-14063-23-setembro-2020-790659-normaatualizada-pl.html"
+    },
+    "CTM": {
+      "nome": "Código Tributário Municipal de Morrinhos (consolidado até março/2021)",
+      "url": "https://morrinhos.go.gov.br/wp-content/uploads/2023/11/CTM-Morrinhos-Consolidado.-Ate-marco-2021.doc.pdf"
+    }
+  },
+  "modelos": [
+    {
+      "id": "revisao-aditamento-ratificacao-contrato",
+      "rotulo": "Aditamento ou rerratificação de cláusula do título",
+      "exemplos": 10,
+      "hipotese": "Identificar a cláusula, o dado divergente e por que isso impede a qualificação.",
+      "minuta": "Se a divergência estiver no próprio negócio ou na manifestação de vontade, pedir instrumento apto de correção pelos legitimados; se for erro do registro, examinar a via registral.",
+      "ressalva": "Não exigir escritura de rerratificação sempre. A forma depende do título e do defeito.",
+      "fundamentos": [
+        {
+          "fonte": "CC",
+          "referencia": "arts. 108 e 215, § 1º",
+          "aplicacao": "Forma pública quando a lei a exige e conteúdo do instrumento."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "arts. 198, 212, 213 e 221",
+          "aplicacao": "Separar título em desacordo de erro no assentamento."
+        }
+      ]
+    },
+    {
+      "id": "revisao-assinatura-de-conjuge",
+      "rotulo": "Outorga conjugal não demonstrada",
+      "exemplos": 6,
+      "hipotese": "Verificar negócio, regime de bens, titularidade e eventual suprimento.",
+      "minuta": "Quando exigível e não demonstrada, pedir prova da autorização do cônjuge ou do suprimento judicial aplicável.",
+      "ressalva": "Não exigir assinatura indistinta de cônjuge em todos os títulos. Distinguir outorga de consentimento de coproprietário.",
+      "fundamentos": [
+        {
+          "fonte": "CC",
+          "referencia": "arts. 1.647 a 1.649",
+          "aplicacao": "Hipóteses e exceções da outorga, suprimento e efeito da falta."
+        }
+      ]
+    },
+    {
+      "id": "revisao-averbacao-casamento-divorcio",
+      "rotulo": "Alteração de estado civil não refletida no registro",
+      "exemplos": 72,
+      "hipotese": "O estado civil mudou e o vínculo com o titular e a alteração relevante não constam da matrícula.",
+      "minuta": "Pedir a averbação pertinente com prova hábil da alteração quando não constar de documento já aproveitável no processo.",
+      "ressalva": "Separar mudança de estado civil, mudança de nome, partilha e regime. Não duplicar documentos aproveitáveis.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "art. 167, II, e art. 246",
+          "aplicacao": "Averbações que alteram o registro."
+        },
+        {
+          "fonte": "CNPFE",
+          "referencia": "art. 917",
+          "aplicacao": "Instrução da averbação com prova competente."
+        },
+        {
+          "fonte": "GEO",
+          "referencia": "art. 440-AR, §§ 1º e 4º",
+          "aplicacao": "Saneamento e uso da documentação existente."
+        }
+      ]
+    },
+    {
+      "id": "revisao-averbacao-denominacao-social",
+      "rotulo": "Mudança de denominação social da titular",
+      "exemplos": 6,
+      "hipotese": "A denominação da pessoa jurídica no título diverge da matrícula, mas a identidade pode ser confirmada.",
+      "minuta": "Pedir prova registrada da alteração para atualizar a denominação, preservando o vínculo do titular.",
+      "ressalva": "Mudança de denominação não é, por si só, transferência, incorporação ou cisão.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "art. 167, II, item 5, e art. 246",
+          "aplicacao": "Averbação de alteração de nome e dados que afetam o registro."
+        }
+      ]
+    },
+    {
+      "id": "revisao-averbacao-nome-pessoa",
+      "rotulo": "Alteração do nome da pessoa identificada na matrícula",
+      "exemplos": 15,
+      "hipotese": "Há mudança comprovável de nome e falta demonstrar que se trata do mesmo titular.",
+      "minuta": "Pedir o documento de origem da alteração, se ainda não juntado, para atualizar o nome no registro.",
+      "ressalva": "Distinguir alteração do nome, divergência de identidade e erro material. Preservar regras de sigilo e a nomenclatura atual do titular.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "art. 167, II, item 5, e art. 246",
+          "aplicacao": "Atualização dos elementos do registro."
+        },
+        {
+          "fonte": "CNPFE",
+          "referencia": "art. 917",
+          "aplicacao": "Prova da alteração pela autoridade competente."
+        }
+      ]
+    },
+    {
+      "id": "revisao-cancelamento-usufruto-prova-extincao",
+      "rotulo": "Prova da causa de extinção do usufruto",
+      "exemplos": 9,
+      "hipotese": "Foi solicitado o cancelamento e não se demonstrou a causa invocada.",
+      "minuta": "Indicar a causa de extinção e pedir prova adequada a ela, como prova do falecimento, instrumento de renúncia ou outro título idôneo.",
+      "ressalva": "Não exigir anuência de pessoa falecida. Não inferir isenção ou incidência tributária em todas as causas.",
+      "fundamentos": [
+        {
+          "fonte": "CC",
+          "referencia": "art. 1.410",
+          "aplicacao": "Causas distintas de extinção do usufruto."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "arts. 249 e 250",
+          "aplicacao": "Regras comuns de cancelamento registral."
+        }
+      ]
+    },
+    {
+      "id": "revisao-cancelar-penhora-ordem-ausente",
+      "rotulo": "Cancelamento de penhora sem título hábil",
+      "exemplos": 2,
+      "hipotese": "Não foi localizado título de cancelamento que identifique o ato gravado.",
+      "minuta": "Conferir a ordem ou documento competente, o vínculo com a penhora e a extensão do cancelamento.",
+      "ressalva": "Não exigir certidão de trânsito de toda determinação judicial. Penhora e indisponibilidade CNIB têm fluxos diferentes.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "arts. 249 e 250",
+          "aplicacao": "Cancelamento total ou parcial e seu título hábil."
+        }
+      ]
+    },
+    {
+      "id": "revisao-capacidade-representacao-espolio",
+      "rotulo": "Representação do espólio pelo inventariante",
+      "exemplos": 66,
+      "hipotese": "O título não permite confirmar quem representa o espólio ou os poderes para o ato.",
+      "minuta": "Identificar e comprovar a nomeação e, conforme a via e o ato, os poderes específicos ou a autorização correspondente.",
+      "ressalva": "Em atos extrajudiciais, aproveitar a nomeação hábil já juntada. Alienação do espólio tem condições próprias e não exige sempre ordem judicial.",
+      "fundamentos": [
+        {
+          "fonte": "CPC",
+          "referencia": "art. 75, VII, art. 618, I, e art. 619, I",
+          "aplicacao": "Representação e autorização na via judicial."
+        },
+        {
+          "fonte": "RES35",
+          "referencia": "arts. 11 e 11-A",
+          "aplicacao": "Nomeação e hipóteses específicas na via extrajudicial."
+        }
+      ]
+    },
+    {
+      "id": "revisao-casamento-certidao-ausente",
+      "rotulo": "Prova de casamento ausente",
+      "exemplos": 89,
+      "hipotese": "O casamento ou seu regime tem relevância registral e a prova não consta do material aproveitável.",
+      "minuta": "Indicar o dado que falta e pedir documento hábil que o comprove; aproveitar certidão ou informação autêntica já disponível.",
+      "ressalva": "Não confundir certidão ausente com certidão antiga. A regra do inventário notarial não cria um prazo universal.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "art. 176, § 1º, II, item 4",
+          "aplicacao": "Identificação relevante do proprietário."
+        },
+        {
+          "fonte": "RES35",
+          "referencia": "art. 22, alínea d",
+          "aplicacao": "Documentação do inventário extrajudicial, no seu âmbito."
+        },
+        {
+          "fonte": "GEO",
+          "referencia": "art. 440-AR, §§ 4º e 5º",
+          "aplicacao": "Aproveitamento de documentação hábil."
+        }
+      ]
+    },
+    {
+      "id": "revisao-certidao-rural-localizacao",
+      "rotulo": "Prova de enquadramento territorial urbano ou rural",
+      "exemplos": 6,
+      "hipotese": "O enquadramento da área interfere no ato e não decorre das informações disponíveis.",
+      "minuta": "Indicar a questão territorial a comprovar e admitir ato municipal ou outro documento hábil previsto para o caso.",
+      "ressalva": "Não exigir certidão municipal em todo imóvel rural; checar lei, perímetro e órgão competente.",
+      "fundamentos": [
+        {
+          "fonte": "L6766",
+          "referencia": "art. 3º",
+          "aplicacao": "Âmbito territorial do parcelamento urbano."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "art. 176, § 1º, II, item 3",
+          "aplicacao": "Elementos de localização e caracterização."
+        }
+      ]
+    },
+    {
+      "id": "revisao-certidao-transito-julgado",
+      "rotulo": "Falta prova do trânsito quando exigido para o título judicial",
+      "exemplos": 3,
+      "hipotese": "No formal de partilha judicial ou noutra hipótese legal identificada, a definitividade exigida não está demonstrada.",
+      "minuta": "Pedir a peça faltante ou confirmação oficial equivalente, se ela não constar validamente do título ou dos autos acessíveis.",
+      "ressalva": "Não generalizar para mandados, tutelas ou escrituras de inventário extrajudicial.",
+      "fundamentos": [
+        {
+          "fonte": "CPC",
+          "referencia": "art. 655, caput e V, e art. 659, § 2º",
+          "aplicacao": "Trânsito e peças do formal conforme o procedimento."
+        },
+        {
+          "fonte": "RES35",
+          "referencia": "art. 3º",
+          "aplicacao": "Inventário notarial não depende de homologação judicial."
+        }
+      ]
+    },
+    {
+      "id": "revisao-cnib-cancelar-ordem",
+      "rotulo": "Autorização de cancelamento não identificada na CNIB",
+      "exemplos": 9,
+      "hipotese": "A ordem a cancelar ou sua autorização não foi localizada na CNIB.",
+      "minuta": "Identificar a ocorrência e encaminhar a regularização pela central junto à autoridade responsável, se necessária.",
+      "ressalva": "Com autorização cadastrada, não exigir mandado paralelo. Não reaproveitar o Provimento 39/2014 como vigente.",
+      "fundamentos": [
+        {
+          "fonte": "CNIB",
+          "referencia": "arts. 320-D e 320-E inseridos no CNN/CNJ",
+          "aplicacao": "Autorização e canal das ordens de cancelamento."
+        }
+      ]
+    },
+    {
+      "id": "revisao-divergencia-data-titulo-selo",
+      "rotulo": "Data, livro ou folhas do título incompatíveis",
+      "exemplos": 1,
+      "hipotese": "A descrição do instrumento não coincide com a peça de referência ou com uma informação necessária à sua identificação.",
+      "minuta": "Especificar as duas fontes do dado e solicitar confirmação da autoridade emissora ou correção quando a divergência for relevante.",
+      "ressalva": "Não confundir data do título com data da prenotação. Divergência exclusiva de selo já tem modelo próprio.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "art. 176, § 1º, III, itens 3 e 4, e art. 198",
+          "aplicacao": "Identificação e qualificação do título apresentado."
+        }
+      ]
+    },
+    {
+      "id": "revisao-edificacao-regularizacao-demolicao",
+      "rotulo": "Comprovação municipal para averbação de demolição",
+      "exemplos": 1,
+      "hipotese": "Há pedido de averbação de demolição e falta documento que a comprove.",
+      "minuta": "Indicar o imóvel e a demolição a comprovar; admitir documento municipal equivalente que comprove a ocorrência.",
+      "ressalva": "Alvará que apenas autoriza não comprova que a demolição ocorreu. Não importar automaticamente a regra de CND ou dispensa de construção.",
+      "fundamentos": [
+        {
+          "fonte": "CNPFE",
+          "referencia": "arts. 917 e 919",
+          "aplicacao": "Prova da averbação e documentos municipais para demolição."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "art. 167, II, item 4",
+          "aplicacao": "Averbação de demolição."
+        }
+      ]
+    },
+    {
+      "id": "revisao-especialidade-objetiva-identificacao",
+      "rotulo": "Descrição insuficiente para identificar o imóvel",
+      "exemplos": 10,
+      "hipotese": "Título e registro não permitem identificar com segurança o mesmo imóvel ou delimitar o objeto do ato.",
+      "minuta": "Nomear o elemento que falta e indicar complementação, averbação saneadora ou retificação conforme o defeito.",
+      "ressalva": "Não exigir retificação ampla se a identidade já puder ser confirmada por documentação idônea. Considerar as exceções por espécie de ato.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "art. 176, § 1º, II, item 3, arts. 212, 213 e 225",
+          "aplicacao": "Identificação, saneamento e retificação."
+        },
+        {
+          "fonte": "GEO",
+          "referencia": "arts. 440-AR, 440-AS e 440-AV",
+          "aplicacao": "Saneamento proporcional e hipóteses de dispensa."
+        }
+      ]
+    },
+    {
+      "id": "revisao-espolio-partilha-fracoes",
+      "rotulo": "Quinhão, fração ou bem sem individualização na partilha",
+      "exemplos": 2,
+      "hipotese": "O título não permite indicar qual bem, direito ou fração ficou com cada interessado.",
+      "minuta": "Pedir a individualização ou correção do título pela autoridade competente, com os quinhões claramente identificados.",
+      "ressalva": "Não redistribuir quinhões por interpretação. Diferenciar meação, quinhão, valor fiscal e eventual excesso.",
+      "fundamentos": [
+        {
+          "fonte": "CPC",
+          "referencia": "arts. 653 e 655",
+          "aplicacao": "Conteúdo e peças da partilha judicial."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "art. 176, § 1º, III, e art. 225",
+          "aplicacao": "Descrição do objeto que será registrado."
+        }
+      ]
+    },
+    {
+      "id": "revisao-georef-certificacao-ausente",
+      "rotulo": "Memorial rural certificado ausente quando exigível",
+      "exemplos": 4,
+      "hipotese": "Identificar espécie de ato, data e hipótese em que o georreferenciamento certificado é exigível.",
+      "minuta": "Se a certificação for necessária e faltar, pedir memorial certificado ou a comprovação idônea que permita verificá-la.",
+      "ressalva": "Não usar prazos antigos por área. Diferenciar o marco geral do art. 10 de regras próprias de parcelamento e retificação.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "art. 176, §§ 3º a 5º, e art. 225, § 3º",
+          "aplicacao": "Hipóteses e requisitos da identificação rural."
+        },
+        {
+          "fonte": "D4449",
+          "referencia": "art. 10",
+          "aplicacao": "Cronograma federal."
+        },
+        {
+          "fonte": "D12689",
+          "referencia": "art. 1º",
+          "aplicacao": "Atualização do prazo geral."
+        },
+        {
+          "fonte": "GEO",
+          "referencia": "art. 440-AX, §§ 4º e 5º",
+          "aplicacao": "Retificação cumulada com divisão e hipóteses de dispensa."
+        }
+      ]
+    },
+    {
+      "id": "revisao-georef-fracao-minima",
+      "rotulo": "Parcelamento rural abaixo da área mínima aplicável",
+      "exemplos": 3,
+      "hipotese": "A parcela ou remanescente exige comparação com a área mínima aplicável ao caso.",
+      "minuta": "Indicar a área e a fonte do limite; solicitar ajuste ou prova de enquadramento em exceção legal.",
+      "ressalva": "Não aplicar a fração mínima indistintamente. Examinar anexação a imóvel confrontante, exceções legais e condição do remanescente.",
+      "fundamentos": [
+        {
+          "fonte": "L5868",
+          "referencia": "art. 8º, caput e § 4º",
+          "aplicacao": "Limite rural e exceções expressas."
+        }
+      ]
+    },
+    {
+      "id": "revisao-identificacao-cnpj-credor",
+      "rotulo": "Identificação do credor ou beneficiário insuficiente",
+      "exemplos": 2,
+      "hipotese": "Falta elemento de identificação indispensável para registrar a garantia ou o direito.",
+      "minuta": "Apontar o campo faltante e admitir complementação por título ou documento hábil, conforme a posição jurídica do credor.",
+      "ressalva": "Não exigir qualificação plena de proprietário para todo credor, avalista ou emitente.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "art. 176, § 1º, III, item 2",
+          "aplicacao": "Identificação das pessoas no registro."
+        },
+        {
+          "fonte": "CNPFE",
+          "referencia": "art. 1.022",
+          "aplicacao": "Limites à exigência de qualificação de emitentes, garantidores e avalistas de cédulas; não estabelece requisito geral para credores."
+        }
+      ]
+    },
+    {
+      "id": "revisao-intimacao-endereco-devedor",
+      "rotulo": "Identificação ou endereço insuficiente para intimação fiduciária",
+      "exemplos": 2,
+      "hipotese": "Não há dados bastantes para diligenciar a intimação da pessoa que a lei manda intimar.",
+      "minuta": "Pedir a informação faltante no requerimento e conferir os endereços e canais aplicáveis antes de prosseguir.",
+      "ressalva": "Distinguir devedor, terceiro fiduciante e representante. Não saltar para edital sem os requisitos próprios.",
+      "fundamentos": [
+        {
+          "fonte": "L9514",
+          "referencia": "art. 26, §§ 1º, 3º e 4º e desdobramentos",
+          "aplicacao": "Constituição em mora e formas de intimação."
+        }
+      ]
+    },
+    {
+      "id": "revisao-itbi-valor-divergente",
+      "rotulo": "Divergência material de valor ou base na guia de ITBI",
+      "exemplos": 3,
+      "hipotese": "O dado fiscal não corresponde ao negócio identificado no título de forma relevante para vincular a guia à transmissão.",
+      "minuta": "Indicar a divergência e encaminhar correção ou esclarecimento à administração tributária competente.",
+      "ressalva": "O registrador não fixa base de cálculo nem homologa avaliação do ITBI. Confirmar a legislação atual de Morrinhos e a hipótese aplicável.",
+      "fundamentos": [
+        {
+          "fonte": "CNPFE",
+          "referencia": "art. 810",
+          "aplicacao": "Verificação do tratamento fiscal da transmissão onerosa."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "art. 289",
+          "aplicacao": "Fiscalização do pagamento de impostos devidos."
+        },
+        {
+          "fonte": "CTM",
+          "referencia": "redação vigente a confirmar",
+          "aplicacao": "A consolidação localizada não basta para validar regra municipal atual."
+        }
+      ]
+    },
+    {
+      "id": "revisao-itcd-guia-ausente",
+      "rotulo": "Prova do tratamento fiscal do ITCD não apresentada",
+      "exemplos": 105,
+      "hipotese": "No registro de transmissão causa mortis ou gratuita, falta prova fiscal adequada à hipótese.",
+      "minuta": "Indicar o documento ou informação faltante e admitir quitação, reconhecimento fiscal ou outro tratamento legal aplicável.",
+      "ressalva": "Não condicionar a lavratura da escritura ao pagamento prévio. Não confundir a regra de lavratura com o exame fiscal do registro.",
+      "fundamentos": [
+        {
+          "fonte": "CNPFE",
+          "referencia": "art. 811, caput e §§ aplicáveis",
+          "aplicacao": "Exame do ITCD no registro em Goiás."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "art. 289",
+          "aplicacao": "Fiscalização do imposto devido no ato registral."
+        },
+        {
+          "fonte": "RES695",
+          "referencia": "art. 1º, que alterou o art. 15 da Resolução 35",
+          "aplicacao": "Regra atual da lavratura do inventário e partilha."
+        }
+      ]
+    },
+    {
+      "id": "revisao-itcd-imovel-identificacao-divergente",
+      "rotulo": "Imóvel ou direito divergente no demonstrativo do ITCD",
+      "exemplos": 2,
+      "hipotese": "O identificador fiscal não permite vincular o demonstrativo à transmissão do imóvel ou direito constante do título.",
+      "minuta": "Apontar os dados em conflito e pedir confirmação ou correção pela autoridade fiscal, se a correspondência não puder ser demonstrada.",
+      "ressalva": "Distinguir mudança de matrícula, área divergente e divergência real de bem ou quinhão. Não impor nova incidência.",
+      "fundamentos": [
+        {
+          "fonte": "CNPFE",
+          "referencia": "art. 811, em especial § 4º quando incidente",
+          "aplicacao": "Correspondência entre título e demonstrativo."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "art. 289",
+          "aplicacao": "Fiscalização do tratamento fiscal do ato."
+        }
+      ]
+    },
+    {
+      "id": "revisao-lote-unidade-autonoma-quadra",
+      "rotulo": "Identificação de lote, quadra ou unidade divergente",
+      "exemplos": 2,
+      "hipotese": "O identificador do objeto é incompatível entre título e matrícula ou peça aprovada.",
+      "minuta": "Especificar os dados em conflito e direcionar a correção conforme o erro esteja no título, no cadastro ou no registro.",
+      "ressalva": "Complementação não pode substituir o imóvel negociado por outro. Considerar mudanças de numeração já averbadas.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "art. 176, § 1º, II, item 3, arts. 212, 213 e 225",
+          "aplicacao": "Descrição e retificação do imóvel."
+        },
+        {
+          "fonte": "CNPFE",
+          "referencia": "art. 1.059, quando se tratar de quadro de áreas em condomínio",
+          "aplicacao": "Regra específica do quadro de áreas, não geral."
+        }
+      ]
+    },
+    {
+      "id": "revisao-municipio-cadastro-urbano",
+      "rotulo": "Identificação cadastral municipal em intervenção urbana",
+      "exemplos": 1,
+      "hipotese": "A informação cadastral interfere no ato concreto e não consta de documento hábil.",
+      "minuta": "Indicar o dado indispensável e a fonte municipal apta, se o requisito tiver base para o ato.",
+      "ressalva": "A expressão se houver não autoriza exigir novo cadastro em toda obra ou modificação. Confirmar o ato municipal aplicável.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "art. 176, § 1º, II, item 3, alínea b",
+          "aplicacao": "Designação cadastral urbana, quando existente."
+        },
+        {
+          "fonte": "CNPFE",
+          "referencia": "arts. 861, I, ou 919, segundo a espécie",
+          "aplicacao": "Aprovação ou prova municipal em hipóteses específicas."
+        }
+      ]
+    },
+    {
+      "id": "revisao-nascimento-menor-documentos",
+      "rotulo": "Identificação ou representação da pessoa menor não comprovada",
+      "exemplos": 12,
+      "hipotese": "O título não permite confirmar identidade, filiação ou representação exigível da pessoa menor.",
+      "minuta": "Solicitar apenas a prova que faltar e distinguir representação, assistência e eventual autorização para dispor do bem.",
+      "ressalva": "Não exigir certidão de nascimento para toda pessoa. Conferir as alternativas legais e o caso concreto.",
+      "fundamentos": [
+        {
+          "fonte": "CC",
+          "referencia": "arts. 3º, 4º, I, e 1.634, VII",
+          "aplicacao": "Capacidade e representação ou assistência."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "art. 176, § 1º, II, item 4, e III, item 2",
+          "aplicacao": "Elementos de identificação pertinentes."
+        }
+      ]
+    },
+    {
+      "id": "revisao-onr-assinatura-relatorio",
+      "rotulo": "Documento eletrônico cuja autenticação não pôde ser verificada",
+      "exemplos": 4,
+      "hipotese": "O arquivo apresentado ou sua forma de envio impede conferir autoria, integridade ou modalidade de assinatura aplicável.",
+      "minuta": "Apontar a falha concreta e pedir arquivo ou acesso apto a verificar a assinatura conforme a espécie de documento.",
+      "ressalva": "Não exigir relatório apartado se o original puder ser validado. Não exigir a mesma modalidade para todos os agentes e atos.",
+      "fundamentos": [
+        {
+          "fonte": "CNN",
+          "referencia": "art. 208",
+          "aplicacao": "Recepção de títulos e documentos eletrônicos; condições por modalidade."
+        },
+        {
+          "fonte": "L14063",
+          "referencia": "arts. 4º, 5º e 17-A, conforme o caso",
+          "aplicacao": "Tipos de assinatura e exceções específicas."
+        }
+      ]
+    },
+    {
+      "id": "revisao-qualificacao-regime-bens",
+      "rotulo": "Regime de bens não demonstrado quando relevante",
+      "exemplos": 18,
+      "hipotese": "O regime ou dado do matrimônio necessário à análise do ato não está demonstrado.",
+      "minuta": "Indicar o dado faltante e aproveitar título, certidão e registro de pacto já aptos a comprová-lo.",
+      "ressalva": "Não presumir regime pela data quando não for seguro. Não pedir pacto em regime que não depende dele.",
+      "fundamentos": [
+        {
+          "fonte": "CC",
+          "referencia": "art. 215, § 1º, III, e arts. 1.639, 1.640 e 1.657",
+          "aplicacao": "Qualificação, regime e eficácia do pacto."
+        },
+        {
+          "fonte": "GEO",
+          "referencia": "art. 440-AR, §§ 4º e 5º",
+          "aplicacao": "Aproveitamento de documentação autêntica."
+        }
+      ]
+    },
+    {
+      "id": "revisao-quitacao-alienacao-termo-credor",
+      "rotulo": "Termo de quitação para baixa de propriedade fiduciária",
+      "exemplos": 2,
+      "hipotese": "O pedido se funda na liquidação da dívida, mas não veio o título apto ao cancelamento.",
+      "minuta": "Pedir o termo de quitação do fiduciário ou o documento legalmente equivalente para a causa invocada.",
+      "ressalva": "Não aplicar a hipótese de pagamento a portabilidade, transferência da garantia ou cancelamento judicial.",
+      "fundamentos": [
+        {
+          "fonte": "L9514",
+          "referencia": "art. 25, caput e §§ 1º e 2º",
+          "aplicacao": "Quitação e cancelamento do registro da propriedade fiduciária."
+        }
+      ]
+    },
+    {
+      "id": "revisao-retificacao-anuencia-confrontante",
+      "rotulo": "Anuência ou notificação de confrontante em retificação",
+      "exemplos": 4,
+      "hipotese": "Há retificação inserindo ou alterando medida perimetral; falta tratar a posição de confrontante relevante.",
+      "minuta": "Identificar o confrontante e verificar se cabe anuência, notificação ou dispensa antes de pedir providência.",
+      "ressalva": "Não exigir assinatura indiscriminada de todos os vizinhos, especialmente quando a lei dispensa ou o marco divisório não é afetado.",
+      "fundamentos": [
+        {
+          "fonte": "LRP",
+          "referencia": "art. 213, II e §§ aplicáveis",
+          "aplicacao": "Anuência, notificação e procedimento de retificação."
+        },
+        {
+          "fonte": "GEO",
+          "referencia": "art. 440-AX",
+          "aplicacao": "Regras e ressalvas específicas de retificação."
+        }
+      ]
+    },
+    {
+      "id": "revisao-rural-certidao-negativa-itr",
+      "rotulo": "Regularidade do ITR em ato rural sujeito à prova",
+      "exemplos": 9,
+      "hipotese": "O ato rural está em hipótese de controle fiscal e não se comprovou a situação pertinente do ITR.",
+      "minuta": "Indicar o requisito e admitir a prova fiscal hábil, sem duplicar documentos suficientes.",
+      "ressalva": "Não extrapolar a exigência de ITR para qualquer certidão fiscal ou para a lavratura de inventário. Verificar dispensas.",
+      "fundamentos": [
+        {
+          "fonte": "L9393",
+          "referencia": "art. 21",
+          "aplicacao": "Comprovação do ITR para atos registrais abrangidos e ressalvas."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "art. 289",
+          "aplicacao": "Fiscalização dos tributos devidos em razão do ato."
+        }
+      ]
+    },
+    {
+      "id": "revisao-servidao-instituicao-mapear",
+      "rotulo": "Imóveis ou faixa da servidão não individualizados",
+      "exemplos": 2,
+      "hipotese": "A instituição da servidão não permite identificar os imóveis ou a extensão do direito.",
+      "minuta": "Pedir descrição apta do traçado ou extensão. Indicar planta e memorial somente se necessários ao caso e ao título.",
+      "ressalva": "Não transformar planta e memorial em requisito universal nem confundir instituição com cancelamento.",
+      "fundamentos": [
+        {
+          "fonte": "CC",
+          "referencia": "art. 1.378",
+          "aplicacao": "Instituição da servidão e registro."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "art. 167, I, item 6, e art. 225",
+          "aplicacao": "Registro da servidão e caracterização."
+        }
+      ]
+    },
+    {
+      "id": "revisao-usufruto-reserva-incompativel",
+      "rotulo": "Reserva de usufruto sem definição compatível com o título",
+      "exemplos": 3,
+      "hipotese": "A reserva ou instituição é inconciliável com a parte transmitida ou não individualiza suficientemente o direito.",
+      "minuta": "Pedir esclarecimento ou correção do título quanto a objeto, titulares, extensão ou condições relevantes.",
+      "ressalva": "Distinguir nova instituição, reserva e cancelamento. Não presumir proporção ou prazo não informado.",
+      "fundamentos": [
+        {
+          "fonte": "CC",
+          "referencia": "arts. 1.390 e 1.391",
+          "aplicacao": "Abrangência e registro do usufruto."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "art. 167, I, item 7, e art. 225",
+          "aplicacao": "Registro e definição do direito e do imóvel."
+        }
+      ]
+    },
+    {
+      "id": "revisao-valor-titulo-emolumentos",
+      "rotulo": "Valor do negócio indeterminado para exame dos emolumentos",
+      "exemplos": 17,
+      "hipotese": "Os documentos não permitem identificar parâmetro legal aplicável à espécie do ato.",
+      "minuta": "Apontar o parâmetro que falta e avaliar se já há valor tributário, econômico, judicial ou contratual aplicável.",
+      "ressalva": "Não exigir alteração do preço declarado apenas porque outro parâmetro prevalece. Distinguir arbitramento, ato sem valor e cobrança de tributo.",
+      "fundamentos": [
+        {
+          "fonte": "GO19191",
+          "referencia": "art. 4º, caput e §§ aplicáveis",
+          "aplicacao": "Parâmetros de cálculo e tratamento da divergência."
+        },
+        {
+          "fonte": "LRP",
+          "referencia": "art. 198",
+          "aplicacao": "Explicar objetivamente o impedimento, se houver."
+        }
+      ]
+    }
+  ]
+}

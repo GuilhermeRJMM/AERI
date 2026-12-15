@@ -1,9 +1,9 @@
 """Rotas protegidas do módulo Gerador de Notas."""
 
 import base64
+import json
 import re
 from pathlib import Path
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
@@ -12,6 +12,7 @@ from backend.app.autenticacao import exigir_perfis, exigir_permissao, proteger_c
 from backend.app.database import preparar_banco
 from backend.app.gerador_notas import tratativa
 from backend.app.gerador_notas.servico import (
+    candidatas_em_revisao,
     catalogo_para_tela,
     gerar_documento_com_resumo,
     legislacao,
@@ -102,13 +103,41 @@ def configurar_tratativa(exigencia: str, dados: dict, request: Request,
 
 def _protocolo_tratativa(protocolo: str) -> str:
     if not re.fullmatch(r"(?:[0-9]{1,10}|[0-9]{1,3}(?:\.[0-9]{3}){1,2})", protocolo):
-        raise HTTPException(422, "Informe um protocolo válido para solicitar liberação.")
+        raise HTTPException(422, "Informe um protocolo válido antes de autorizar.")
     return protocolo.replace(".", "")
 
 
-@router.post("/tratativa/solicitacoes", dependencies=[Depends(proteger_csrf)])
-def solicitar_liberacao(dados: dict, request: Request, usuario: str = Depends(acesso_notas)):
-    carga = _validar_carga(dados, exigir_titulo=True)
+async def _ler_autorizacao(request: Request) -> dict:
+    if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "application/json":
+        raise HTTPException(415, "Envie os dados de autorização em JSON.")
+    corpo = bytearray()
+    async for bloco in request.stream():
+        if len(corpo) + len(bloco) > 512_000:
+            raise HTTPException(413, "Dados de autorização excedem o limite permitido.")
+        corpo.extend(bloco)
+    try:
+        dados = json.loads(corpo.decode("utf-8"))
+    except (UnicodeError, ValueError, RecursionError):
+        raise HTTPException(422, "Dados de autorização inválidos.") from None
+    if not isinstance(dados, dict) or not isinstance(dados.get("nota"), dict):
+        raise HTTPException(422, "Dados de autorização inválidos.")
+    return dados
+
+
+@router.post("/tratativa/autorizar", dependencies=[Depends(proteger_csrf)])
+def autorizar_liberacao(request: Request, response: Response,
+                        usuario: str = Depends(acesso_notas), dados: dict = Depends(_ler_autorizacao)):
+    supervisor, senha, codigo = dados.get("supervisor"), dados.get("senha"), dados.get("codigoMfa", "")
+    if not isinstance(supervisor, str) or not isinstance(senha, str) or not isinstance(codigo, str):
+        raise HTTPException(422, "Informe o usuário e a senha da supervisão.")
+    supervisor = supervisor.strip().upper()
+    if not (0 < len(supervisor) <= 80 and 0 < len(senha) <= 256) or not all(c.isprintable() for c in supervisor):
+        raise HTTPException(422, "Informe o usuário e a senha da supervisão.")
+    if (codigo and not re.fullmatch(r"[0-9]{6}", codigo)) or re.search(r"[\ud800-\udfff]", senha):
+        raise HTTPException(422, "Dados de autorização inválidos.")
+    nota = dados["nota"]
+    carga = _validar_carga({k: nota[k] for k in ("especie", "titulo", "protocolo", "judicial", "itens") if k in nota},
+                           exigir_titulo=True)
     pendencias = tratativa.restritas_da_nota(carga, tratativa.obter_restritas())
     if not pendencias:
         raise HTTPException(409, "A nota não exige liberação pela regra atual.")
@@ -118,33 +147,12 @@ def solicitar_liberacao(dados: dict, request: Request, usuario: str = Depends(ac
     except (KeyError, ValueError) as erro:
         raise HTTPException(422, str(erro)) from erro
     if campos_faltando:
-        raise HTTPException(422, "Preencha os campos da nota antes de solicitar liberação.")
-    return tratativa.solicitar(usuario, tratativa.assinatura_nota(carga, pendencias), protocolo, pendencias, request)
-
-
-@router.get("/tratativa/solicitacoes", dependencies=[Depends(acesso_notas)])
-def listar_liberacoes(_usuario: str = Depends(acesso_supervisao)):
-    return tratativa.fila_supervisao()
-
-
-@router.get("/tratativa/solicitacoes/{id_}")
-def consultar_liberacao(id_: UUID, response: Response, usuario: str = Depends(acesso_notas)):
+        raise HTTPException(422, f"Preencha antes de autorizar: {', '.join(campos_faltando)}.")
     response.headers["Cache-Control"] = "no-store"
-    estado = tratativa.estado_solicitacao(id_, usuario)
-    if estado is None:
-        raise HTTPException(404, "Solicitação indisponível.", headers={"Cache-Control": "no-store"})
-    return {"estado": estado}
-
-
-@router.post("/tratativa/solicitacoes/{id_}", dependencies=[Depends(proteger_csrf), Depends(acesso_notas)])
-def decidir_liberacao(id_: UUID, dados: dict, request: Request, usuario: str = Depends(acesso_supervisao)):
-    aprovar = dados.get("aprovar")
-    if not isinstance(aprovar, bool):
-        raise HTTPException(422, "Informe se a liberação foi aprovada.")
-    item = tratativa.decidir(id_, aprovar, usuario, request)
-    if not item:
-        raise HTTPException(409, "A solicitação já foi decidida ou expirou.")
-    return item
+    return tratativa.autorizar_com_senha(
+        usuario, tratativa.assinatura_nota(carga, pendencias), protocolo, pendencias,
+        supervisor, senha, codigo, request,
+    )
 
 
 @router.post("/consultar-protocolo", dependencies=[Depends(proteger_csrf)])
@@ -201,6 +209,11 @@ def buscar_artigos(
 @router.get("/revisao")
 def obter_revisao(_usuario: str = Depends(exigir_permissao("acessar_gerador_notas"))):
     return revisao()
+
+
+@router.get("/revisao/candidatas")
+def consultar_candidatas(_usuario: str = Depends(acesso_notas)):
+    return candidatas_em_revisao()
 
 
 def _exigir_liberacao_da_nota(carga: dict, usuario: str) -> str | None:

@@ -1,7 +1,7 @@
 import {requisicaoAeri} from './api.js?v=20260902-arquivo-v1';
 import {escaparHtml} from './util.js';
 import {iniciarConsultaProtocoloNota} from './nota_protocolo.js?v=20261106-protocolo-v1';
-import {perfisDoTitulo,pertinenteAoTitulo,numeroDigitado,listaMatriculas} from './nota_regras.js?v=20261110-notas-v1';
+import {perfisDoTitulo,pertinenteAoTitulo,numeroDigitado,listaMatriculas} from './nota_regras.js?v=20261215-pendencias-por-titulo';
 
 const API = '/api/gerador-notas';
 let acessoPermitido = false;
@@ -11,6 +11,8 @@ let catalogo = null;
 let legislacao = null;
 let legislacaoAtual = null;
 let base = null;
+let candidatas = null;
+let carregandoCandidatas = false;
 let apenasSelecionadas = false;
 let mostrarTodas = false;
 let assinaturaFiltro = '';
@@ -23,6 +25,7 @@ let bloqueioServidor = null;
 let temporizadorLiberacao;
 let gerandoNota = false;
 let pendenciaDoAviso = null;
+let chaveEmAutorizacao = null;
 const selecionadas = new Set();
 const valores = new Map();
 const $ = id => document.getElementById(`gn-${id}`);
@@ -75,21 +78,19 @@ function cargaNota() {
         protocolo: $('protocolo').value.trim(), judicial: $('judicial').checked, itens: montarItens()};
 }
 
-function postNota(rota, dados, method = 'POST') {
+function postNota(rota, dados, method = 'POST', opcoes = {}) {
     return requisicaoAeri(`${API}${rota}`, {
+        ...opcoes,
         method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(dados),
     });
 }
 
 const rotulosLiberacao = {
-    ENVIANDO: 'Solicitando…', PENDENTE: 'Aguardando aprovação',
-    APROVADA: 'Aprovação recebida', RECUSADA: 'Liberação recusada',
+    ENVIANDO: 'Validando…', APROVADA: 'Autorizada pela supervisão',
 };
 const retornosLiberacao = {
-    PENDENTE: 'Pedido enviado à supervisão. Pode manter esta nota aberta.',
     APROVADA: 'A supervisão aprovou este rascunho. O resumo, a nota e o DOCX estão liberados.',
-    RECUSADA: 'A supervisão não liberou esta nota. Confira a tratativa antes de prosseguir.',
-    EXPIRADA: 'A liberação expirou. Solicite novamente se ainda precisar emitir esta nota.',
+    EXPIRADA: 'A autorização expirou. A supervisão precisa autorizar este rascunho novamente.',
 };
 const chaveRascunho = () => JSON.stringify(cargaNota());
 
@@ -101,20 +102,21 @@ function limparLiberacao() {
 function avisoTratativa() {
     const chave = catalogo && (liberacao || bloqueioServidor) ? chaveRascunho() : null;
     if (liberacao && liberacao.chave !== chave) limparLiberacao();
+    if (liberacao?.estado === 'APROVADA' && Date.now() >= liberacao.expiraEm) liberacao.estado = 'EXPIRADA';
     if (bloqueioServidor !== chave) bloqueioServidor = null;
     const itens = catalogo?.exigencias.filter(e => selecionadas.has(e.id) && e.resolucao_direta) || [];
     const exige = Boolean(itens.length || bloqueioServidor);
     $('tratativa-aviso').hidden = !exige;
     $('tratativa-texto').textContent = itens.length
-        ? `Tente resolver por contato antes de emitir: ${itens.map(e => e.rotulo).join('; ')}. Se a nota ainda for necessária, solicite a liberação.`
-        : 'A regra de tratativa mudou. Solicite a liberação para esta nota.';
+        ? `Tente resolver por contato antes de emitir: ${itens.map(e => e.rotulo).join('; ')}. Se a nota ainda for necessária, chame a supervisão para autorizar com a senha.`
+        : 'A regra de tratativa mudou. A supervisão precisa autorizar esta nota com a senha.';
     const situacao = liberacao?.estado;
-    const botao = $('solicitar-liberacao');
-    const rotulo = rotulosLiberacao[situacao] || 'Solicitar liberação';
+    const botao = $('abrir-autorizacao');
+    const rotulo = rotulosLiberacao[situacao] || 'Autorizar com senha';
     if (botao.textContent !== rotulo) botao.textContent = rotulo;
     botao.disabled = Boolean(rotulosLiberacao[situacao]);
     const retorno = $('tratativa-retorno');
-    const mensagem = liberacao?.mensagem || retornosLiberacao[situacao] || '';
+    const mensagem = retornosLiberacao[situacao] || '';
     if (retorno.textContent !== mensagem) retorno.textContent = mensagem;
     retorno.hidden = !mensagem;
     const bloqueado = exige && situacao !== 'APROVADA';
@@ -123,60 +125,89 @@ function avisoTratativa() {
     return exige;
 }
 
-function agendarConsultaLiberacao(atraso) {
-    clearTimeout(temporizadorLiberacao);
-    if (!liberacao?.id || !['PENDENTE', 'APROVADA', 'RECUSADA'].includes(liberacao.estado)) return;
-    if (document.hidden || $('editor').hidden || !document.getElementById('page-geradornotas').classList.contains('active')) return;
-    temporizadorLiberacao = setTimeout(consultarLiberacao, atraso);
+function limparFormularioAutorizacao() {
+    chaveEmAutorizacao = null;
+    $('supervisao-form').reset();
+    $('supervisao-mfa-campo').hidden = true;
+    $('supervisao-mfa').required = false;
+    $('supervisao-erro').textContent = '';
 }
 
-async function consultarLiberacao() {
-    const atual = liberacao;
-    if (!atual?.id || atual.consultando) return;
-    atual.consultando = true;
-    try {
-        const resposta = await requisicaoAeri(`${API}/tratativa/solicitacoes/${encodeURIComponent(atual.id)}`, {
-            background: true, cache: 'no-store', signal: AbortSignal.timeout(10_000),
-        });
-        if (liberacao !== atual) return;
-        atual.estado = resposta.estado;
-        atual.mensagem = '';
-    } catch (erro) {
-        if (liberacao !== atual) return;
-        if ([403, 404].includes(erro.status)) {
-            atual.estado = 'ERRO';
-            atual.mensagem = 'Não foi possível consultar este pedido. Confira o acesso e solicite novamente.';
-        } else {
-            // Sem resposta nova, não liberar o download com um estado antigo.
-            if (atual.estado === 'APROVADA') atual.estado = 'PENDENTE';
-            atual.mensagem = 'Não foi possível atualizar a aprovação agora. Vamos tentar novamente.';
-        }
-    } finally {
-        atual.consultando = false;
-        if (liberacao === atual) {
-            avisoTratativa();
-            agendarConsultaLiberacao(atual.mensagem ? 10_000 : atual.estado === 'PENDENTE' ? 3_000 : 10_000);
+function abrirAutorizacao() {
+    if (!catalogo || !selecionadas.size || $('abrir-autorizacao').disabled || !avisoTratativa()) return;
+    const carga = cargaNota();
+    if (!/^(?:[0-9]{1,10}|[0-9]{1,3}(?:\.[0-9]{3}){1,2})$/.test(carga.protocolo) || !carga.titulo) {
+        estado('erro', 'Preencha o protocolo e o título antes de chamar a supervisão.');
+        $(carga.titulo ? 'protocolo' : 'titulo').focus();
+        return;
+    }
+    for (const item of carga.itens) {
+        const exigencia = catalogo.exigencias.find(e => e.id === item.exigencia);
+        const faltante = exigencia.obrigatorios?.find(campo => !item.valores[campo]?.length);
+        if (faltante) {
+            estado('erro', `Preencha os dados de “${exigencia.rotulo}” antes de chamar a supervisão.`);
+            $('campos').querySelector(`[data-gn-item="${CSS.escape(item.exigencia)}"][data-gn-campo="${CSS.escape(faltante)}"]`)?.focus();
+            return;
         }
     }
+    limparFormularioAutorizacao();
+    chaveEmAutorizacao = JSON.stringify(carga);
+    $('supervisao-rascunho').textContent = `Protocolo ${carga.protocolo} · ${carga.titulo}`;
+    $('supervisao-pendencias').textContent = catalogo.exigencias
+        .filter(e => selecionadas.has(e.id)).map(e => e.rotulo).join('; ');
+    $('supervisao-modal').showModal();
 }
 
-async function solicitarLiberacao() {
-    if (!catalogo || !selecionadas.size || $('solicitar-liberacao').disabled) return;
+async function autorizarRascunho(evento) {
+    evento.preventDefault();
+    if (!catalogo || !$('supervisao-modal').open || !avisoTratativa() || liberacao?.estado === 'ENVIANDO') return;
     const carga = cargaNota();
+    const sessao = versaoSessao;
     const atual = {chave: JSON.stringify(carga), estado: 'ENVIANDO'};
+    if (atual.chave !== chaveEmAutorizacao) {
+        $('supervisao-senha').value = $('supervisao-mfa').value = '';
+        $('supervisao-erro').textContent = 'O rascunho mudou. Volte, confira os dados e abra a autorização novamente.';
+        return;
+    }
+    const inicio = Date.now();
     liberacao = atual;
+    const campos = $('supervisao-campos');
+    const cancelar = $('supervisao-cancelar');
+    $('supervisao-erro').textContent = '';
+    campos.disabled = cancelar.disabled = true;
     avisoTratativa();
     try {
-        const r = await postNota('/tratativa/solicitacoes', carga);
+        const envio = postNota('/tratativa/autorizar', {
+            nota: carga, supervisor: $('supervisao-usuario').value.trim(), senha: $('supervisao-senha').value,
+            codigoMfa: $('supervisao-mfa-campo').hidden ? '' : $('supervisao-mfa').value,
+        }, 'POST', {signal: AbortSignal.timeout(15_000), cache: 'no-store'});
+        $('supervisao-senha').value = $('supervisao-mfa').value = '';
+        const r = await envio;
         if (liberacao !== atual) return;
-        atual.id = r.id;
-        atual.estado = r.estado;
-        agendarConsultaLiberacao(3_000);
+        if (r.estado !== 'APROVADA' || !Number.isFinite(r.validade_segundos) || r.validade_segundos <= 0) {
+            throw new Error('A autorização não foi confirmada pelo servidor.');
+        }
+        atual.estado = 'APROVADA';
+        atual.expiraEm = inicio + r.validade_segundos * 1000;
+        temporizadorLiberacao = setTimeout(avisoTratativa, Math.max(0, atual.expiraEm - Date.now()));
+        $('supervisao-modal').close();
+        estado('', '');
     } catch (erro) {
         if (liberacao !== atual) return;
-        atual.estado = 'ERRO';
-        atual.mensagem = identificarErro(erro);
-    } finally { if (liberacao === atual) avisoTratativa(); }
+        limparLiberacao();
+        if (erro.status === 428) {
+            $('supervisao-mfa-campo').hidden = false;
+            $('supervisao-mfa').required = true;
+        }
+        $('supervisao-erro').textContent = erro.name === 'TimeoutError'
+            ? 'O servidor demorou a responder. Confira a conexão e tente novamente.' : identificarErro(erro);
+    } finally {
+        if (sessao === versaoSessao) {
+            campos.disabled = cancelar.disabled = false;
+            if ($('supervisao-modal').open) $('supervisao-senha').focus();
+            avisoTratativa();
+        }
+    }
 }
 
 function atualizarResumo() {
@@ -230,18 +261,22 @@ function desenharLista() {
         && (!termo || `${item.rotulo} ${item.assunto} ${item.defeito}`.toLocaleLowerCase('pt-BR').includes(termo))
     );
     $('contexto-titulo').textContent=perfis.length
-        ? `${perfis.map(p=>p.rotulo).join(' + ')} · ${visiveis.length} de ${catalogo.exigencias.length} pendências. Seleções anteriores são mantidas.`
-        : 'Título não específico: exibindo todas as pendências disponíveis.';
+        ? `${perfis.map(p=>p.rotulo).join(' + ')} · ${mostrarTodas ? 'Catálogo completo' : 'Filtro pelo título'} · ${visiveis.length} de ${catalogo.exigencias.length} pendências.`
+        : 'Tipo de título não identificado. Catálogo completo, sem filtro por título.';
     $('todas-pendencias').textContent=mostrarTodas?'Voltar ao filtro do título':'Ver todas as pendências';
     $('todas-pendencias').hidden=!perfis.length;
     $('todas-pendencias').setAttribute('aria-pressed',String(mostrarTodas));
     $('apenas-selecionadas').classList.toggle('ativo', apenasSelecionadas);
     $('apenas-selecionadas').textContent = selecionadas.size
         ? `Selecionadas (${selecionadas.size})` : 'Apenas selecionadas';
-    $('lista').innerHTML = visiveis.length ? visiveis.map(item => `<label class="gerador-notas-item ${selecionadas.has(item.id) ? 'marcado' : ''}">
-        <input type="checkbox" data-gn-exigencia="${item.id}" ${selecionadas.has(item.id) ? 'checked' : ''}>
-        <span><strong>${escaparHtml(item.rotulo)}</strong><small>${escaparHtml(item.assunto)}${item.revisado ? '' : ' · conferência pendente'}${item.resolucao_direta ? ' · contato prévio' : ''}</small></span>
-    </label>`).join('') : vazio('Nenhuma pendência encontrada.');
+    $('lista').innerHTML = visiveis.length ? visiveis.map(item => {
+        const selecionada = selecionadas.has(item.id);
+        const foraDoFiltro = selecionada && !pertinenteAoTitulo(item,perfis);
+        return `<label class="gerador-notas-item ${selecionada ? 'marcado' : ''}">
+            <input type="checkbox" data-gn-exigencia="${item.id}" ${selecionada ? 'checked' : ''}>
+            <span><strong>${escaparHtml(item.rotulo)}</strong><small>${escaparHtml(item.assunto)}${item.revisado ? '' : ' · conferência pendente'}${item.resolucao_direta ? ' · contato prévio' : ''}${foraDoFiltro ? ' · selecionada, fora do filtro do título' : ''}</small></span>
+        </label>`;
+    }).join('') : vazio('Nenhuma pendência encontrada.');
 }
 
 function desenharCampos() {
@@ -368,7 +403,7 @@ async function gerar() {
         if (erro.status === 409) {
             if (JSON.stringify(carga) === chaveRascunho()) {
                 registrarBloqueioServidor();
-                $('solicitar-liberacao').focus();
+                $('abrir-autorizacao').focus();
             }
             return;
         }
@@ -450,7 +485,52 @@ function renderizarBase() {
         <details><summary>${item.fundamentos.length} fundamento(s) e ${item.precedentes.length} precedente(s)</summary>
             ${item.fundamentos.map(f => `<p><strong>${escaparHtml(f.norma)} · ${escaparHtml(f.artigo)}</strong><br>${escaparHtml(f.texto || '')}</p>`).join('') || '<p>Nenhum fundamento cadastrado.</p>'}
         </details>
-    </article>`).join('') : vazio('Nenhum texto encontrado.');
+    </article>`).join('') : vazio('Nenhum modelo do catálogo de emissão corresponde ao filtro.');
+}
+
+function linkOficial(fonte) {
+    try {
+        const url = new URL(fonte.url);
+        if (url.protocol === 'https:') {
+            return `<a href="${escaparHtml(url.href)}" target="_blank" rel="noopener noreferrer">Fonte oficial</a>`;
+        }
+    } catch (_) { /* Sem link quando a fonte não tem URL válida. */ }
+    return '';
+}
+
+function renderizarCandidatas() {
+    if (!candidatas) return;
+    const filtro = $('base-filtro').value.trim().toLocaleLowerCase('pt-BR');
+    const itens = candidatas.modelos.filter(n => `${n.rotulo} ${n.hipotese} ${n.minuta}`
+        .toLocaleLowerCase('pt-BR').includes(filtro));
+    $('candidatas-titulo').textContent = `Modelos candidatos em revisão (${candidatas.modelos.length})`;
+    $('candidatas-lista').innerHTML = itens.map(n => `<article class="gerador-notas-base-item">
+        <h3>${escaparHtml(n.rotulo)}</h3>
+        <p>${escaparHtml(n.exemplos)} nota(s) de referência · aguardando validação jurídica</p>
+        <p><strong>Quando se aplica:</strong> ${escaparHtml(n.hipotese)}</p>
+        <p><strong>Minuta:</strong> ${escaparHtml(n.minuta)}</p>
+        <p><strong>Ponto para validar:</strong> ${escaparHtml(n.ressalva)}</p>
+        <details><summary>Fundamentação proposta</summary>
+            ${n.fundamentos.map(f => `<p><strong>${escaparHtml(f.nome)} · ${escaparHtml(f.referencia)}</strong>
+                <br>${escaparHtml(f.aplicacao)} · ${linkOficial(f)}</p>`).join('')}
+        </details></article>`).join('') || vazio('Nenhum modelo candidato encontrado.');
+}
+
+async function carregarCandidatas() {
+    if (candidatas || carregandoCandidatas || !acessoPermitido) return;
+    const sessao = versaoSessao;
+    carregandoCandidatas = true;
+    $('candidatas-lista').innerHTML = vazio('Carregando modelos candidatos…');
+    try {
+        const r = await requisicaoAeri(`${API}/revisao/candidatas`);
+        if (sessao !== versaoSessao) return;
+        candidatas = r;
+        renderizarCandidatas();
+    } catch (erro) {
+        if (sessao === versaoSessao) $('candidatas-lista').innerHTML = vazio(identificarErro(erro));
+    } finally {
+        if (sessao === versaoSessao) carregandoCandidatas = false;
+    }
 }
 
 function desenharTratativa() {
@@ -462,32 +542,10 @@ function desenharTratativa() {
         || vazio('Nenhuma pendência encontrada.');
 }
 
-async function atualizarLiberacoes() {
-    if (!catalogo?.pode_supervisionar) return;
-    const sessao = versaoSessao;
-    const fila = $('liberacoes-lista');
-    fila.innerHTML = vazio('Carregando solicitações…');
-    try {
-        const solicitacoes = await requisicaoAeri(`${API}/tratativa/solicitacoes`);
-        if (sessao !== versaoSessao) return;
-        const rotulos = new Map(catalogo.exigencias.map(e => [e.id, e.rotulo]));
-        fila.innerHTML = solicitacoes.map(item => `<article class="gerador-notas-base-item">
-            <h3>Protocolo ${escaparHtml(item.protocolo)}</h3>
-            <p>Solicitado por ${escaparHtml(item.usuario)} · ${item.pendencias.map(id => escaparHtml(rotulos.get(id) || id)).join('; ')}</p>
-            <div class="gerador-notas-rodape">
-                <button type="button" class="rotina-btn-secondary" data-gn-solicitacao="${escaparHtml(item.id)}" data-gn-aprovar="false">Recusar</button>
-                <button type="button" class="btn btn-primary" data-gn-solicitacao="${escaparHtml(item.id)}" data-gn-aprovar="true">Liberar por 20 minutos</button>
-            </div></article>`).join('') || vazio('Nenhuma solicitação aguardando supervisão.');
-    } catch (erro) {
-        if (sessao === versaoSessao) fila.innerHTML = vazio(identificarErro(erro));
-    }
-}
-
 async function trocarAba(aba) {
     if (aba === 'tratativa' && !catalogo?.pode_supervisionar) return;
     document.querySelectorAll('[data-gn-aba]').forEach(botao => botao.classList.toggle('ativa', botao.dataset.gnAba === aba));
     ['editor', 'legislacao', 'base', 'tratativa'].forEach(nome => $(nome).hidden = nome !== aba);
-    agendarConsultaLiberacao(0);
     try {
         if (aba === 'legislacao' && !legislacao) {
             estado('', 'Carregando legislação…'); legislacao = await requisicaoAeri(`${API}/legislacao`); renderizarLegislacao(); estado('', '');
@@ -508,7 +566,6 @@ async function trocarAba(aba) {
             desenharTratativa();
             desenharLista();
             avisoTratativa();
-            await atualizarLiberacoes();
         }
     } catch (erro) { estado('erro', identificarErro(erro)); }
 }
@@ -539,16 +596,22 @@ export function configurarAcessoGeradorNotas(permitido, usuario = null) {
         donoEditor = usuario; versaoSessao++; sequenciaPrevia++; iniciado = false; catalogo = null;
         selecionadas.clear(); valores.clear();
         limparLiberacao(); bloqueioServidor = null; gerandoNota = false;
+        candidatas = null; carregandoCandidatas = false;
+        $('candidatas').open = false;
+        $('candidatas-titulo').textContent = 'Modelos candidatos em revisão';
+        $('candidatas-lista').textContent = '';
         clearTimeout(temporizadorPrevia);
         previaBloqueada = false;
         $('previa').textContent = '';
         $('previa-aviso').textContent = '';
         pendenciaDoAviso = null;
         $('tratativa-modal').close();
+        $('supervisao-modal').close();
+        limparFormularioAutorizacao();
+        $('supervisao-campos').disabled = $('supervisao-cancelar').disabled = false;
         for (const id of ['protocolo', 'titulo', 'filtro']) $(id).value = '';
         $('judicial').checked = false;
         $('tratativa-aviso').hidden = true;
-        $('liberacoes-lista').textContent = '';
         $('tratativa-lista').textContent = '';
         document.querySelector('[data-gn-aba="tratativa"]').hidden = true;
         fecharModal();
@@ -562,8 +625,8 @@ export function configurarAcessoGeradorNotas(permitido, usuario = null) {
 export function iniciarGeradorNotas() {
     consultaProtocolo = iniciarConsultaProtocoloNota(() => {desenharLista();solicitarPrevia();});
     window.addEventListener('aeri:pagina-alterada', carregarSeNecessario);
-    for (const evento of ['aeri:pagina-alterada', 'focus']) window.addEventListener(evento, () => agendarConsultaLiberacao(0));
-    document.addEventListener('visibilitychange', () => agendarConsultaLiberacao(0));
+    window.addEventListener('focus', avisoTratativa);
+    document.addEventListener('visibilitychange', avisoTratativa);
     $('tratativa-modal').addEventListener('close', fecharAvisoDeContato);
     document.querySelectorAll('[data-gn-aba]').forEach(botao => botao.addEventListener('click', () => trocarAba(botao.dataset.gnAba)));
     $('lista').addEventListener('change', evento => {
@@ -610,8 +673,22 @@ export function iniciarGeradorNotas() {
     $('apenas-selecionadas').addEventListener('click', () => { apenasSelecionadas = !apenasSelecionadas; desenharLista(); });
     ['especie', 'titulo', 'protocolo', 'judicial'].forEach(id => $(id).addEventListener(id === 'judicial' ? 'change' : 'input', solicitarPrevia));
     $('gerar').addEventListener('click', gerar);
-    $('solicitar-liberacao').addEventListener('click', solicitarLiberacao);
-    $('atualizar-liberacoes').addEventListener('click', atualizarLiberacoes);
+    $('abrir-autorizacao').addEventListener('click', abrirAutorizacao);
+    $('supervisao-form').addEventListener('submit', autorizarRascunho);
+    $('supervisao-modal').addEventListener('close', () => {
+        if (!$('supervisao-modal').open) limparFormularioAutorizacao();
+    });
+    $('supervisao-modal').addEventListener('cancel', evento => {
+        if (liberacao?.estado === 'ENVIANDO') evento.preventDefault();
+    });
+    $('supervisao-cancelar').addEventListener('click', () => $('supervisao-modal').close());
+    $('supervisao-usuario').addEventListener('input', () => {
+        $('supervisao-mfa-campo').hidden = true;
+        $('supervisao-mfa').required = false;
+        $('supervisao-mfa').value = '';
+        $('supervisao-senha').value = '';
+        $('supervisao-erro').textContent = '';
+    });
     $('tratativa-filtro').addEventListener('input', () => catalogo?.pode_supervisionar && desenharTratativa());
     $('tratativa-lista').addEventListener('change', async evento => {
         const campo = evento.target.closest('[data-gn-regra]');
@@ -631,27 +708,14 @@ export function iniciarGeradorNotas() {
             if (sessao === versaoSessao) estado('erro', identificarErro(erro));
         } finally { campo.disabled = false; }
     });
-    $('liberacoes-lista').addEventListener('click', async evento => {
-        const botao = evento.target.closest('[data-gn-solicitacao]');
-        if (!botao || !catalogo?.pode_supervisionar) return;
-        const sessao = versaoSessao;
-        const botoes = botao.closest('article').querySelectorAll('button');
-        botoes.forEach(b => b.disabled = true);
-        try {
-            await postNota(`/tratativa/solicitacoes/${encodeURIComponent(botao.dataset.gnSolicitacao)}`, {aprovar: botao.dataset.gnAprovar === 'true'});
-            if (sessao !== versaoSessao) return;
-            estado('sucesso', 'Decisão da supervisão registrada.');
-            await atualizarLiberacoes();
-        } catch (erro) { if (sessao === versaoSessao) estado('erro', identificarErro(erro)); }
-        finally { botoes.forEach(b => b.disabled = false); }
-    });
     $('legislacao-filtro').addEventListener('input', () => legislacao && renderizarLegislacao());
     $('legislacao-lista').addEventListener('click', evento => {
         const norma = evento.target.closest('[data-gn-norma]');
         if (norma) selecionarNorma(norma.dataset.gnNorma);
     });
     $('artigo-filtro').addEventListener('input', agendarBuscaArtigos);
-    $('base-filtro').addEventListener('input', () => base && renderizarBase());
+    $('base-filtro').addEventListener('input', () => { if (base) renderizarBase(); renderizarCandidatas(); });
+    $('candidatas').addEventListener('toggle', () => { if ($('candidatas').open) carregarCandidatas(); });
     $('modal-fechar').addEventListener('click', fecharModal);
     $('modal-ok').addEventListener('click', fecharModal);
 }

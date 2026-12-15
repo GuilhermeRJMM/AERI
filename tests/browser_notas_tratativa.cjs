@@ -12,13 +12,13 @@ const fonte = spawnSync(process.env.AERI_PYTHON, ['-B','-X','utf8','-c',
 assert.equal(fonte.status, 0, fonte.stderr);
 const catalogo = JSON.parse(fonte.stdout);
 const pendencia = 'requerimento-nao-apresentado';
-const idSolicitacao = '10000000-0000-4000-8000-000000000001';
 let exigeContato = true, novaNota = null, aprovada = false, salvas = 0;
 let expirou = false, geracoes = 0;
+let validadeTeste = 1200;
 let previasRestritasAntesDeAprovar = 0;
 const erros = [];
 
-async function preparar(b, podeSupervisionar) {
+async function preparar(b, podeSupervisionar, legado=false) {
     const page = await b.newPage({viewport:{width:1366,height:920}});
     page.on('pageerror', err => erros.push(err.message));
     await page.route('**/*', async route => {
@@ -26,6 +26,10 @@ async function preparar(b, podeSupervisionar) {
         if (url.hostname !== 'notas-tratativa.invalid') return route.abort();
         const json = (valor,status=200) => route.fulfill({status,contentType:'application/json',body:JSON.stringify(valor)});
         const req = route.request();
+        if (url.pathname === '/api/gerador-notas/interface') {
+            return route.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(path.join(root,'backend/private/gerador_notas/index.html'),'utf8')});
+        }
+        if (url.pathname === '/api/sessao') return json({csrfToken:'csrf-teste'});
         if (url.pathname === '/') {
             const h = fs.readFileSync(path.join(root,'backend/templates/index.html'),'utf8')
                 .replace(/\{%\s*include\s+['"]([^'"]+)['"]\s*%\}/g, (_,n) => fs.readFileSync(path.join(root,'backend/templates',n),'utf8'))
@@ -59,26 +63,18 @@ async function preparar(b, podeSupervisionar) {
             if (exigeContato && !(aprovada && igual)) return json({detail:'A nota exige liberação da supervisão.'},409);
             return json({resumo_incluido:true, arquivo:'nota-teste.docx', conteudo:'UEsDBA==', nao_revisadas:[]});
         }
-        if (url.pathname === '/api/gerador-notas/tratativa/solicitacoes') {
-            if (req.method() === 'POST') {
-                assert.equal(req.headers()['x-csrf-token'], 'csrf-teste');
-                const carga = req.postDataJSON();
-                if (JSON.stringify(carga) !== JSON.stringify(novaNota)) aprovada = false;
-                novaNota = carga;
-                return json({id:idSolicitacao,estado:aprovada?'APROVADA':'PENDENTE'});
-            }
-            return json(novaNota && !aprovada
-                ? [{id:idSolicitacao,usuario:'escrevente-teste',protocolo:'999001',pendencias:[pendencia]}] : []);
-        }
-        if (url.pathname.endsWith('/solicitacoes/'+idSolicitacao)) {
-            if (req.method() === 'GET') {
-                assert(!podeSupervisionar);
-                assert.equal(req.headers()['x-aeri-background'], '1');
-                return json({estado:expirou ? 'EXPIRADA' : aprovada ? 'APROVADA' : 'PENDENTE'});
-            }
-            assert(podeSupervisionar);
-            aprovada = req.postDataJSON().aprovar === true;
-            return json({estado:'APROVADA'});
+        if (url.pathname.endsWith('/tratativa/autorizar')) {
+            assert.equal(req.method(), 'POST');
+            assert.equal(req.headers()['x-csrf-token'], 'csrf-teste');
+            assert(!podeSupervisionar);
+            const {nota, supervisor, senha, codigoMfa} = req.postDataJSON();
+            assert.equal(supervisor, 'supervisor.teste');
+            assert.equal(nota.senha, undefined);
+            if (senha !== 'senha-do-teste') return json({detail:'Credenciais de supervisão inválidas.'},422);
+            if (codigoMfa !== '987654') return json({detail:'Digite novamente a senha e informe o código do autenticador.'},428);
+            novaNota = nota;
+            aprovada = true;
+            return json({estado:'APROVADA',validade_segundos:validadeTeste});
         }
         if (url.pathname.endsWith('/tratativa/'+pendencia)) {
             assert(podeSupervisionar && req.method() === 'PUT');
@@ -93,8 +89,8 @@ async function preparar(b, podeSupervisionar) {
         }
         return route.abort();
     });
-    await page.goto('https://notas-tratativa.invalid/');
-    await page.locator('#gn-editor').waitFor({state:'visible'});
+    await page.goto('https://notas-tratativa.invalid/' + (legado ? 'api/gerador-notas/interface' : ''));
+    await page.locator(legado ? '#especie option' : '#gn-editor').first().waitFor({state:legado ? 'attached' : 'visible'});
     return page;
 }
 
@@ -133,18 +129,38 @@ async function preparar(b, podeSupervisionar) {
         await editor.locator('[data-gn-campo="tipo_requerimento"]').fill('atualização cadastral de teste');
         assert.match(await editor.locator('#gn-tratativa-texto').textContent(),/contato antes de emitir/);
         assert(await editor.locator('#gn-gerar').isDisabled(), 'DOCX deve ficar bloqueado antes da liberação');
-        await editor.locator('#gn-solicitar-liberacao').click();
-        await editor.getByRole('button',{name:'Aguardando aprovação',exact:true}).waitFor({state:'visible'});
-        assert(await editor.locator('#gn-solicitar-liberacao').isDisabled());
+        await editor.locator('#gn-abrir-autorizacao').click();
+        const autorizacao=editor.getByRole('dialog',{name:'Autorização da supervisão'});
+        assert(await autorizacao.isVisible());
+        assert.equal(await autorizacao.locator('input[type=password]').count(),1);
         assert(await editor.locator('#gn-gerar').isDisabled());
         assert.match(await editor.locator('#gn-previa').textContent(),/Prévia bloqueada/);
-        const supervisor=await preparar(browser,true);
-        await supervisor.locator('[data-gn-aba=tratativa]').click();
-        await supervisor.getByText('Protocolo 999001').waitFor({state:'visible'});
-        await supervisor.locator('#gn-tratativa').screenshot({path:path.join(pasta,'supervisao.png')});
-        await supervisor.getByRole('button',{name:'Liberar por 20 minutos'}).click();
-        await supervisor.getByText(/Nenhuma solicitação aguardando/).waitFor({state:'visible'});
-        await editor.getByRole('button',{name:'Aprovação recebida',exact:true}).waitFor({state:'visible'});
+        await autorizacao.screenshot({path:path.join(pasta,'supervisao-senha.png')});
+        await autorizacao.getByRole('button',{name:'Voltar ao rascunho'}).click();
+        assert(await autorizacao.isHidden());
+        assert(await editor.locator('#gn-gerar').isDisabled());
+        await editor.locator('#gn-abrir-autorizacao').click();
+        const usuario=autorizacao.getByLabel('Usuário da supervisão');
+        const senha=autorizacao.getByLabel('Senha da supervisão');
+        const liberar=autorizacao.getByRole('button',{name:'Liberar este rascunho'});
+        await usuario.fill('supervisor.teste');
+        await senha.fill('senha-incorreta');
+        await liberar.click();
+        await autorizacao.getByRole('alert').getByText('Credenciais de supervisão inválidas.').waitFor();
+        assert.equal(await editor.locator('#gn-supervisao-senha').inputValue(),'');
+        assert(await editor.locator('#gn-gerar').isDisabled());
+        await senha.fill('senha-do-teste');
+        await liberar.click();
+        const codigo=autorizacao.getByLabel('Código do autenticador');
+        await codigo.waitFor();
+        assert.equal(await senha.inputValue(),'');
+        assert(await editor.locator('#gn-gerar').isDisabled());
+        await senha.fill('senha-do-teste');
+        await codigo.fill('987654');
+        await liberar.click();
+        await editor.getByRole('button',{name:'Autorizada pela supervisão',exact:true}).waitFor({state:'visible'});
+        assert(await autorizacao.isHidden());
+        assert.equal(await editor.locator('#gn-supervisao-senha').inputValue(),'');
         assert(await editor.locator('#gn-gerar').isEnabled());
         await editor.locator('#gn-previa').getByText('Prévia de teste').waitFor({state:'visible'});
         assert.equal(await editor.locator('#gn-titulo').inputValue(),'Averbação fictícia');
@@ -158,24 +174,55 @@ async function preparar(b, podeSupervisionar) {
         await editor.locator('#gn-titulo').fill('Outro rascunho');
         assert(await editor.locator('#gn-gerar').isDisabled());
         assert.match(await editor.locator('#gn-previa').textContent(),/Prévia bloqueada/);
-        assert(await editor.locator('#gn-solicitar-liberacao').isEnabled());
+        assert(await editor.locator('#gn-abrir-autorizacao').isEnabled());
         await editor.locator('#gn-titulo').fill('Averbação fictícia');
         assert(await editor.locator('#gn-gerar').isDisabled());
-        // O mesmo pedido pode ser retomado sem novo registro no servidor.
-        await editor.locator('#gn-solicitar-liberacao').click();
-        await editor.getByRole('button',{name:'Aprovação recebida',exact:true}).waitFor({state:'visible'});
-        await editor.locator('#gn-previa').getByText('Prévia de teste').waitFor({state:'visible'});
+        validadeTeste = 2;
+        await editor.locator('#gn-abrir-autorizacao').click();
+        await usuario.fill('supervisor.teste');
+        await senha.fill('senha-do-teste');
+        await liberar.click();
+        await codigo.waitFor();
+        await senha.fill('senha-do-teste');
+        await codigo.fill('987654');
+        await liberar.click();
+        await editor.getByRole('button',{name:'Autorizada pela supervisão',exact:true}).waitFor({state:'visible'});
+        await editor.getByText(/A autorização expirou/).waitFor({state:'visible'});
         expirou = true;
-        await editor.getByText(/A liberação expirou/).waitFor({state:'visible'});
         assert(await editor.locator('#gn-gerar').isDisabled());
         assert.match(await editor.locator('#gn-previa').textContent(),/Prévia bloqueada/);
         assert.equal(previasRestritasAntesDeAprovar,0);
-        assert(await editor.locator('#gn-solicitar-liberacao').isEnabled());
+        assert(await editor.locator('#gn-abrir-autorizacao').isEnabled());
+        const supervisor=await preparar(browser,true);
+        await supervisor.locator('[data-gn-aba=tratativa]').click();
+        assert(await supervisor.getByText('Atualizar solicitações').isHidden());
         await supervisor.locator('#gn-tratativa-filtro').fill('Requerimento não apresentado');
         await supervisor.locator('[data-gn-regra="'+pendencia+'"]').uncheck();
         await supervisor.getByText('Regra de tratativa atualizada.').waitFor({state:'visible'});
         assert.equal(salvas,1);
+        exigeContato = true; expirou = false; validadeTeste = 1200;
+        const legado = await preparar(browser,false,true);
+        await legado.locator('#titulo').fill('Averbação fictícia no editor legado');
+        await legado.locator('#protocolo').fill('999002');
+        await legado.locator('#filtro').fill('Requerimento não apresentado');
+        await legado.getByRole('checkbox',{name:/Requerimento não apresentado/}).check();
+        assert(await legado.locator('#gerar').isDisabled());
+        await legado.locator('#abrir-autorizacao').click();
+        const dialogoLegado = legado.getByRole('dialog',{name:'Autorização da supervisão'});
+        await dialogoLegado.getByLabel('Usuário da supervisão').fill('supervisor.teste');
+        await dialogoLegado.getByLabel('Senha da supervisão').fill('senha-do-teste');
+        await dialogoLegado.getByRole('button',{name:'Liberar este rascunho'}).click();
+        const codigoLegado = dialogoLegado.getByLabel('Código do autenticador');
+        await codigoLegado.waitFor();
+        await dialogoLegado.getByLabel('Senha da supervisão').fill('senha-do-teste');
+        await codigoLegado.fill('987654');
+        await dialogoLegado.getByRole('button',{name:'Liberar este rascunho'}).click();
+        await legado.locator('#previa').getByText('Prévia de teste').waitFor();
+        assert(await legado.locator('#gerar').isEnabled());
+        await legado.locator('#titulo').fill('Rascunho diferente no editor legado');
+        assert(await legado.locator('#gerar').isDisabled());
+        assert.equal(previasRestritasAntesDeAprovar,0);
         assert.deepEqual(erros,[]);
-        console.log('OK: navegador conferiu aviso, solicitação, aprovação, bloqueio ao editar e configuração por supervisão.');
+        console.log('OK: senha mascarada, erro sem perder nota, MFA, autorização local, download, alteração e expiração.');
     } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});

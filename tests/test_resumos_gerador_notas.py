@@ -32,7 +32,7 @@ def paragrafo_texto(p):
 
 def test_ids_exatamente_e_sem_campos_inventados():
     resumo = catalogo_resumos()['itens']
-    assert len(resumo) == 73
+    assert len(resumo) == 77
     assert set(resumo) == {e['id'] for e in EXIGENCIAS}
     for e in EXIGENCIAS:
         textos = resumo[e['id']]
@@ -122,7 +122,7 @@ def test_todas_as_exigencias_juntas_com_assinatura_protocolo_e_alternativas():
     dados = dados_para(EXIGENCIAS[0])
     dados['itens'] = [dados_para(e)['itens'][0] for e in EXIGENCIAS]
     r = previa(dados)['resumo']
-    assert len(r['itens']) == 73
+    assert len(r['itens']) == 77
     por_id = {i['exigencia']:i for i in r['itens']}
     for e in EXIGENCIAS:
         acao = por_id[e['id']]['comoResolver']

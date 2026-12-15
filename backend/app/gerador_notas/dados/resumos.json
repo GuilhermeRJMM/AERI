@@ -1,5 +1,5 @@
 {
-  "versao": "2026-12-14.1",
+  "versao": "2026-12-14.2",
   "itens": {
     "area-divergente-itcd": [
       "Conferir a área do imóvel no ITCD",
@@ -312,6 +312,30 @@
       "A profissão de {parte} não está suficientemente informada no documento nem nos dados disponíveis no cartório.",
       "A profissão integra a identificação da pessoa exigida para o ato apresentado.",
       "Informe a profissão de {parte} por documento oficial ou declaração aceita para esse caso. Se ela já constar de documento entregue ao cartório, indique esse documento para que a informação seja aproveitada."
+    ],
+    "cedula-proprietario-localizacao-incompleto": [
+      "Completar os dados do proprietário do imóvel",
+      "Ainda não foi possível confirmar os dados do proprietário do imóvel {vinculo_imovel_cedula}.[ Dados que faltam: {dado_qualificacao_cedula}.]",
+      "Os dados permitem identificar com segurança o proprietário ligado à garantia. A exigência não é de qualificação completa de todas as pessoas citadas na cédula.",
+      "Entregue um documento que comprove os dados que faltam. Se, pelas regras da cédula e pelo tipo de omissão, esse documento não puder complementar o título, peça ao responsável pela cédula que a regularize."
+    ],
+    "cedula-conjuge-localizacao-incompleto": [
+      "Completar os dados do cônjuge do proprietário",
+      "O proprietário do imóvel {vinculo_imovel_cedula} é casado, mas ainda faltam dados sobre o cônjuge ou o casamento.[ Dados que faltam: {dado_qualificacao_cedula}.]",
+      "É preciso confirmar os dados do casal para conferir o título. Pedir esses dados não é o mesmo que pedir a assinatura ou a concordância do cônjuge.",
+      "Entregue documento que comprove os dados indicados na nota. Se não for possível completar a cédula com esse documento, peça a quem emitiu o título que o regularize."
+    ],
+    "desmembramento-sem-remanescente": [
+      "Descrever a parte que ficará no imóvel de origem",
+      "O pedido descreve a parte que será separada[ da matrícula {matricula}], mas não identifica a parte que ficará no imóvel de origem.",
+      "As duas partes precisam ser identificadas para que o registro mostre o que saiu e o que permaneceu.",
+      "Peça a complementação do título e, quando couber, das peças técnicas. A descrição deve mostrar os limites, a localização, a área e os demais dados necessários para identificar a parte que fica."
+    ],
+    "parcelas-nao-somam-area-global": [
+      "Conferir a soma das áreas do desmembramento rural",
+      "O pedido reúne a correção da área total do imóvel e o desmembramento. A soma das áreas nas peças técnicas é de {soma_parcelas}, mas a área total indicada para a correção é de {area_global_retificada}.",
+      "A diferença impede confirmar que as parcelas certificadas correspondem ao total. Essa correspondência é uma das condições para dispensar a certificação da área total nesse procedimento.",
+      "Peça ao profissional responsável que confira o mapa e o memorial, inclusive a área que permanece, quando ela fizer parte do total. Entregue a explicação ou as peças corrigidas. A certificação da área total só será pedida se for exigível no caso."
     ],
     "requerimento-dado-incorreto": [
       "Conferir o dado incorreto no pedido",

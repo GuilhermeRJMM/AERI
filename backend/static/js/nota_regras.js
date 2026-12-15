@@ -1,7 +1,23 @@
 export function perfisDoTitulo(titulo,regras) {
-    const normal = t => ` ${String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()} `;
-    const texto=normal(titulo);
-    return (regras?.perfis||[]).filter(p=>p.termos.some(termo=>texto.includes(normal(termo))));
+    const normal = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+        .replace(/&/g,' e ').replace(/[^a-z0-9]+/g,' ').trim();
+    // Histórico do imóvel não é um novo ato. Preserva atos separados de propósito no título.
+    const historico = /\b(?:imovel|bem|matricula|propriedade)\s+(?:ja\s+|anteriormente\s+)?(?:oriund[oa]|proveniente|decorrente|adquirid[oa]|recebid[oa])\s+(?:de|da|do|em|por)\b/;
+    const trechos = String(titulo||'').split(/[;+\n]/).map(t => normal(t).split(historico,1)[0].trim()).filter(Boolean);
+    const tem = (trecho,termos=[]) => termos.some(termo => {
+        const palavra = normal(termo);
+        if (!palavra) return false;
+        const texto = ` ${trecho} `, procura = ` ${palavra} `;
+        for (let i=texto.indexOf(procura); i>=0; i=texto.indexOf(procura,i+1)) {
+            if (!/\b(?:sem|nao inclui|nao contem) $/.test(texto.slice(0,i+1))) return true;
+        }
+        return false;
+    });
+    const encontrados = (regras?.perfis||[]).filter(p => trechos.some(t =>
+        tem(t,p.termos) || (tem(t,p.termos_condicionais) && !tem(t,p.excluir_condicionais))
+    ));
+    const ids = new Set(encontrados.map(p=>p.id));
+    return encontrados.filter(p => !(p.alternativo_a||[]).some(id=>ids.has(id)));
 }
 
 export function pertinenteAoTitulo(item,perfis) {

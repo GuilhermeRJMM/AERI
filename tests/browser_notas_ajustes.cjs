@@ -22,7 +22,13 @@ function motor(acao,dados={}) {
         if(u.pathname==='/api/gerador-notas/catalogo')return json(motor('catalogo'));
         if(u.pathname==='/api/gerador-notas/consultar-protocolo'){
             const n=r.request().postDataJSON().protocolo.replace(/\./g,'');
-            return json({protocolo:n,titulo:n==='186804'?'Averbação de construção':'Escritura pública de compra e venda'});
+            const titulo={
+                '186804':'Averbação de construção',
+                '186805':'Escritura pública de venda e compra',
+                '186806':'Inventário e partilha',
+                '186807':'Escritura pública de compra e venda e doação',
+            }[n];
+            return json({protocolo:n,titulo});
         }
         if(u.pathname==='/api/gerador-notas/previa') {
             const d=r.request().postDataJSON();previas.push(d);return json(motor('previa',d));
@@ -35,7 +41,7 @@ function motor(acao,dados={}) {
         }return r.abort();
     });
     await p.goto('https://notas-ajustes.invalid/');await p.locator('#gn-editor').waitFor({state:'visible'});
-    assert.equal(await p.locator('[data-gn-exigencia]').count(),73);
+    assert.equal(await p.locator('[data-gn-exigencia]').count(),77);
     await p.locator('#gn-protocolo').fill('186804');
     await p.waitForFunction(()=>document.getElementById('gn-titulo').value==='Averbação de construção');
     assert(await p.locator('[data-gn-exigencia="construcao-sem-habite-se"]').isVisible());
@@ -59,10 +65,26 @@ function motor(acao,dados={}) {
     assert.equal(await p.locator('.nota-resumo > p').first().textContent().then(t=>t.includes('Referência conjunta')),false);
     assert(await p.locator('.nota-referencia').isVisible());
     await p.locator('#gn-protocolo').fill('186805');
-    await p.waitForFunction(()=>document.getElementById('gn-titulo').value==='Escritura pública de compra e venda');
+    await p.waitForFunction(()=>document.getElementById('gn-titulo').value==='Escritura pública de venda e compra');
+    const itcdIds=['area-divergente-itcd','dare-parcelamento-sem-quitacao','itcd-minuta','sefaz-valor-divergente'];
+    const item=id=>p.locator(`[data-gn-exigencia="${id}"]`);
     assert(await p.locator('[data-gn-exigencia="itbi-nao-apresentado"]').isVisible());
     assert(await p.locator('[data-gn-exigencia="construcao-sem-habite-se"]').isChecked(),'Não apagar seleção anterior');
-    await p.locator('#gn-todas-pendencias').click();assert.equal(await p.locator('[data-gn-exigencia]').count(),73);
+    assert.match(await item('construcao-sem-habite-se').locator('..').textContent(),/selecionada, fora do filtro do título/);
+    for (const id of itcdIds) assert.equal(await item(id).count(),0,`Venda e compra não sugere ${id}`);
+    fs.mkdirSync(path.join(root,'.tmp/notas-ajustes'),{recursive:true});
+    await p.locator('#gn-editor').screenshot({path:path.join(root,'.tmp/notas-ajustes/venda-e-compra.png')});
+    await p.locator('#gn-todas-pendencias').click();
+    assert(await item('itcd-minuta').isVisible(),'Catálogo completo oferece opção manual');
+    await p.locator('#gn-protocolo').fill('186806');
+    await p.waitForFunction(()=>document.getElementById('gn-titulo').value==='Inventário e partilha');
+    for (const id of itcdIds) assert(await item(id).isVisible(),`Inventário sugere ${id}`);
+    assert.equal(await item('itbi-nao-apresentado').count(),0);
+    await p.locator('#gn-protocolo').fill('186807');
+    await p.waitForFunction(()=>document.getElementById('gn-titulo').value.endsWith('e doação'));
+    assert(await item('itbi-nao-apresentado').isVisible());
+    for (const id of itcdIds) assert(await item(id).isVisible(),`Título misto sugere ${id}`);
+    await p.locator('#gn-todas-pendencias').click();assert.equal(await p.locator('[data-gn-exigencia]').count(),77);
     await p.locator('[data-gn-exigencia="declaracao-limites-sem-assinatura"]').check();
     const numeros=p.locator('[data-gn-campo="matriculas_confrontantes"]');
     await numeros.first().fill('10100');await p.locator('[data-gn-adicionar-matricula="matriculas_confrontantes"]').click();
@@ -70,7 +92,7 @@ function motor(acao,dados={}) {
     await p.waitForTimeout(700);
     assert.deepEqual(previas.at(-1).itens.find(i=>i.exigencia==='declaracao-limites-sem-assinatura').valores.matriculas_confrontantes,['10100','10200']);
     assert.match(await p.locator('#gn-previa').textContent(),/10\.100 e 10\.200/);
-    await p.locator('#gn-titulo').fill('Documento excepcional sem classificação');assert.equal(await p.locator('[data-gn-exigencia]').count(),73);
+    await p.locator('#gn-titulo').fill('Documento excepcional sem classificação');assert.equal(await p.locator('[data-gn-exigencia]').count(),77);
     // Capturas do estado mais simples, sem alerta de formulário ou balão nativo.
     await p.locator('[data-gn-exigencia="declaracao-limites-sem-assinatura"]').uncheck();
     await p.locator('#gn-titulo').fill('Averbação de construção');await p.waitForTimeout(600);
@@ -96,13 +118,16 @@ function motor(acao,dados={}) {
         }return r.abort();
     });
     await legado.goto('https://notas-legado.invalid/');
-    await legado.waitForFunction(()=>document.querySelectorAll('#lista input[type=checkbox]').length===73);
+    await legado.waitForFunction(()=>document.querySelectorAll('#lista input[type=checkbox]').length===77);
     await legado.locator('#titulo').fill('Averbação de construção');
-    assert(await legado.locator('#lista input[type=checkbox]').count()<73);
+    assert(await legado.locator('#lista input[type=checkbox]').count()<77);
     await legado.locator('#lista label').filter({hasText:'Averbação de construção sem habite-se'}).locator('input').check();
     await legado.locator('[data-numero]').fill('18.552');
     assert.equal(await legado.locator('[data-numero]').inputValue(),'18552');
     await legado.waitForFunction(()=>document.querySelector('.nota-resumo-balao')?.textContent.includes('18.552'));
+    await legado.locator('#titulo').fill('Escritura pública de venda e compra');
+    assert.equal(await legado.locator('#lista label').filter({hasText:/\bITCD\b/}).count(),0);
+    assert(await legado.locator('#lista label').filter({hasText:'ITBI não apresentado'}).isVisible());
     assert.deepEqual(erros,[]);
     console.log('OK: protocolo preenche título e filtra; desconhecido/ver todas; seleção preservada; somente números e matrículas separadas; resumo antes da nota; balão azul; referência no rodapé; desktop/mobile.');
  }finally{await b.close();}
