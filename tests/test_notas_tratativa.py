@@ -73,6 +73,34 @@ def test_api_nao_gera_docx_sem_liberacao_registrada():
         gerar.assert_not_called()
 
 
+def test_previa_nao_entrega_texto_da_nota_que_aguarda_liberacao():
+    a = nota()
+    a["itens"].extend(nota(INCORRETO)["itens"])
+    with patch.object(rotas.tratativa, "obter_restritas", return_value={FALTA}), \
+         patch.object(rotas.tratativa, "autorizacao", return_value=None) as autorizar, \
+         patch.object(rotas, "previa") as montar:
+        with pytest.raises(HTTPException) as erro:
+            rotas.gerar_previa(a, "operador")
+        assert erro.value.status_code == 409
+        autorizar.assert_called_once_with("operador", assinatura_nota(a, [FALTA]))
+        montar.assert_not_called()
+
+
+def test_previa_libera_somente_autor_e_versao_aprovados_e_mantem_itens_comuns():
+    a = nota()
+    assinatura = assinatura_nota(a, [FALTA])
+    def conferir(usuario, chave):
+        return "liberacao-ativa" if (usuario, chave) == ("operador", assinatura) else None
+    with patch.object(rotas.tratativa, "obter_restritas", return_value={FALTA}), \
+         patch.object(rotas.tratativa, "autorizacao", side_effect=conferir):
+        assert "solicitação" in rotas.gerar_previa(a, "operador")["html"]
+        assert "matrícula" in rotas.gerar_previa(nota(INCORRETO), "outro-usuario")["html"]
+        for carga, usuario in ((a, "outro-usuario"), ({**a, "titulo": "Editado"}, "operador")):
+            with pytest.raises(HTTPException) as erro:
+                rotas.gerar_previa(carga, usuario)
+            assert erro.value.status_code == 409
+
+
 def test_api_gera_apenas_quando_autorizacao_coincide_com_rascunho_e_autor():
     a = nota()
     with patch.object(rotas.tratativa, "obter_restritas", return_value={FALTA}), \

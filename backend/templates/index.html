@@ -12,7 +12,7 @@
         .nav-item[data-autorizado="true"] { display: flex !important; }
     </style>
     <link rel="stylesheet" href="/static/tokens.css?v=20261029-sistema-v1">
-    <link rel="stylesheet" href="/static/styles.css?v=20261214-notas-tratativa-v2">
+    <link rel="stylesheet" href="/static/styles.css?v=20261214-notas-tratativa-v3">
     <link rel="stylesheet" href="/static/painel.css?v=20260904-barra">
     <link id="sync-theme" rel="stylesheet" href="/static/sync-theme.css?v=20261029-componentes-v4">
     <link rel="stylesheet" href="/static/design-system.css?v=20261106-protocolo-v1">
@@ -1270,6 +1270,17 @@
         </div>
     </div>
 
+    <dialog id="gn-tratativa-modal" class="gn-tratativa-modal" aria-labelledby="gn-tratativa-modal-titulo" aria-describedby="gn-tratativa-modal-aviso">
+        <span class="eyebrow">TRATATIVA PRÉVIA</span>
+        <h2 id="gn-tratativa-modal-titulo">Antes de gerar a nota</h2>
+        <p id="gn-tratativa-modal-aviso">Tente resolver esta pendência diretamente com o requerente. Se não resolver, preencha os dados e solicite a liberação. O resumo e a nota só aparecem após a aprovação.</p>
+        <p>Pendência: <strong id="gn-tratativa-modal-pendencia"></strong></p>
+        <form method="dialog" class="rotina-form-actions">
+            <button type="submit" class="rotina-btn-secondary" value="contato" autofocus>Vou entrar em contato</button>
+            <button type="submit" class="btn btn-primary" value="continuar">Tentativa sem êxito, seguir com a nota</button>
+        </form>
+    </dialog>
+
     <div id="gn-modal" class="modal-overlay" hidden>
         <div class="modal-box rotina-modal">
             <button class="modal-fechar" id="gn-modal-fechar">&times;</button>
@@ -1310,7 +1321,7 @@
     </div>
 
 
-    <script type="module" src="/static/js/app.js?v=20261214-notas-tratativa-v2"></script>
+    <script type="module" src="/static/js/app.js?v=20261214-notas-tratativa-v3"></script>
 </body>
 </html>
 

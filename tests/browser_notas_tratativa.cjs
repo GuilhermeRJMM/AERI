@@ -15,6 +15,7 @@ const pendencia = 'requerimento-nao-apresentado';
 const idSolicitacao = '10000000-0000-4000-8000-000000000001';
 let exigeContato = true, novaNota = null, aprovada = false, salvas = 0;
 let expirou = false, geracoes = 0;
+let previasRestritasAntesDeAprovar = 0;
 const erros = [];
 
 async function preparar(b, podeSupervisionar) {
@@ -42,7 +43,16 @@ async function preparar(b, podeSupervisionar) {
                 exigencias:catalogo.exigencias.map(e => ({...e,resolucao_direta:e.id === pendencia && exigeContato}))});
         }
         if (url.pathname === '/api/gerador-notas/consultar-protocolo') return json({titulo:'',protocolo:'999001'});
-        if (url.pathname === '/api/gerador-notas/previa') return json({html:'<p>Prévia de teste</p>',faltando:[]});
+        if (url.pathname === '/api/gerador-notas/previa') {
+            const carga = req.postDataJSON();
+            const restrito = exigeContato && carga.itens.some(i=>i.exigencia===pendencia);
+            const liberado = aprovada && !expirou && JSON.stringify(carga)===JSON.stringify(novaNota);
+            if (restrito && !liberado) {
+                previasRestritasAntesDeAprovar++;
+                return json({detail:'Esta nota exige liberação da supervisão.'},409);
+            }
+            return json({html:'<p>Prévia de teste</p>',faltando:[]});
+        }
         if (url.pathname === '/api/gerador-notas/gerar') {
             geracoes++;
             const igual = JSON.stringify(req.postDataJSON()) === JSON.stringify(novaNota);
@@ -95,8 +105,31 @@ async function preparar(b, podeSupervisionar) {
         assert(await editor.locator('[data-gn-aba=tratativa]').isHidden());
         await editor.locator('#gn-titulo').fill('Averbação fictícia');
         await editor.locator('#gn-protocolo').fill('999001');
-        await editor.locator('#gn-filtro').fill('Requerimento não apresentado');
-        await editor.locator('[data-gn-exigencia="'+pendencia+'"]').check();
+        await editor.locator('#gn-filtro').fill('Requerimento');
+        const comum=editor.locator('[data-gn-exigencia="requerimento-dado-incorreto"]');
+        const restrita=editor.locator('[data-gn-exigencia="'+pendencia+'"]');
+        await comum.check();
+        await editor.locator('#gn-previa').getByText('Prévia de teste').waitFor({state:'visible'});
+        await restrita.check();
+        const dialogo=editor.getByRole('dialog',{name:'Antes de gerar a nota'});
+        assert(await dialogo.isVisible(),'abrir o aviso no próprio clique da pendência');
+        const caixa=await dialogo.boundingBox();
+        const tela=editor.viewportSize();
+        assert(Math.abs(caixa.x + caixa.width/2 - tela.width/2)<3);
+        assert(Math.abs(caixa.y + caixa.height/2 - tela.height/2)<3);
+        assert.doesNotMatch(await editor.locator('#gn-previa').textContent(),/Prévia de teste/);
+        await dialogo.getByRole('button',{name:'Vou entrar em contato'}).click();
+        // O evento nativo close é entregue depois do clique.
+        await editor.waitForFunction(id=>!document.querySelector('[data-gn-exigencia="'+id+'"]')?.checked,pendencia);
+        assert(await comum.isChecked());
+        assert(!(await restrita.isChecked()));
+        await editor.locator('#gn-previa').getByText('Prévia de teste').waitFor({state:'visible'});
+        await restrita.check();
+        const pasta=path.join(root,'.tmp/notas-tratativa');
+        fs.mkdirSync(pasta,{recursive:true});
+        await editor.screenshot({path:path.join(pasta,'aviso-antes-da-previa.png')});
+        await dialogo.getByRole('button',{name:'Tentativa sem êxito, seguir com a nota'}).click();
+        await comum.uncheck();
         await editor.locator('[data-gn-campo="tipo_requerimento"]').fill('atualização cadastral de teste');
         assert.match(await editor.locator('#gn-tratativa-texto').textContent(),/contato antes de emitir/);
         assert(await editor.locator('#gn-gerar').isDisabled(), 'DOCX deve ficar bloqueado antes da liberação');
@@ -104,16 +137,16 @@ async function preparar(b, podeSupervisionar) {
         await editor.getByRole('button',{name:'Aguardando aprovação',exact:true}).waitFor({state:'visible'});
         assert(await editor.locator('#gn-solicitar-liberacao').isDisabled());
         assert(await editor.locator('#gn-gerar').isDisabled());
+        assert.match(await editor.locator('#gn-previa').textContent(),/Prévia bloqueada/);
         const supervisor=await preparar(browser,true);
         await supervisor.locator('[data-gn-aba=tratativa]').click();
         await supervisor.getByText('Protocolo 999001').waitFor({state:'visible'});
-        const pasta=path.join(root,'.tmp/notas-tratativa');
-        fs.mkdirSync(pasta,{recursive:true});
         await supervisor.locator('#gn-tratativa').screenshot({path:path.join(pasta,'supervisao.png')});
         await supervisor.getByRole('button',{name:'Liberar por 20 minutos'}).click();
         await supervisor.getByText(/Nenhuma solicitação aguardando/).waitFor({state:'visible'});
         await editor.getByRole('button',{name:'Aprovação recebida',exact:true}).waitFor({state:'visible'});
         assert(await editor.locator('#gn-gerar').isEnabled());
+        await editor.locator('#gn-previa').getByText('Prévia de teste').waitFor({state:'visible'});
         assert.equal(await editor.locator('#gn-titulo').inputValue(),'Averbação fictícia');
         assert.equal(await editor.locator('#gn-protocolo').inputValue(),'999001');
         assert.equal(await editor.locator('[data-gn-campo="tipo_requerimento"]').inputValue(),'atualização cadastral de teste');
@@ -124,15 +157,19 @@ async function preparar(b, podeSupervisionar) {
         await editor.locator('#gn-modal-ok').click();
         await editor.locator('#gn-titulo').fill('Outro rascunho');
         assert(await editor.locator('#gn-gerar').isDisabled());
+        assert.match(await editor.locator('#gn-previa').textContent(),/Prévia bloqueada/);
         assert(await editor.locator('#gn-solicitar-liberacao').isEnabled());
         await editor.locator('#gn-titulo').fill('Averbação fictícia');
         assert(await editor.locator('#gn-gerar').isDisabled());
         // O mesmo pedido pode ser retomado sem novo registro no servidor.
         await editor.locator('#gn-solicitar-liberacao').click();
         await editor.getByRole('button',{name:'Aprovação recebida',exact:true}).waitFor({state:'visible'});
+        await editor.locator('#gn-previa').getByText('Prévia de teste').waitFor({state:'visible'});
         expirou = true;
         await editor.getByText(/A liberação expirou/).waitFor({state:'visible'});
         assert(await editor.locator('#gn-gerar').isDisabled());
+        assert.match(await editor.locator('#gn-previa').textContent(),/Prévia bloqueada/);
+        assert.equal(previasRestritasAntesDeAprovar,0);
         assert(await editor.locator('#gn-solicitar-liberacao').isEnabled());
         await supervisor.locator('#gn-tratativa-filtro').fill('Requerimento não apresentado');
         await supervisor.locator('[data-gn-regra="'+pendencia+'"]').uncheck();

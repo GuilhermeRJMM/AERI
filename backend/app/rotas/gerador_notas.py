@@ -203,13 +203,30 @@ def obter_revisao(_usuario: str = Depends(exigir_permissao("acessar_gerador_nota
     return revisao()
 
 
+def _exigir_liberacao_da_nota(carga: dict, usuario: str) -> str | None:
+    if not carga["itens"]:
+        return None
+    pendencias = tratativa.restritas_da_nota(carga, tratativa.obter_restritas())
+    if not pendencias:
+        return None
+    liberacao = tratativa.autorizacao(usuario, tratativa.assinatura_nota(carga, pendencias))
+    if not liberacao:
+        raise HTTPException(
+            status_code=409,
+            detail="Esta nota exige liberação da supervisão. Tente a tratativa direta antes de emitir.",
+        )
+    return liberacao
+
+
 @router.post("/previa", dependencies=[Depends(proteger_csrf)])
 def gerar_previa(
     dados: dict,
-    _usuario: str = Depends(exigir_permissao("acessar_gerador_notas")),
+    usuario: str = Depends(acesso_notas),
 ):
+    carga = _validar_carga(dados)
+    _exigir_liberacao_da_nota(carga, usuario)
     try:
-        return previa(_validar_carga(dados))
+        return previa(carga)
     except (KeyError, ValueError) as erro:
         raise HTTPException(status_code=422, detail=str(erro)) from erro
 
@@ -221,15 +238,7 @@ def gerar_nota(
     usuario: str = Depends(exigir_permissao("acessar_gerador_notas")),
 ):
     carga = _validar_carga(dados, exigir_titulo=True)
-    pendencias = tratativa.restritas_da_nota(carga, tratativa.obter_restritas())
-    liberacao = None
-    if pendencias:
-        liberacao = tratativa.autorizacao(usuario, tratativa.assinatura_nota(carga, pendencias))
-        if not liberacao:
-            raise HTTPException(
-                status_code=409,
-                detail="Esta nota exige liberação da supervisão. Tente a tratativa direta antes de emitir.",
-            )
+    liberacao = _exigir_liberacao_da_nota(carga, usuario)
     try:
         nome, conteudo, nao_revisadas, resumo = gerar_documento_com_resumo(carga)
     except (KeyError, ValueError, FileNotFoundError) as erro:

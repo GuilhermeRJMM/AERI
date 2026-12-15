@@ -22,6 +22,7 @@ let liberacao = null;
 let bloqueioServidor = null;
 let temporizadorLiberacao;
 let gerandoNota = false;
+let pendenciaDoAviso = null;
 const selecionadas = new Set();
 const valores = new Map();
 const $ = id => document.getElementById(`gn-${id}`);
@@ -86,7 +87,7 @@ const rotulosLiberacao = {
 };
 const retornosLiberacao = {
     PENDENTE: 'Pedido enviado à supervisão. Pode manter esta nota aberta.',
-    APROVADA: 'A supervisão aprovou este rascunho. Você já pode gerar o DOCX.',
+    APROVADA: 'A supervisão aprovou este rascunho. O resumo, a nota e o DOCX estão liberados.',
     RECUSADA: 'A supervisão não liberou esta nota. Confira a tratativa antes de prosseguir.',
     EXPIRADA: 'A liberação expirou. Solicite novamente se ainda precisar emitir esta nota.',
 };
@@ -116,7 +117,9 @@ function avisoTratativa() {
     const mensagem = liberacao?.mensagem || retornosLiberacao[situacao] || '';
     if (retorno.textContent !== mensagem) retorno.textContent = mensagem;
     retorno.hidden = !mensagem;
-    $('gerar').disabled = gerandoNota || (exige && situacao !== 'APROVADA');
+    const bloqueado = exige && situacao !== 'APROVADA';
+    $('gerar').disabled = gerandoNota || bloqueado;
+    atualizarBloqueioPrevia(bloqueado);
     return exige;
 }
 
@@ -187,6 +190,34 @@ function atualizarResumo() {
     avisoTratativa();
 }
 
+function atualizarSelecao() {
+    desenharLista();
+    desenharCampos();
+    atualizarResumo();
+    solicitarPrevia();
+}
+
+function abrirAvisoDeContato(item) {
+    const modal = $('tratativa-modal');
+    pendenciaDoAviso = item.id;
+    $('tratativa-modal-pendencia').textContent = item.rotulo;
+    modal.returnValue = '';
+    modal.showModal();
+}
+
+function fecharAvisoDeContato() {
+    const id = pendenciaDoAviso;
+    pendenciaDoAviso = null;
+    if (!id || !catalogo) return;
+    if ($('tratativa-modal').returnValue === 'continuar') {
+        $('campos').querySelector(`[data-gn-item="${CSS.escape(id)}"]`)?.focus({preventScroll: true});
+        return;
+    }
+    selecionadas.delete(id);
+    atualizarSelecao();
+    $('lista').querySelector(`[data-gn-exigencia="${CSS.escape(id)}"]`)?.focus({preventScroll: true});
+}
+
 function desenharLista() {
     if (!catalogo) return;
     const perfis=perfisDoTitulo($('titulo').value,catalogo.filtros_titulo);
@@ -239,29 +270,47 @@ function desenharCampos() {
 
 let temporizadorPrevia;
 let sequenciaPrevia = 0;
+let previaBloqueada = false;
+
+function atualizarBloqueioPrevia(bloquear) {
+    if (bloquear === previaBloqueada) return;
+    previaBloqueada = bloquear;
+    if (!bloquear) { agendarPrevia(); return; }
+    clearTimeout(temporizadorPrevia);
+    sequenciaPrevia++;
+    $('previa-aviso').textContent = '';
+    $('previa').innerHTML = '<div class="gerador-notas-vazio gn-previa-bloqueada" role="status"><strong>Prévia bloqueada</strong><span>O resumo e a nota só aparecem após a aprovação da supervisão.</span></div>';
+}
+
 function solicitarPrevia() {
     avisoTratativa();
+    if (!previaBloqueada) agendarPrevia();
+}
+
+function agendarPrevia() {
     const sequencia = ++sequenciaPrevia;
     clearTimeout(temporizadorPrevia);
     temporizadorPrevia = setTimeout(() => atualizarPrevia(sequencia), 350);
 }
 
 async function atualizarPrevia(sequencia = ++sequenciaPrevia) {
+    if (previaBloqueada || !catalogo) return;
     if (!selecionadas.size) {
         $('previa').innerHTML = vazio('A nota aparecerá aqui conforme as pendências forem selecionadas.');
         $('previa-aviso').textContent = '';
         return;
     }
     try {
-        const resposta = await requisicaoAeri(`${API}/previa`, {
-            method: 'POST', headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({especie: $('especie').value, titulo: $('titulo').value.trim(), protocolo: $('protocolo').value.trim(), judicial: $('judicial').checked, itens: montarItens()}),
-        });
+        const resposta = await postNota('/previa', cargaNota());
         if (sequencia !== sequenciaPrevia) return;
         $('previa').innerHTML = resposta.html || vazio('A prévia ainda não possui conteúdo.');
         $('previa-aviso').textContent = resposta.faltando?.length ? `Falta preencher: ${resposta.faltando.join(', ')}` : '';
     } catch (erro) {
         if (sequencia !== sequenciaPrevia) return;
+        if (erro.status === 409) {
+            registrarBloqueioServidor();
+            return;
+        }
         $('previa').innerHTML = vazio(identificarErro(erro));
     }
 }
@@ -276,6 +325,12 @@ function baixarDocumento(base64, nome) {
     link.href = url; link.download = nome; link.hidden = true;
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function registrarBloqueioServidor() {
+    limparLiberacao();
+    bloqueioServidor = chaveRascunho();
+    avisoTratativa();
 }
 
 async function gerar() {
@@ -312,9 +367,7 @@ async function gerar() {
         estado('erro', identificarErro(erro));
         if (erro.status === 409) {
             if (JSON.stringify(carga) === chaveRascunho()) {
-                limparLiberacao();
-                bloqueioServidor = chaveRascunho();
-                avisoTratativa();
+                registrarBloqueioServidor();
                 $('solicitar-liberacao').focus();
             }
             return;
@@ -486,6 +539,12 @@ export function configurarAcessoGeradorNotas(permitido, usuario = null) {
         donoEditor = usuario; versaoSessao++; sequenciaPrevia++; iniciado = false; catalogo = null;
         selecionadas.clear(); valores.clear();
         limparLiberacao(); bloqueioServidor = null; gerandoNota = false;
+        clearTimeout(temporizadorPrevia);
+        previaBloqueada = false;
+        $('previa').textContent = '';
+        $('previa-aviso').textContent = '';
+        pendenciaDoAviso = null;
+        $('tratativa-modal').close();
         for (const id of ['protocolo', 'titulo', 'filtro']) $(id).value = '';
         $('judicial').checked = false;
         $('tratativa-aviso').hidden = true;
@@ -505,12 +564,16 @@ export function iniciarGeradorNotas() {
     window.addEventListener('aeri:pagina-alterada', carregarSeNecessario);
     for (const evento of ['aeri:pagina-alterada', 'focus']) window.addEventListener(evento, () => agendarConsultaLiberacao(0));
     document.addEventListener('visibilitychange', () => agendarConsultaLiberacao(0));
+    $('tratativa-modal').addEventListener('close', fecharAvisoDeContato);
     document.querySelectorAll('[data-gn-aba]').forEach(botao => botao.addEventListener('click', () => trocarAba(botao.dataset.gnAba)));
     $('lista').addEventListener('change', evento => {
         const campo = evento.target.closest('[data-gn-exigencia]');
         if (!campo) return;
-        campo.checked ? selecionadas.add(campo.dataset.gnExigencia) : selecionadas.delete(campo.dataset.gnExigencia);
-        desenharLista(); desenharCampos(); atualizarResumo(); solicitarPrevia();
+        const id = campo.dataset.gnExigencia;
+        const item = campo.checked && !selecionadas.has(id) && catalogo?.exigencias.find(e => e.id === id && e.resolucao_direta);
+        campo.checked ? selecionadas.add(id) : selecionadas.delete(id);
+        atualizarSelecao();
+        if (item) abrirAvisoDeContato(item);
     });
     $('campos').addEventListener('input', evento => {
         const campo = evento.target.closest('[data-gn-campo]');
