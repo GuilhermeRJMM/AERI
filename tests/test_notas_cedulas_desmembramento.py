@@ -34,7 +34,7 @@ def test_novos_modelos_geram_resumo_e_nota_sem_aprovacao_humana(eid):
     catalogo = {item["id"]: item for item in catalogo_para_tela()["exigencias"]}
     item = catalogo[eid]
     assert item["revisado"] is False
-    assert item["contextos"] == (["garantia"] if eid.startswith("cedula-") else ["parcelamento"])
+    assert item["contextos"] == (["cedula"] if eid.startswith("cedula-") else ["desmembramento"])
     carga = dados(eid)
     r = previa(carga)
     assert not r["faltando"]

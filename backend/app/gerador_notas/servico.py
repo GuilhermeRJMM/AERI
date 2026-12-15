@@ -20,7 +20,7 @@ from .catalogo import BASE
 from .redator import Item, Redator
 from .resumo import montar_resumo, blocos_resumo, html_resumo
 from .campos import preparar_campos, NUMERICOS, MULTIPLOS
-from .contextos import PERFIS, contextos
+from .contextos import PERFIS, SINAIS, contextos, regras_exigencia
 
 
 MOLDE = BASE / "modelo" / "molde-nota-cartorio.docx"
@@ -53,7 +53,7 @@ def catalogo_para_tela() -> dict:
         # No AERI a validação também é somente leitura: alterações jurídicas
         # precisam entrar no repositório-fonte e passar pelos validadores.
         "somente_leitura": True,
-        "filtros_titulo": {"perfis":PERFIS},
+        "filtros_titulo": {"perfis": PERFIS, "sinais": SINAIS},
         "especies": [
             {"id": identificador, "rotulo": especie["rotulo"]}
             for identificador, especie in motor.modelo["especies"].items()
@@ -63,6 +63,7 @@ def catalogo_para_tela() -> dict:
             {
                 "id": exigencia["id"],
                 "contextos": contextos(exigencia),
+                "regras_sugestao": regras_exigencia(exigencia),
                 "rotulo": exigencia["rotulo"],
                 "assunto": exigencia["assunto"],
                 "defeito": exigencia["defeito"],

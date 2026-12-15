@@ -50,6 +50,19 @@ def test_metadados_de_campos_e_filtros_explicitos():
     assert all('contextos' in e for e in c['exigencias'])
 
 
+def test_todo_modelo_do_catalogo_tem_regra_e_referencias_coerentes():
+    from backend.app.gerador_notas.contextos import REGRAS_EXIGENCIAS
+    catalogo = catalogo_para_tela()
+    perfis = {p["id"] for p in catalogo["filtros_titulo"]["perfis"]}
+    sinais = set(catalogo["filtros_titulo"]["sinais"]) | {"forma:escritura"} | {f"ato:{id_}" for id_ in perfis}
+    assert {e["id"] for e in catalogo["exigencias"]} == REGRAS_EXIGENCIAS.keys()
+    for exigencia in catalogo["exigencias"]:
+        assert exigencia["regras_sugestao"]
+        for regra in exigencia["regras_sugestao"]:
+            assert set(regra["atos"]) <= perfis
+            assert set(regra["todos"] + regra["algum"]) <= sinais
+
+
 def test_balao_longo_e_dividido_em_formas_editaveis_sem_imagem():
     texto='Explicação extensa e editável. '*100
     xml=_bloco_xml(Bloco('resumo_balao',partes=[(texto,set())]))

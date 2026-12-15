@@ -1,6 +1,6 @@
 // Tela da nota devolutiva. Conversa com o servidor local em notadev/servidor.py.
 'use strict';
-import {perfisDoTitulo,pertinenteAoTitulo,numeroDigitado,listaMatriculas} from '/static/js/nota_regras.js?v=20261215-pendencias-por-titulo';
+import {perfisDoTitulo,pertinenteAoTitulo,numeroDigitado,listaMatriculas} from '/static/js/nota_regras.js?v=20261215-filtro-atos-v2';
 
 const API = '/api/gerador-notas';
 let csrfToken = '';
@@ -121,7 +121,10 @@ async function iniciar() {
 
   $('filtro').addEventListener('input', desenhaLista);
   $('titulo').addEventListener('input',desenhaLista);
-  $('todas-pendencias').addEventListener('click',()=>{mostrarTodas=!mostrarTodas;desenhaLista();});
+  $('protocolo').addEventListener('input',()=>{apenasSelecionadas=false;desenhaLista();});
+  $('todas-pendencias').addEventListener('click',()=>{
+    mostrarTodas=apenasSelecionadas || !mostrarTodas; apenasSelecionadas=false; desenhaLista();
+  });
   $('apenas-selecionadas').addEventListener('click', () => {
     apenasSelecionadas = !apenasSelecionadas;
     desenhaLista();
@@ -150,23 +153,25 @@ async function iniciar() {
 
 function desenhaLista() {
   const perfis=perfisDoTitulo($('titulo').value,CAT.filtros_titulo);
-  const assinatura=perfis.map(p=>p.id).join('|');
+  const assinatura=JSON.stringify([$('protocolo').value.trim(),perfis.map(p=>[p.id,p.sinais])]);
   if (assinatura!==assinaturaFiltro) { assinaturaFiltro=assinatura;mostrarTodas=false; }
   const termo = $('filtro').value.trim().toLowerCase();
   const lista = $('lista');
   lista.textContent = '';
 
+  const pertinente = new Set(CAT.exigencias.filter(e=>pertinenteAoTitulo(e,perfis)).map(e=>e.id));
+  const foraDoFiltro = [...selecionadas].filter(id=>!pertinente.has(id)).length;
   const visiveis = CAT.exigencias.filter(e =>
-    (mostrarTodas || selecionadas.has(e.id) || pertinenteAoTitulo(e,perfis)) &&
-    (!apenasSelecionadas || selecionadas.has(e.id)) &&
+    (apenasSelecionadas ? selecionadas.has(e.id) : (mostrarTodas || pertinente.has(e.id))) &&
     (!termo || (e.rotulo + ' ' + e.assunto + ' ' + e.defeito).toLowerCase().includes(termo)));
 
   atualizaAlternador();
-  $('contexto-titulo').textContent=perfis.length
-    ? `${perfis.map(p=>p.rotulo).join(' + ')} · ${mostrarTodas ? 'Catálogo completo' : 'Filtro pelo título'}`
-    : 'Tipo de título não identificado. Catálogo completo, sem filtro por título.';
-  $('todas-pendencias').hidden=!perfis.length;
-  $('todas-pendencias').textContent=mostrarTodas?'Voltar ao filtro do título':'Ver todas as pendências';
+  const ato=[...new Set(perfis.map(p=>p.rotulo))].join(' + ');
+  const modo=apenasSelecionadas?'Apenas selecionadas':mostrarTodas?'Catálogo completo':
+    ato?'Sugestões pelo ato identificado':'Ato não identificado. Somente conferências gerais.';
+  $('contexto-titulo').textContent=[ato,modo,foraDoFiltro?`${foraDoFiltro} fora das sugestões em “Selecionadas”. Confira antes de emitir.`:''].filter(Boolean).join(' · ');
+  $('todas-pendencias').hidden=false;
+  $('todas-pendencias').textContent=mostrarTodas?'Voltar às sugestões':'Ver todas as pendências';
 
   if (!visiveis.length) {
     lista.innerHTML = '<div class="vazio">'
@@ -190,7 +195,7 @@ function desenhaLista() {
       desenhaCampos();
       atualizaContagem();
       pedePrevia();
-      if ((apenasSelecionadas && !cx.checked) || !pertinenteAoTitulo(e,perfis)) desenhaLista();
+      if ((apenasSelecionadas && !cx.checked) || !pertinente.has(e.id)) desenhaLista();
       else atualizaAlternador();
     });
 
@@ -200,7 +205,7 @@ function desenhaLista() {
     nome.textContent = e.rotulo + (e.resolucao_direta ? ' · contato prévio' : '');
     const meta = document.createElement('div');
     meta.className = 'meta';
-    if (cx.checked && !pertinenteAoTitulo(e,perfis)) {
+    if (cx.checked && !pertinente.has(e.id)) {
       const p = document.createElement('span');
       p.className = 'pilula';
       p.textContent = 'selecionada, fora do filtro do título';

@@ -1,7 +1,7 @@
 import {requisicaoAeri} from './api.js?v=20260902-arquivo-v1';
 import {escaparHtml} from './util.js';
 import {iniciarConsultaProtocoloNota} from './nota_protocolo.js?v=20261106-protocolo-v1';
-import {perfisDoTitulo,pertinenteAoTitulo,numeroDigitado,listaMatriculas} from './nota_regras.js?v=20261215-pendencias-por-titulo';
+import {perfisDoTitulo,pertinenteAoTitulo,numeroDigitado,listaMatriculas} from './nota_regras.js?v=20261215-filtro-atos-v2';
 
 const API = '/api/gerador-notas';
 let acessoPermitido = false;
@@ -252,26 +252,30 @@ function fecharAvisoDeContato() {
 function desenharLista() {
     if (!catalogo) return;
     const perfis=perfisDoTitulo($('titulo').value,catalogo.filtros_titulo);
-    const assinatura=perfis.map(p=>p.id).join('|');
+    const assinatura=JSON.stringify([$('protocolo').value.trim(),perfis.map(p=>[p.id,p.sinais])]);
     if (assinatura!==assinaturaFiltro) { mostrarTodas=false; assinaturaFiltro=assinatura; }
     const termo = $('filtro').value.trim().toLocaleLowerCase('pt-BR');
+    const pertinente = new Set(catalogo.exigencias.filter(item=>pertinenteAoTitulo(item,perfis)).map(item=>item.id));
+    const foraDoFiltro = [...selecionadas].filter(id=>!pertinente.has(id)).length;
     const visiveis = catalogo.exigencias.filter(item =>
-        (!apenasSelecionadas || selecionadas.has(item.id))
-        && (mostrarTodas || selecionadas.has(item.id) || pertinenteAoTitulo(item,perfis))
+        (apenasSelecionadas ? selecionadas.has(item.id) : (mostrarTodas || pertinente.has(item.id)))
         && (!termo || `${item.rotulo} ${item.assunto} ${item.defeito}`.toLocaleLowerCase('pt-BR').includes(termo))
     );
-    $('contexto-titulo').textContent=perfis.length
-        ? `${perfis.map(p=>p.rotulo).join(' + ')} · ${mostrarTodas ? 'Catálogo completo' : 'Filtro pelo título'} · ${visiveis.length} de ${catalogo.exigencias.length} pendências.`
-        : 'Tipo de título não identificado. Catálogo completo, sem filtro por título.';
-    $('todas-pendencias').textContent=mostrarTodas?'Voltar ao filtro do título':'Ver todas as pendências';
-    $('todas-pendencias').hidden=!perfis.length;
+    const ato = [...new Set(perfis.map(p=>p.rotulo))].join(' + ');
+    const modo = apenasSelecionadas ? 'Apenas selecionadas' : mostrarTodas ? 'Catálogo completo'
+        : ato ? 'Sugestões pelo ato identificado' : 'Ato não identificado. Somente conferências gerais.';
+    $('contexto-titulo').textContent=[ato,modo,`${visiveis.length} de ${catalogo.exigencias.length} pendências`,
+        foraDoFiltro ? `${foraDoFiltro} fora das sugestões em “Selecionadas”. Confira antes de emitir.` : '',
+    ].filter(Boolean).join(' · ');
+    $('todas-pendencias').textContent=mostrarTodas?'Voltar às sugestões':'Ver todas as pendências';
+    $('todas-pendencias').hidden=false;
     $('todas-pendencias').setAttribute('aria-pressed',String(mostrarTodas));
     $('apenas-selecionadas').classList.toggle('ativo', apenasSelecionadas);
     $('apenas-selecionadas').textContent = selecionadas.size
         ? `Selecionadas (${selecionadas.size})` : 'Apenas selecionadas';
     $('lista').innerHTML = visiveis.length ? visiveis.map(item => {
         const selecionada = selecionadas.has(item.id);
-        const foraDoFiltro = selecionada && !pertinenteAoTitulo(item,perfis);
+        const foraDoFiltro = selecionada && !pertinente.has(item.id);
         return `<label class="gerador-notas-item ${selecionada ? 'marcado' : ''}">
             <input type="checkbox" data-gn-exigencia="${item.id}" ${selecionada ? 'checked' : ''}>
             <span><strong>${escaparHtml(item.rotulo)}</strong><small>${escaparHtml(item.assunto)}${item.revisado ? '' : ' · conferência pendente'}${item.resolucao_direta ? ' · contato prévio' : ''}${foraDoFiltro ? ' · selecionada, fora do filtro do título' : ''}</small></span>
@@ -669,7 +673,10 @@ export function iniciarGeradorNotas() {
     });
     $('filtro').addEventListener('input', desenharLista);
     $('titulo').addEventListener('input',desenharLista);
-    $('todas-pendencias').addEventListener('click',()=>{mostrarTodas=!mostrarTodas;desenharLista();});
+    $('protocolo').addEventListener('input',()=>{apenasSelecionadas=false;desenharLista();});
+    $('todas-pendencias').addEventListener('click',()=>{
+        mostrarTodas=apenasSelecionadas || !mostrarTodas; apenasSelecionadas=false; desenharLista();
+    });
     $('apenas-selecionadas').addEventListener('click', () => { apenasSelecionadas = !apenasSelecionadas; desenharLista(); });
     ['especie', 'titulo', 'protocolo', 'judicial'].forEach(id => $(id).addEventListener(id === 'judicial' ? 'change' : 'input', solicitarPrevia));
     $('gerar').addEventListener('click', gerar);

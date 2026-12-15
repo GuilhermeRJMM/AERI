@@ -27,6 +27,8 @@ function motor(acao,dados={}) {
                 '186805':'Escritura pública de venda e compra',
                 '186806':'Inventário e partilha',
                 '186807':'Escritura pública de compra e venda e doação',
+                '186808':'CONTRATO DE INSTRUMENTO PARTICULAR',
+                '186809':'Averbação de georreferenciamento',
             }[n];
             return json({protocolo:n,titulo});
         }
@@ -41,7 +43,25 @@ function motor(acao,dados={}) {
         }return r.abort();
     });
     await p.goto('https://notas-ajustes.invalid/');await p.locator('#gn-editor').waitFor({state:'visible'});
+    assert.equal(await p.locator('[data-gn-exigencia]').count(),8);
+    await p.locator('#gn-todas-pendencias').click();
     assert.equal(await p.locator('[data-gn-exigencia]').count(),77);
+    await p.locator('#gn-protocolo').fill('186808');
+    await p.waitForFunction(()=>document.getElementById('gn-titulo').value==='CONTRATO DE INSTRUMENTO PARTICULAR');
+    assert.match(await p.locator('#gn-contexto-titulo').textContent(),/Ato não identificado.*Somente conferências gerais/);
+    assert.equal(await p.locator('[data-gn-exigencia]').count(),8);
+    await p.locator('#gn-filtro').fill('geo');
+    assert.equal(await p.locator('[data-gn-exigencia]').count(),0);
+    await p.locator('#gn-todas-pendencias').click();
+    assert(await p.locator('[data-gn-exigencia="geo-area-divergente"]').isVisible());
+    await p.locator('#gn-filtro').fill('');
+    fs.mkdirSync(path.join(root,'.tmp/notas-ajustes'),{recursive:true});
+    await p.locator('#gn-todas-pendencias').click();
+    await p.locator('#gn-lista').screenshot({path:path.join(root,'.tmp/notas-ajustes/instrumento-particular.png')});
+    await p.locator('#gn-protocolo').fill('186809');
+    await p.waitForFunction(()=>document.getElementById('gn-titulo').value==='Averbação de georreferenciamento');
+    assert(await p.locator('[data-gn-exigencia="geo-area-divergente"]').isVisible());
+    assert.equal(await p.locator('[data-gn-exigencia="construcao-sem-habite-se"]').count(),0);
     await p.locator('#gn-protocolo').fill('186804');
     await p.waitForFunction(()=>document.getElementById('gn-titulo').value==='Averbação de construção');
     assert(await p.locator('[data-gn-exigencia="construcao-sem-habite-se"]').isVisible());
@@ -69,8 +89,12 @@ function motor(acao,dados={}) {
     const itcdIds=['area-divergente-itcd','dare-parcelamento-sem-quitacao','itcd-minuta','sefaz-valor-divergente'];
     const item=id=>p.locator(`[data-gn-exigencia="${id}"]`);
     assert(await p.locator('[data-gn-exigencia="itbi-nao-apresentado"]').isVisible());
-    assert(await p.locator('[data-gn-exigencia="construcao-sem-habite-se"]').isChecked(),'Não apagar seleção anterior');
+    assert.equal(await item('construcao-sem-habite-se').count(),0,'Seleção antiga não vira sugestão de compra e venda');
+    assert.match(await p.locator('#gn-contexto-titulo').textContent(),/1 fora das sugestões/);
+    await p.locator('#gn-apenas-selecionadas').click();
+    assert(await item('construcao-sem-habite-se').isChecked(),'Não apagar seleção anterior');
     assert.match(await item('construcao-sem-habite-se').locator('..').textContent(),/selecionada, fora do filtro do título/);
+    await p.locator('#gn-apenas-selecionadas').click();
     for (const id of itcdIds) assert.equal(await item(id).count(),0,`Venda e compra não sugere ${id}`);
     fs.mkdirSync(path.join(root,'.tmp/notas-ajustes'),{recursive:true});
     await p.locator('#gn-editor').screenshot({path:path.join(root,'.tmp/notas-ajustes/venda-e-compra.png')});
@@ -85,6 +109,7 @@ function motor(acao,dados={}) {
     assert(await item('itbi-nao-apresentado').isVisible());
     for (const id of itcdIds) assert(await item(id).isVisible(),`Título misto sugere ${id}`);
     await p.locator('#gn-todas-pendencias').click();assert.equal(await p.locator('[data-gn-exigencia]').count(),77);
+    // A busca completa, aberta deliberadamente, conserva o acesso aos casos especiais.
     await p.locator('[data-gn-exigencia="declaracao-limites-sem-assinatura"]').check();
     const numeros=p.locator('[data-gn-campo="matriculas_confrontantes"]');
     await numeros.first().fill('10100');await p.locator('[data-gn-adicionar-matricula="matriculas_confrontantes"]').click();
@@ -92,9 +117,12 @@ function motor(acao,dados={}) {
     await p.waitForTimeout(700);
     assert.deepEqual(previas.at(-1).itens.find(i=>i.exigencia==='declaracao-limites-sem-assinatura').valores.matriculas_confrontantes,['10100','10200']);
     assert.match(await p.locator('#gn-previa').textContent(),/10\.100 e 10\.200/);
-    await p.locator('#gn-titulo').fill('Documento excepcional sem classificação');assert.equal(await p.locator('[data-gn-exigencia]').count(),77);
+    await p.locator('#gn-titulo').fill('Documento excepcional sem classificação');assert.equal(await p.locator('[data-gn-exigencia]').count(),8);
     // Capturas do estado mais simples, sem alerta de formulário ou balão nativo.
-    await p.locator('[data-gn-exigencia="declaracao-limites-sem-assinatura"]').uncheck();
+    await p.locator('#gn-apenas-selecionadas').click();
+    await p.locator('[data-gn-exigencia="declaracao-limites-sem-assinatura"]').click();
+    assert.equal(await item('declaracao-limites-sem-assinatura').count(),0);
+    await p.locator('#gn-apenas-selecionadas').click();
     await p.locator('#gn-titulo').fill('Averbação de construção');await p.waitForTimeout(600);
     fs.mkdirSync(path.join(root,'.tmp/notas-ajustes'),{recursive:true});
     await p.locator('#gn-editor').screenshot({path:path.join(root,'.tmp/notas-ajustes/desktop.png')});
@@ -118,7 +146,11 @@ function motor(acao,dados={}) {
         }return r.abort();
     });
     await legado.goto('https://notas-legado.invalid/');
-    await legado.waitForFunction(()=>document.querySelectorAll('#lista input[type=checkbox]').length===77);
+    await legado.waitForFunction(()=>document.querySelectorAll('#lista input[type=checkbox]').length===8);
+    await legado.locator('#titulo').fill('Contrato de instrumento particular');
+    assert.equal(await legado.locator('#lista label').filter({hasText:/memorial|SIG-RI|georreferenc/i}).count(),0);
+    await legado.locator('#todas-pendencias').click();
+    assert.equal(await legado.locator('#lista input[type=checkbox]').count(),77);
     await legado.locator('#titulo').fill('Averbação de construção');
     assert(await legado.locator('#lista input[type=checkbox]').count()<77);
     await legado.locator('#lista label').filter({hasText:'Averbação de construção sem habite-se'}).locator('input').check();
@@ -129,6 +161,6 @@ function motor(acao,dados={}) {
     assert.equal(await legado.locator('#lista label').filter({hasText:/\bITCD\b/}).count(),0);
     assert(await legado.locator('#lista label').filter({hasText:'ITBI não apresentado'}).isVisible());
     assert.deepEqual(erros,[]);
-    console.log('OK: protocolo preenche título e filtra; desconhecido/ver todas; seleção preservada; somente números e matrículas separadas; resumo antes da nota; balão azul; referência no rodapé; desktop/mobile.');
+    console.log('OK: instrumento genérico só tem conferências gerais; GEO aparece no procedimento técnico; títulos fiscais/mistos e seleções antigas; catálogo explícito; desktop/mobile e editor separado.');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
