@@ -7,7 +7,6 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 from psycopg.errors import UniqueViolation
-from psycopg.types.json import Jsonb
 from starlette.responses import StreamingResponse
 from urllib.parse import quote
 
@@ -23,8 +22,9 @@ from backend.app.database import conectar, preparar_banco
 from backend.app.seguranca_web import ip_cliente, registrar_auditoria_cursor
 from backend.app.servicos.rtd_cliente import (
     MAX_ARQUIVO_ENVIO, ClienteRTD, ErroRTD, catalogar_documentos,
-    protocolo_valido, hash_resumo,
+    protocolo_valido,
 )
+from backend.app.servicos.rtd_lote import localizar_protocolos_lote, vincular_protocolos_lote
 from backend.app.servicos.rtd_uploads import ErroUploadRTD, MAX_UPLOAD_RTD, baixar_pdf_assinado
 from backend.app.servicos.rtd_sincronizacao import TRAVA as TRAVA_SINCRONIZACAO_RTD
 
@@ -786,23 +786,21 @@ def _concluir_envio_rtd(request, usuario, id_intimacao, registro_id, dados, ambi
     if ambiente == 'homologacao' and estado == 'CRIADO':
         estado = 'HOMOLOGACAO_OK'
 
+    total_destinatarios = len(dados.notificados)
+    protocolos_lote = ()
+    if protocolo_confirmado and ambiente == 'producao':
+        protocolos_lote = localizar_protocolos_lote(cliente, protocolo, total_destinatarios)
+    vinculados = set()
     with conectar() as con, con.cursor() as cur:
-        if protocolo_confirmado and ambiente == 'producao':
-            cur.execute('SELECT intimacao_id FROM rtd_pedidos_aeri WHERE protocolo=%s FOR UPDATE', (protocolo,))
-            vinculo_existente = cur.fetchone()
-            if vinculo_existente and vinculo_existente['intimacao_id'] not in (None, id_intimacao):
+        if protocolos_lote:
+            cur.execute('SELECT id FROM intimacoes_aeri WHERE id=%s AND excluida_em IS NULL FOR UPDATE',
+                        (id_intimacao,))
+            if cur.fetchone():
+                vinculados = vincular_protocolos_lote(cur, id_intimacao, protocolos_lote)
+            if len(vinculados) != total_destinatarios:
                 estado = 'CRIADO_REVISAR'
-                erro = 'O protocolo já está vinculado a outra intimação; revise o vínculo manualmente.'
-            elif vinculo_existente:
-                cur.execute('''UPDATE rtd_pedidos_aeri SET intimacao_id=%s,vinculo='ENVIO_AERI',
-                    pendente=TRUE,tentar_em=NOW(),erro=NULL,alterado_em=NOW()
-                    WHERE protocolo=%s''', (id_intimacao, protocolo))
-            else:
-                dados_iniciais = {'Situacao': 'Enviado pelo Analisador RGI; aguardando consulta na Central'}
-                cur.execute('''INSERT INTO rtd_pedidos_aeri
-                    (protocolo,intimacao_id,vinculo,dados,resumo_hash,pendente,tentar_em)
-                    VALUES (%s,%s,'ENVIO_AERI',%s,%s,TRUE,NOW())''',
-                    (protocolo, id_intimacao, Jsonb(dados_iniciais), hash_resumo(dados_iniciais)))
+                erro = (f'A Central recebeu o envio. {len(vinculados)} de {total_destinatarios} protocolos '
+                        'vinculados ao IN. Confira os demais na Central; não reenvie.')
         cur.execute('''UPDATE rtd_notificacao_envios_aeri SET estado=%s,protocolo=%s,erro=%s,
             alterado_em=NOW() WHERE id=%s RETURNING id,chave_operacao,intimacao_id,usuario,
             estado,protocolo,cartorio_id,arquivo_id,ambiente,erro,criado_em,alterado_em''',
@@ -811,7 +809,8 @@ def _concluir_envio_rtd(request, usuario, id_intimacao, registro_id, dados, ambi
         registrar_auditoria_cursor(cur, request, 'rtd_notificacao_envio',
             'sucesso' if estado == 'CRIADO' else 'revisar', usuario, str(id_intimacao),
             {'estado': estado, 'protocolo': protocolo[:40], 'cartorio_id': dados.cartorio_id,
-             'quantidade_destinatarios': len(dados.notificados)})
+             'quantidade_destinatarios': total_destinatarios,
+             'quantidade_protocolos_vinculados': len(vinculados)})
         con.commit()
     return {'ok': estado in ('CRIADO', 'HOMOLOGACAO_OK'), **_resumo_envio(registro)}
 
