@@ -22,7 +22,8 @@ class GeradorNotasTest(unittest.TestCase):
         self.assertIn("indisponibilidade-ativa", ids)
 
     def test_importa_base_legislativa_e_pesquisa_artigos(self):
-        self.assertEqual(len(legislacao()), 30)
+        self.assertEqual(len(legislacao()), 31)
+        self.assertTrue(procurar_artigos("L12378", "45"))
         resultados = procurar_artigos("LRP", "176")
         self.assertTrue(resultados)
         self.assertTrue(any("176" in item["artigo"] for item in resultados))

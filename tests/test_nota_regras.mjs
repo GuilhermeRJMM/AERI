@@ -66,7 +66,9 @@ inclui('Inventário e partilha','area-divergente-itcd','dare-parcelamento-sem-qu
 inclui('Doação por instrumento particular','doacao-instrumento-particular');
 inclui('Averbação de casamento — pessoa casada, pacto antenupcial e regime de bens','casamento-data-nao-comprovada','pacto-antenupcial-ausente');
 inclui('Averbação de união estável','uniao-estavel-nao-declarada');
-inclui('Averbação de construção com CND','construcao-sem-habite-se','cnd-nao-apresentada');
+inclui('Averbação de construção com CND','construcao-sem-habite-se');
+exclui('Averbação de construção com CND','cnd-nao-apresentada');
+inclui('Registro de loteamento com certidão negativa de débitos','cnd-nao-apresentada');
 inclui('Instituição de condomínio','condominio-fracoes-nao-somam');
 inclui('Retificação de área','requerimento-notificacao-confrontante');
 inclui('Usucapião extrajudicial','edital-usucapiao-sem-publicacao');
@@ -81,7 +83,9 @@ inclui('Retificação de área com memorial certificado no SIGEF',...tecnicas);
 inclui('Retificação com desmembramento rural','desmembramento-sem-remanescente',
  'desmembramento-benfeitoria-sem-gleba','parcelas-nao-somam-area-global');
 inclui('Desmembramento urbano','desmembramento-edificacao-sem-lote');
-inclui('Registro de loteamento','loteamento-documentos-incompletos','parcelamento-memorial-sem-origem');
+inclui('Registro de loteamento','loteamento-documentos-incompletos');
+exclui('Registro de loteamento urbano','parcelamento-memorial-sem-origem');
+inclui('Desmembramento rural','parcelamento-memorial-sem-origem');
 inclui('Abertura de matrícula por transcrição','transcricao-sem-caracterizacao');
 inclui('Cédula de Produto Rural pignoratícia','cedula-proprietario-localizacao-incompleto','cedula-conjuge-localizacao-incompleto','penhor-grau-divergente');
 inclui('Cancelamento de servidão','servidao-cancelamento-sem-credor');

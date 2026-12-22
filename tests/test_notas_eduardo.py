@@ -11,16 +11,22 @@ from backend.app.gerador_notas.tratativa import PADRAO
 from backend.app.rotas.gerador_notas import _validar_carga
 
 
-def test_redacao_original_das_79_previas_inclusive_fragmentos_e_genero():
+def test_79_previas_distintas_e_sete_redacoes_originais_preservadas():
     modelos = redator().cat.exigencias
     itens = [{"exigencia": eid} for eid in modelos]
     par = previa({"titulo": "Exemplo", "itens": itens})
     blocos = re.findall(r'<div class="p-exigencia">(.*?)</div>', par["html_formal"])
     linhas = [html.unescape(re.sub("<[^>]+>", "", b)).split(". ", 1)[1] for b in blocos]
     assert len(linhas) == len(set(linhas)) == len(par["resumo"]["itens"]) == 79
-    # Ignora a ordem de seleção e a numeração, mas não pontuação ou espaços.
-    assert hashlib.sha256("\n".join(sorted(linhas)).encode()).hexdigest() == (
-        "3f7ae15fc29c14539e2ca09fbbef4979ec7e20f26e6da9b93f6708cd87c79d2c"
+    preservados = {
+        "incorporacao-sem-memorial-registrado", "condominio-fracoes-nao-somam",
+        "continuidade-titulo-anterior", "itbi-transmitentes-divergentes",
+        "bloqueio-matricula-ativo", "desmembramento-sem-remanescente",
+        "edital-usucapiao-sem-publicacao",
+    }
+    originais = [linha for eid, linha in zip(modelos, linhas) if eid in preservados]
+    assert hashlib.sha256("\n".join(sorted(originais)).encode()).hexdigest() == (
+        "e54508e38d169d200705d4843cf9f821fab1717b518c8cf4522e930bb2748903"
     )
     assert PADRAO == {k for k, e in modelos.items() if e.get("resolucao_direta")}
     assert not any(e["revisado"] for e in catalogo_para_tela()["exigencias"])

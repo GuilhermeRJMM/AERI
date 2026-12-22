@@ -39,7 +39,7 @@ def restritas_da_nota(dados: dict, restritas: set[str]) -> list[str]:
 def assinatura_nota(dados: dict, bloqueadas: list[str]) -> str:
     # Não reutilizar autorizações de minutas anteriores à troca de redação.
     fonte = {
-        "v": 3, "especie": dados["especie"], "titulo": dados["titulo"],
+        "v": 4, "especie": dados["especie"], "titulo": dados["titulo"],
         "protocolo": dados["protocolo"], "judicial": bool(dados.get("judicial")),
         "itens": [{"exigencia": i["exigencia"], "valores": i.get("valores", {})} for i in dados["itens"]],
         "bloqueadas": sorted(bloqueadas),

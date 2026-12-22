@@ -17,7 +17,7 @@
   "fundamentacao nao revisada."
  ],
  "fragmentos": {
-  "assinatura": "devidamente assinado por meio físico, com firma reconhecida, ou digitalmente, mediante assinatura qualificada nos padrões da Infraestrutura de Chaves Públicas Brasileira – ICP-Brasil, de forma que o documento seja passível de validação (https://validar.iti.gov.br/)",
+  "assinatura": "com assinatura na forma admitida para o ato e reconhecimento de firma quando exigível",
   "protocolo_apartado": "em protocolo apartado",
   "fecho": "a fim de possibilitar o prosseguimento do ato registral",
   "fecho_averbacao": "a fim de possibilitar a atualização do registro imobiliário e o prosseguimento do presente ato registral",
@@ -333,7 +333,7 @@
     "a certidão de ações cíveis relativas ao loteador, do período de 10 anos",
     "a certidão da situação jurídica atualizada do imóvel",
     "a certidão de ações penais contra o loteador, do período de 10 anos",
-    "a cópia do ato de aprovação do loteamento e o comprovante do termo de verificação da execução das obras",
+    "a aprovação do loteamento com prova da execução das obras ou cronograma aprovado acompanhado de garantia, conforme o art. 18, V",
     "o exemplar do contrato padrão de promessa de venda, de cessão ou de promessa de cessão",
     "a declaração do cônjuge do requerente consentindo no registro do loteamento"
    ],
@@ -396,6 +396,54 @@
   "notificando": {
    "rotulo": "Confrontante a notificar",
    "exemplo": "Thomas Valadão Xavier de Almeida"
+  },
+  "base_fiscal": {
+   "rotulo": "Norma e artigo que exigem a prova fiscal neste ato",
+   "exemplo": "Identifique a hipótese legal específica"
+  },
+  "valor_imovel": {
+   "rotulo": "Valor do imóvel considerado para a forma da doação",
+   "exemplo": "R$ 300.000,00"
+  },
+  "saldo": {
+   "rotulo": "Saldo devido conforme orçamento",
+   "exemplo": "R$ 120,00"
+  },
+  "data_aptidao": {
+   "rotulo": "Data da análise que concluiu pela aptidão",
+   "exemplo": "15/04/2026"
+  },
+  "dado_proprietario": {
+   "rotulo": "Dado que falta",
+   "exemplo": "o número do CPF",
+   "opcoes": [
+    "o nome completo",
+    "a nacionalidade",
+    "o estado civil",
+    "o regime de bens",
+    "a data do casamento",
+    "a profissão",
+    "o número do CPF",
+    "o número e o órgão expedidor do documento de identidade",
+    "o endereço residencial",
+    "a filiação",
+    "o nome empresarial",
+    "a sede social",
+    "o número do CNPJ"
+   ],
+   "multiplos": true
+  },
+  "regra_art": {
+   "rotulo": "Regra do conselho que exige a assinatura nesta ART",
+   "exemplo": "Informe a norma e o dispositivo aplicáveis"
+  },
+  "registro_garantia": {
+   "rotulo": "Garantia anterior, bem e registro correspondente",
+   "exemplo": "Hipoteca, imóvel e ato de registro"
+  },
+  "regra_garantia": {
+   "rotulo": "Norma específica de preferência aplicável",
+   "exemplo": "Informe a lei e o dispositivo"
   }
  },
  "exigencias": [
@@ -408,8 +456,8 @@
     "area_documento",
     "area_matricula"
    ],
-   "defeito": "Verifica-se que o Demonstrativo de Cálculo do ITCD aponta área de {area_documento}, enquanto a matrícula registra {area_matricula}. A divergência impede conferir o imposto sobre o imóvel efetivamente transmitido.",
-   "providencia": "a retificação do Demonstrativo de Cálculo do ITCD, para que dele conste a área da matrícula",
+   "defeito": "Verifica-se que o Demonstrativo de Cálculo do ITCD aponta área de {area_documento}, enquanto a matrícula registra {area_matricula}. É preciso confrontar esses dados com o título. A divergência impede conferir o imposto sobre o imóvel efetivamente transmitido.",
+   "providencia": "o esclarecimento da diferença e, se confirmada a divergência entre o título e o Demonstrativo de Cálculo, a retificação do documento incorreto",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -434,8 +482,8 @@
    "exemplos": {
     "area_matricula": "94,5000 ha"
    },
-   "defeito": "Verifica-se que a área de levantamento indicada na Anotação de Responsabilidade Técnica (ART) não corresponde nem à do Memorial Descritivo nem à registrada na matrícula.[ A ART indica {area_art}, o memorial {area_memorial} e a matrícula {area_matricula}.] A ART e o memorial retratam o mesmo trabalho técnico e não podem apontar áreas distintas.",
-   "providencia": "a retificação da Anotação de Responsabilidade Técnica e, se o equívoco estiver na peça técnica, também do Memorial Descritivo, de modo que ambos indiquem a mesma área de levantamento, {assinatura}",
+   "defeito": "Verifica-se que a área de levantamento indicada na Anotação de Responsabilidade Técnica (ART) não corresponde nem à do Memorial Descritivo nem à registrada na matrícula.[ A ART indica {area_art}, o memorial {area_memorial} e a matrícula {area_matricula}.] É necessário verificar se a ART e o memorial se referem ao mesmo levantamento, pois a área apurada pode diferir da registrada em procedimento de retificação.",
+   "providencia": "o esclarecimento técnico da diferença e a retificação apenas da peça que contiver erro, com a identificação do responsável",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -470,14 +518,14 @@
   },
   {
    "id": "art-nao-apresentada",
-   "rotulo": "ART não apresentada",
+   "rotulo": "Falta comprovar a responsabilidade técnica (ART, RRT ou equivalente)",
    "assunto": "art_tec",
    "revisado": false,
    "campos": [
     "peca_tecnica"
    ],
-   "defeito": "Verifica-se que não foi apresentada a Anotação de Responsabilidade Técnica (ART)[ da {peca_tecnica}]. Todo serviço de engenharia, arquitetura ou agronomia está sujeito a ela, e sem a ART não se afere quem responde pelo trabalho técnico.",
-   "providencia": "a apresentação da Anotação de Responsabilidade Técnica correspondente ao trabalho técnico apresentado, {assinatura}",
+   "defeito": "Verifica-se que não foi apresentado o documento de responsabilidade técnica correspondente ao serviço[ da {peca_tecnica}]. É necessário identificar o profissional habilitado e o trabalho pelo qual responde, observada a modalidade de responsabilidade técnica legalmente cabível.",
+   "providencia": "a apresentação da ART correspondente ao serviço, do Registro de Responsabilidade Técnica (RRT) para atividade de arquitetura e urbanismo ou do documento equivalente cabível à habilitação e à atividade exercida",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -500,19 +548,25 @@
      "partes": [
       "retificacao-perimetral"
      ]
+    },
+    {
+     "norma": "L12378",
+     "artigo": "Art. 45",
+     "partes": []
     }
    ]
   },
   {
    "id": "art-sem-assinatura",
-   "rotulo": "ART sem a assinatura devida",
+   "rotulo": "ART com autoria ou assinatura a conferir",
    "assunto": "art_tec",
    "revisado": false,
    "campos": [
-    "signatario_art"
+    "signatario_art",
+    "regra_art"
    ],
-   "defeito": "Verifica-se que a Anotação de Responsabilidade Técnica (ART) apresentada está sem a assinatura {signatario_art}. É a ART que define, para efeitos legais, quem responde tecnicamente pelo serviço, e sem a assinatura ela não cumpre esse papel.",
-   "providencia": "a apresentação da ART com a assinatura {signatario_art}, {assinatura}",
+   "defeito": "Verifica-se que a ART apresentada não permite comprovar a subscrição {signatario_art}, conforme a regra aplicável a esta modalidade ({regra_art}). Deve ser conferida a validade do registro eletrônico e das assinaturas admitidas pelo conselho profissional; a falta de assinatura manuscrita em reprodução de documento eletrônico não basta, isoladamente, para invalidá-lo.",
+   "providencia": "a comprovação da regularidade e da autoria do documento de responsabilidade técnica e, se necessária segundo sua modalidade, a assinatura {signatario_art}",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -521,40 +575,27 @@
      "partes": [
       "*"
      ]
-    },
-    {
-     "norma": "LRP",
-     "artigo": "Art. 213",
-     "partes": [
-      "retificacao-perimetral"
-     ]
-    },
-    {
-     "norma": "CNN-CNJ",
-     "artigo": "Art. 440-AX",
-     "partes": [
-      "*"
-     ]
     }
    ]
   },
   {
    "id": "faixa-dominio-sem-declaracao",
-   "rotulo": "Falta declaração de respeito à faixa de domínio",
+   "rotulo": "Faixa de domínio ou área não edificável sem esclarecimento técnico",
    "assunto": "art_tec",
    "revisado": false,
    "campos": [
     "via_confrontante"
    ],
-   "defeito": "Verifica-se que o imóvel confronta com {via_confrontante}, e não foi apresentada a declaração do responsável técnico atestando que foram respeitadas a faixa de domínio público e a eventual área non aedificandi.",
-   "providencia": "a Declaração de respeito à faixa de domínio público, firmada pelo responsável técnico, {assinatura}",
+   "defeito": "Verifica-se confrontação com {via_confrontante}, sem esclarecimento suficiente nas peças técnicas de que foram respeitadas a faixa de domínio público e a eventual área non aedificandi. O esclarecimento pode constar das próprias peças ou de documento complementar, não sendo obrigatória declaração apartada em todo caso.",
+   "providencia": "o esclarecimento pelo responsável técnico, nas peças técnicas ou em declaração complementar, de que foram respeitadas a faixa de domínio público e a eventual área non aedificandi de {via_confrontante}",
    "fecho": "fecho",
    "fundamentos": [
     {
      "norma": "CNN-CNJ",
      "artigo": "Art. 440-AX",
      "partes": [
-      "*"
+      "§ 3º",
+      "§ 8º"
      ]
     }
    ]
@@ -569,8 +610,8 @@
     "valor_documento",
     "valor_matricula"
    ],
-   "defeito": "Verifica-se que {dado_divergente} indicado na planta/projeto e na Anotação de Responsabilidade Técnica (ART) é “{valor_documento}”, ao passo que a matrícula registra “{valor_matricula}”. Os documentos técnicos precisam espelhar o que consta do fólio real.",
-   "providencia": "a retificação da planta/projeto e da ART, para que passem a coincidir com a matrícula, {assinatura}",
+   "defeito": "Verifica-se que {dado_divergente} indicado na planta/projeto e na Anotação de Responsabilidade Técnica (ART) é “{valor_documento}”, ao passo que a matrícula registra “{valor_matricula}”. A diferença precisa ser esclarecida para confirmar que as peças identificam o mesmo imóvel.",
+   "providencia": "o esclarecimento da divergência e, confirmado o erro, a correção da peça pertinente ou o processamento da retificação registral cabível",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -597,8 +638,8 @@
    "campos": [
     "matricula"
    ],
-   "defeito": "Desde o Provimento CN n.º 195, de 03.06.2025, que alterou o Provimento CN-CNJ n.º 149/2023, o Cadastro Ambiental Rural (CAR) deve constar da matrícula do imóvel rural antes de qualquer alteração em suas características. A matrícula n.º {matricula}, contudo, não traz o CAR averbado.",
-   "providencia": "a apresentação do Cadastro Ambiental Rural (CAR), acompanhada de requerimento {assinatura}",
+   "defeito": "Verifica-se que a matrícula rural n.º {matricula} não informa o código de inscrição no CAR. Os cadastros obrigatórios devem ser averbados nas matrículas existentes quando da prática do primeiro ato de registro voluntário posterior à vigência do Provimento CNJ n.º 195/2025, na hipótese do art. 440-AQ, §3º; a inscrição no CAR não comprova propriedade.",
+   "providencia": "a apresentação do comprovante de inscrição no CAR para a atualização cadastral cabível à hipótese do título apresentado",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -615,6 +656,19 @@
      "partes": [
       "*"
      ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AS",
+     "partes": [
+      "IV",
+      "parágrafo único"
+     ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AW",
+     "partes": []
     }
    ]
   },
@@ -624,8 +678,8 @@
    "assunto": "casamento",
    "revisado": false,
    "campos": [],
-   "defeito": "Verifica-se que a matrícula não informa se o casamento do proprietário foi celebrado antes ou depois da Lei n.º 6.515/1977. A data decide o regime legal: até 26.12.1977 o silêncio das partes levava à comunhão universal; a partir dela, à comunhão parcial.",
-   "providencia": "a apresentação da certidão de casamento, em via original ou cópia autenticada, acompanhada de requerimento de inserção de dados {protocolo_apartado}, {assinatura}",
+   "defeito": "Verifica-se que os documentos e o acervo registral não permitem identificar a data do casamento e o regime de bens aplicável ao proprietário. A qualificação deve considerar a lei vigente na celebração, o pacto antenupcial quando cabível e eventuais alterações posteriores comprovadas.",
+   "providencia": "a apresentação da certidão de casamento necessária ao esclarecimento, observadas as exceções de validade do art. 913 do CNPFE-GO, e a inserção dos dados faltantes na forma cabível",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -648,6 +702,19 @@
      "partes": [
       "*"
      ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AS",
+     "partes": [
+      "II",
+      "parágrafo único"
+     ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AU",
+     "partes": []
     }
    ]
   },
@@ -659,8 +726,8 @@
    "campos": [
     "matricula"
    ],
-   "defeito": "Verifica-se que a matrícula n.º {matricula} não traz averbada a designação cadastral do imóvel (CCI). Sem ela, falta ao imóvel urbano um dos dados que o identificam.",
-   "providencia": "o requerimento pedindo a averbação da designação cadastral à margem da matrícula n.º {matricula}, {assinatura}, {protocolo_apartado}",
+   "defeito": "Verifica-se que a matrícula n.º {matricula} não traz a designação cadastral instituída pelo município para o imóvel urbano. A atualização é cabível na abertura da matrícula ou, em matrícula existente, por ocasião do primeiro ato de registro voluntário abrangido pelo art. 440-AQ, § 3º, do Código Nacional de Normas.",
+   "providencia": "a apresentação de documento municipal que identifique o cadastro do imóvel, para a atualização registral cabível",
    "fecho": "fecho_averbacao",
    "fundamentos": [
     {
@@ -677,6 +744,19 @@
      "partes": [
       "especialidade-imovel"
      ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AS",
+     "partes": [
+      "IV",
+      "parágrafo único"
+     ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AW",
+     "partes": []
     }
    ]
   },
@@ -690,7 +770,7 @@
     "ccir_consta",
     "matricula_consta"
    ],
-   "defeito": "Verifica-se que o Certificado de Cadastro de Imóvel Rural (CCIR) não corresponde à matrícula no seguinte dado: {dado_ccir}.[ Consta do CCIR {ccir_consta}, ao passo que a matrícula registra {matricula_consta}.] A matrícula do imóvel rural deve conter os dados constantes do CCIR, sob pena de cadastro e fólio real retratarem imóveis diferentes.",
+   "defeito": "Verifica-se que o Certificado de Cadastro de Imóvel Rural (CCIR) não corresponde à matrícula no seguinte dado: {dado_ccir}.[ Consta do CCIR {ccir_consta}, ao passo que a matrícula registra {matricula_consta}.] É preciso esclarecer se o dado afeta a identificação do imóvel ou se houve atualização cadastral.",
    "providencia": "a retificação do CCIR perante o INCRA, para que seus dados correspondam aos da matrícula, ou a apresentação de documento que esclareça a divergência",
    "fecho": "fecho",
    "fundamentos": [
@@ -718,8 +798,8 @@
    "campos": [
     "matricula"
    ],
-   "defeito": "Verifica-se que não foi apresentado o Certificado de Cadastro de Imóvel Rural (CCIR)[ do imóvel da matrícula n.º {matricula}], documento exigido para a prática de ato relativo a imóvel rural.",
-   "providencia": "a apresentação do CCIR vigente e quitado[, referente à matrícula n.º {matricula}]",
+   "defeito": "Verifica-se que não foi apresentado o CCIR[ do imóvel da matrícula n.º {matricula}], necessário à espécie de ato rural ora qualificada, nas hipóteses do art. 22 da Lei n.º 4.947/1966.",
+   "providencia": "a apresentação do CCIR pertinente ao imóvel e da comprovação de regularidade exigível para o ato, observadas as hipóteses legais de dispensa",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -740,14 +820,14 @@
   },
   {
    "id": "cep-nao-averbado",
-   "rotulo": "CEP não averbado na matrícula",
+   "rotulo": "CEP a conferir na identificação do imóvel",
    "assunto": "cep",
    "revisado": false,
    "campos": [
     "matricula"
    ],
-   "defeito": "Verifica-se que a matrícula n.º {matricula} não traz averbado o Código de Endereçamento Postal (CEP). Sem ele, o imóvel urbano não fica plenamente identificado no fólio real.",
-   "providencia": "o requerimento pedindo a averbação do CEP à margem da matrícula n.º {matricula}, {assinatura}, {protocolo_apartado}",
+   "defeito": "Verifica-se que a matrícula n.º {matricula} não informa o CEP. O dado deve ser consignado quando disponível e aplicável. A ausência de CEP atribuído ao local não impede, por si só, o ato.",
+   "providencia": "a informação do CEP, se existente e necessário à identificação do imóvel, ou o esclarecimento de sua inexistência, observada a gratuidade da averbação exclusiva do CEP",
    "fecho": "fecho_averbacao",
    "fundamentos": [
     {
@@ -763,6 +843,14 @@
      "partes": [
       "*"
      ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AS",
+     "partes": [
+      "III",
+      "parágrafo único"
+     ]
     }
    ]
   },
@@ -774,8 +862,8 @@
    "campos": [
     "certidao"
    ],
-   "defeito": "Verifica-se que {certidao} foi expedida há mais de noventa dias da formalização do título, prazo além do qual ela não serve à averbação.",
-   "providencia": "a apresentação de certidão do registro civil expedida dentro do prazo",
+   "defeito": "Verifica-se que {certidao}, apresentada para fins de averbação, foi expedida com antecedência superior a noventa dias em relação à formalização do título. A exigência de atualização não se aplica à certidão de óbito nem à certidão que instrui título judicial, nos termos do art. 913 do CNPFE-GO.",
+   "providencia": "a apresentação de certidão com a antecedência admitida para essa hipótese, se não houver incidência das exceções legais",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -789,13 +877,14 @@
   },
   {
    "id": "cnd-nao-apresentada",
-   "rotulo": "Certidão negativa de débitos ausente ou vencida",
+   "rotulo": "Certidão fiscal exigida por norma específica, ausente ou vencida",
    "assunto": "certidao",
    "revisado": false,
    "campos": [
-    "documento_fiscal"
+    "documento_fiscal",
+    "base_fiscal"
    ],
-   "defeito": "Verifica-se que não foi apresentada {documento_fiscal}, ou que a certidão juntada está fora do prazo de validade nela declarado. A prova de quitação do tributo se faz por certidão vigente.",
+   "defeito": "Verifica-se que não foi apresentada certidão válida para comprovar a regularidade fiscal exigida para este ato ({documento_fiscal}). A exigência específica decorre de {base_fiscal}. Os arts. 205 e 206 do CTN tratam da prova, não criam essa obrigação. Não se exige CND previdenciária da obra para as averbações do art. 919 do CNPFE-GO.",
    "providencia": "a apresentação de certidão negativa de débitos, ou de certidão positiva com efeito de negativa, dentro do prazo de validade",
    "fecho": "fecho",
    "fundamentos": [
@@ -879,15 +968,17 @@
     "dado_declaracao",
     "detalhe_declaracao"
    ],
-   "defeito": "Verifica-se que a declaração de confrontação[ referente à matrícula n.º {matricula_confrontante}] indica {dado_declaracao} em desacordo com o Memorial Descritivo apresentado.[ Especificamente, {detalhe_declaracao}.] Os dois documentos devem descrever o mesmo perímetro, sob pena de não se saber qual deles retrata o imóvel.",
-   "providencia": "a retificação da declaração de confrontação ou do Memorial Descritivo, de modo que ambos descrevam o mesmo perímetro, {assinatura}",
+   "defeito": "Verifica-se que a declaração de confrontação[ referente à matrícula n.º {matricula_confrontante}] indica {dado_declaracao} em desacordo com o Memorial Descritivo apresentado.[ Especificamente, {detalhe_declaracao}.] Os dois documentos devem descrever o mesmo perímetro, sob pena de não se saber qual deles retrata o imóvel. Nas declarações abrangidas pelo art. 440-AX, § 2º, admite-se firma reconhecida ou assinatura eletrônica avançada ou qualificada.",
+   "providencia": "a retificação da declaração de confrontação ou do Memorial Descritivo, de modo que ambos descrevam o mesmo perímetro",
    "fecho": "fecho",
    "fundamentos": [
     {
      "norma": "CNN-CNJ",
      "artigo": "Art. 440-AX",
      "partes": [
-      "*"
+      "§ 1º",
+      "§ 2º",
+      "§ 3º"
      ]
     },
     {
@@ -910,15 +1001,17 @@
     "signatario_declaracao",
     "signatario_nome"
    ],
-   "defeito": "Verifica-se que a declaração de limites referente à(s) matrícula(s) n.º {matriculas_confrontantes} não foi assinada {signatario_declaracao}[, {signatario_nome}]. Sem essa assinatura, a declaração não comprova que os limites divisórios foram respeitados.",
-   "providencia": "a apresentação da(s) declaração(ões) de limites da(s) matrícula(s) n.º {matriculas_confrontantes}, firmada(s) também {signatario_declaracao}, {assinatura}",
+   "defeito": "Verifica-se que a declaração de limites referente à(s) matrícula(s) n.º {matriculas_confrontantes} não foi assinada {signatario_declaracao}[, {signatario_nome}]. Nas declarações abrangidas pelo art. 440-AX, § 2º, admite-se firma reconhecida ou assinatura eletrônica avançada ou qualificada.",
+   "providencia": "a comprovação da anuência exigível na planta, no memorial ou em declaração válida, ou o requerimento de notificação do confrontante, observadas antes as hipóteses legais de dispensa de anuência",
    "fecho": "fecho",
    "fundamentos": [
     {
      "norma": "CNN-CNJ",
      "artigo": "Art. 440-AX",
      "partes": [
-      "*"
+      "§ 1º",
+      "§ 2º",
+      "§ 3º"
      ]
     },
     {
@@ -940,7 +1033,7 @@
   },
   {
    "id": "confrontante-sem-declaracao",
-   "rotulo": "Falta a declaração de confrontação de um ou mais confrontantes",
+   "rotulo": "Anuência de confrontante não comprovada",
    "assunto": "confront",
    "revisado": false,
    "campos": [
@@ -948,15 +1041,17 @@
     "matriculas_confrontantes",
     "proprietario"
    ],
-   "defeito": "Verifica-se que {falta_declaracao} {matriculas_confrontantes}[, de titularidade de {proprietario}]. Falta, assim, a prova de que os limites divisórios foram respeitados.",
-   "providencia": "a apresentação da declaração de confrontação de cada matrícula indicada, firmada pelo respectivo titular, {assinatura}",
+   "defeito": "Verifica-se que {falta_declaracao} {matriculas_confrontantes}[, de titularidade de {proprietario}]. Antes de exigir documento separado, cabe verificar a anuência em outra peça e as hipóteses legais de dispensa. Nas declarações abrangidas pelo art. 440-AX, § 2º, admite-se firma reconhecida ou assinatura eletrônica avançada ou qualificada.",
+   "providencia": "a comprovação da anuência exigível na planta, no memorial ou em declaração válida, ou o requerimento de notificação do confrontante, observadas antes as hipóteses legais de dispensa de anuência",
    "fecho": "fecho",
    "fundamentos": [
     {
      "norma": "CNN-CNJ",
      "artigo": "Art. 440-AX",
      "partes": [
-      "*"
+      "§ 1º",
+      "§ 2º",
+      "§ 3º"
      ]
     },
     {
@@ -1012,8 +1107,8 @@
    "campos": [
     "documento"
    ],
-   "defeito": "Verifica-se que {documento} veio em cópia simples. Cópia sem autenticação não é documento hábil a ingressar no fólio real.",
-   "providencia": "a reapresentação do documento em via original ou em cópia autenticada",
+   "defeito": "Verifica-se que {documento} veio em cópia simples, sem elementos suficientes para confirmar sua autenticidade. A forma admitida depende de se tratar de título registrável ou de documento de prova para averbação.",
+   "providencia": "a apresentação de {documento} em forma juridicamente hábil, por original, cópia autenticada, documento eletrônico validável ou referência ao documento arquivado nas hipóteses admitidas",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1041,12 +1136,12 @@
   },
   {
    "id": "dare-parcelamento-sem-quitacao",
-   "rotulo": "DARE parcelado, sem prova de quitação integral",
+   "rotulo": "ITCD parcelado sem prova de regularidade ou garantia",
    "assunto": "dare",
    "revisado": false,
    "campos": [],
-   "defeito": "Verifica-se que os DAREs juntados referem-se a ITCD parcelado, o que não permite aferir se o imposto foi integralmente pago.",
-   "providencia": "a apresentação de todos os DAREs e comprovantes de pagamento que demonstrem a quitação integral do ITCD",
+   "defeito": "Verifica-se que os documentos juntados não comprovam a quitação nem a regularidade do parcelamento do ITCD com garantia real, e tampouco demonstram não incidência, imunidade ou isenção. O pedido de parcelamento, por si só, não autoriza o registro. Nos casos autorizados pela legislação estadual, exige-se documento expedido pela Secretaria de Estado da Economia que comprove a regularização do parcelamento e prova de que a garantia real esteja registrada no Cartório de Registro de Imóveis, em valor total equivalente ou superior ao do tributo. O atendimento dessas condições será conferido na qualificação registral, sem dispensa das demais exigências aplicáveis ao título.",
+   "providencia": "a comprovação da regularidade do ITCD por uma das alternativas legais: quitação; documento da Secretaria de Estado da Economia que comprove a regularização do parcelamento com garantia real, observados o registro e o valor da garantia exigidos; ou reconhecimento de não incidência, imunidade ou isenção",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1064,9 +1159,11 @@
    "rotulo": "Doação de imóvel por instrumento particular",
    "assunto": "doacao",
    "revisado": false,
-   "campos": [],
-   "defeito": "Verifica-se que a doação do imóvel foi formalizada por instrumento particular. A transmissão de direito real sobre imóvel de valor superior a trinta salários mínimos exige escritura pública.",
-   "providencia": "a apresentação da escritura pública de doação",
+   "campos": [
+    "valor_imovel"
+   ],
+   "defeito": "Verifica-se que a doação do imóvel foi formalizada por instrumento particular. O valor do imóvel ({valor_imovel}) ultrapassa o limite legal. Salvo disposição legal em contrário, a transmissão de direito real sobre imóvel de valor superior a trinta salários mínimos exige escritura pública.",
+   "providencia": "a formalização da doação por escritura pública, se confirmada a incidência do art. 108 e inexistente exceção legal",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1090,9 +1187,12 @@
    "rotulo": "Custas e emolumentos complementares não recolhidos",
    "assunto": "emolumentos",
    "revisado": false,
-   "campos": [],
-   "defeito": "Verifica-se que não foi recolhido o valor complementar das custas e emolumentos apurado após a qualificação do título. O ato não pode ser praticado antes da quitação.",
-   "providencia": "o recolhimento do valor complementar das custas e emolumentos",
+   "campos": [
+    "saldo",
+    "data_aptidao"
+   ],
+   "defeito": "Verifica-se que, após a análise de {data_aptidao}, que concluiu pela aptidão do título, restou saldo de {saldo} conforme orçamento discriminado. Na opção do art. 206-A, II, o prazo para depósito é de cinco dias úteis, contados daquela análise, mantidos os efeitos da prenotação nesse intervalo.",
+   "providencia": "o recolhimento do saldo efetivamente devido, observados o prazo aplicável e eventuais gratuidades ou reduções",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1113,12 +1213,12 @@
   },
   {
    "id": "desconto-50-nao-declarado",
-   "rotulo": "Declaração do desconto de 50% (SFH) não apresentada",
+   "rotulo": "Primeira aquisição residencial pelo SFH a esclarecer",
    "assunto": "emolumentos",
    "revisado": false,
    "campos": [],
-   "defeito": "Verifica-se que não foi apresentada a declaração dos adquirentes quanto ao direito à redução de 50% das custas e emolumentos, benefício que alcança a primeira aquisição de imóvel residencial financiada pelo Sistema Financeiro da Habitação. A condição de primeira aquisição por esse sistema não se extrai do título, de modo que, sem a declaração, não há como apurar o valor devido.",
-   "providencia": "a apresentação de declaração firmada pelos adquirentes, informando se esta é a primeira aquisição de imóvel residencial financiada pelo Sistema Financeiro da Habitação, sendo irrelevante, para o benefício, a existência de imóvel anterior adquirido por outra forma, {assinatura}",
+   "defeito": "Verifica-se que o título e o acervo não esclarecem se esta é a primeira aquisição imobiliária residencial financiada pelo Sistema Financeiro da Habitação. A aquisição anterior por outra forma não afasta, por si só, a redução de 50% dos emolumentos.",
+   "providencia": "o esclarecimento da condição de primeira aquisição residencial financiada pelo SFH, por declaração dos adquirentes ou documento idôneo já integrante do título, sem afastar o benefício por aquisição anterior feita de forma diversa da prevista no art. 211-A, §1º",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1141,8 +1241,8 @@
    "assunto": "emolumentos",
    "revisado": false,
    "campos": [],
-   "defeito": "Verifica-se que a declaração de desconto apresentada traz as duas opções assinaladas, o que impede identificar se o adquirente declara ter ou não direito à redução de 50% das custas e emolumentos.",
-   "providencia": "a reapresentação da declaração com uma única opção assinalada, {assinatura}",
+   "defeito": "Verifica-se que a declaração de desconto apresentada traz as duas opções assinaladas, o que impede identificar se o adquirente declara ter ou não direito à redução de 50% das emolumentos.",
+   "providencia": "o esclarecimento da declaração contraditória, por correção ou documento idôneo, para apuração do benefício conforme as condições legais",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1167,8 +1267,8 @@
    "campos": [
     "ato_matricula"
    ],
-   "defeito": "Verifica-se que a matrícula registra propriedade fiduciária em vigor[ ({ato_matricula})], e o título não traz a anuência do credor fiduciário. Enquanto não resolvida a garantia, o devedor detém apenas a posse direta e o direito real de aquisição.",
-   "providencia": "a anuência expressa do credor fiduciário ao ato pretendido, {assinatura}",
+   "defeito": "Verifica-se que o título pretende transmitir direitos e obrigações do fiduciante enquanto vigora a propriedade fiduciária[ ({ato_matricula})], sem anuência expressa do fiduciário nem prova da resolução da garantia. A anuência é exigida para a transmissão regulada pelo art. 29 da Lei n.º 9.514/1997.",
+   "providencia": "a anuência expressa do credor fiduciário à transmissão, com assunção das obrigações pelo adquirente, ou a documentação de quitação e cancelamento cabível",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1195,20 +1295,13 @@
    "campos": [
     "documento"
    ],
-   "defeito": "Verifica-se que {documento} traz assinatura digital que não pôde ser validada no verificador oficial, de modo que sua autenticidade não se confirma.",
-   "providencia": "a reapresentação do documento com assinatura qualificada nos padrões da ICP-Brasil, passível de validação em https://validar.iti.gov.br/, ou em via física com firma reconhecida",
+   "defeito": "Verifica-se que ainda não foi possível comprovar a autoria e a integridade da assinatura de {documento}. A indisponibilidade de um verificador não demonstra, por si só, invalidade da assinatura; é necessário conferir o arquivo original e a modalidade legalmente admitida para o ato.",
+   "providencia": "a apresentação do arquivo eletrônico original íntegro e do meio de validação da assinatura admitida para esse documento; se não for possível validar, sua regularização por modalidade legalmente aceita, sem excluir assinatura avançada quando autorizada",
    "fecho": "fecho",
    "fundamentos": [
     {
      "norma": "CNPFE-GO",
      "artigo": "Art. 805",
-     "partes": [
-      "*"
-     ]
-    },
-    {
-     "norma": "CNN-CNJ",
-     "artigo": "Art. 440-AX",
      "partes": [
       "*"
      ]
@@ -1230,20 +1323,13 @@
    "campos": [
     "documento"
    ],
-   "defeito": "Verifica-se que {documento} veio sem assinatura, ou com assinatura sem reconhecimento de firma. É a assinatura reconhecida que liga o documento a quem o subscreve.",
-   "providencia": "a reapresentação do documento {assinatura}",
+   "defeito": "Verifica-se que {documento} não permite confirmar a subscrição exigida para o ato. A ausência de assinatura não se confunde com a falta de reconhecimento de firma, que somente será exigido quando a espécie documental o determinar.",
+   "providencia": "a regularização da subscrição de {documento} pela modalidade legalmente admitida, com reconhecimento de firma apenas quando exigido para a espécie documental",
    "fecho": "fecho",
    "fundamentos": [
     {
      "norma": "CNPFE-GO",
      "artigo": "Art. 917",
-     "partes": [
-      "*"
-     ]
-    },
-    {
-     "norma": "CNN-CNJ",
-     "artigo": "Art. 440-AX",
      "partes": [
       "*"
      ]
@@ -1268,8 +1354,8 @@
     "area_memorial",
     "finalidade_geo"
    ],
-   "defeito": "Verifica-se que {documento} indica área de {area_documento}, enquanto o Memorial Descritivo Certificado aponta {area_memorial}.[ O georreferenciamento apresentado tem por fim {finalidade_geo}, e a área é o dado de que esse ato depende.] Os dois documentos precisam descrever o mesmo imóvel.",
-   "providencia": "a retificação do documento, para que sua área coincida com a do Memorial Descritivo Certificado",
+   "defeito": "Verifica-se que {documento} indica área de {area_documento}, enquanto o Memorial Descritivo Certificado aponta {area_memorial}.[ O georreferenciamento apresentado tem por fim {finalidade_geo}, e a área é o dado de que esse ato depende.] É preciso conferir se as peças descrevem o mesmo imóvel e qual delas demanda correção, observada a exigibilidade da certificação.",
+   "providencia": "o esclarecimento da divergência e a correção do documento ou do levantamento incorreto, preservada a possibilidade legal de retificação da descrição anterior",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1285,6 +1371,11 @@
      "partes": [
       "*"
      ]
+    },
+    {
+     "norma": "DEC4449",
+     "artigo": "Art. 10",
+     "partes": []
     }
    ]
   },
@@ -1296,8 +1387,8 @@
    "campos": [
     "incapaz"
    ],
-   "defeito": "Verifica-se que o título aliena ou grava imóvel pertencente a {incapaz}, sem que tenha vindo o alvará judicial que autorize o ato.",
-   "providencia": "a apresentação do alvará judicial que autorize o ato",
+   "defeito": "Verifica-se que o título aliena ou grava imóvel de {incapaz}, sem comprovar a autorização judicial exigível segundo o regime de representação ou assistência aplicável. Deve ser conferido o conteúdo da decisão de tutela ou curatela, quando houver; deficiência, isoladamente, não autoriza presumir incapacidade.",
+   "providencia": "a comprovação da autorização judicial necessária à espécie de ato e ao regime de representação ou assistência efetivamente aplicável",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1333,7 +1424,7 @@
     "adquirentes_guia"
    ],
    "defeito": "Verifica-se que o título aponta como adquirentes {adquirentes}, mas a Guia do ITBI traz {adquirentes_guia}. O imposto deve alcançar todos os que adquirem.",
-   "providencia": "a retificação da Guia do ITBI, para que nela constem todos os adquirentes do título, com o recolhimento da diferença que houver",
+   "providencia": "a retificação da Guia do ITBI para que nela constem os adquirentes indicados no título, se corretos, com recolhimento de eventual diferença somente se apurada pela autoridade municipal",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1375,8 +1466,8 @@
    "assunto": "itbi",
    "revisado": false,
    "campos": [],
-   "defeito": "Verifica-se que o recolhimento do ITBI não foi comprovado: faltam a Guia de Lançamento e Pagamento do imposto, o DUAM e o comprovante de quitação.",
-   "providencia": "a apresentação da Guia do ITBI, do DUAM e do extrato de pagamento emitido pela Prefeitura Municipal, que demonstre a quitação",
+   "defeito": "Verifica-se que não foi comprovada a quitação do ITBI nem apresentada prova de não incidência, imunidade ou isenção reconhecida pela autoridade municipal.",
+   "providencia": "a apresentação do documento municipal de avaliação e do comprovante de pagamento correspondentes ao imóvel, ao título e às partes, ou do reconhecimento administrativo da alternativa fiscal cabível",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1397,8 +1488,8 @@
    "campos": [
     "espolio"
    ],
-   "defeito": "Verifica-se que o ITCD do Espólio de {espolio} veio apenas como minuta. Minuta não é documento definitivo e não serve à qualificação registral.",
-   "providencia": "a apresentação do Demonstrativo definitivo do ITCD, emitido pelo órgão competente",
+   "defeito": "Verifica-se que o ITCD do Espólio de {espolio} veio apenas como minuta. Minuta não é documento definitivo e não comprova, por si só, a regularidade fiscal.",
+   "providencia": "a apresentação do Demonstrativo de Cálculo definitivo, do DARE e do comprovante de pagamento, na via de quitação, ou da documentação da alternativa legal aplicável prevista no art. 811",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1420,8 +1511,8 @@
     "tipo_folio",
     "numero_folio"
    ],
-   "defeito": "Verifica-se que o pagamento do ITR dos cinco últimos exercícios[ do imóvel objeto da {tipo_folio} n.º {numero_folio}] não foi comprovado: veio apenas o recibo de entrega da declaração, que atesta a entrega, não o pagamento.",
-   "providencia": "a apresentação dos comprovantes de pagamento do ITR dos cinco últimos exercícios[, referentes à {tipo_folio} n.º {numero_folio}]",
+   "defeito": "Verifica-se que o pagamento do ITR dos cinco últimos exercícios[ do imóvel objeto da {tipo_folio} n.º {numero_folio}] não foi comprovado: veio apenas o recibo de entrega da declaração, que atesta a entrega, não o pagamento. A prova é necessária para o ato em análise nos termos do art. 21 da Lei n.º 9.393/1996.",
+   "providencia": "a comprovação da regularidade do ITR dos cinco últimos exercícios por certidão fiscal idônea ou comprovantes admitidos, ressalvadas as hipóteses legais de dispensa, inexigibilidade, suspensão da exigibilidade ou execução fiscal com penhora efetivada",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1456,8 +1547,8 @@
     "tipo_folio",
     "numero_folio"
    ],
-   "defeito": "Verifica-se que não foi apresentada a prova de quitação do Imposto sobre a Propriedade Territorial Rural (ITR)[ do imóvel objeto da {tipo_folio} n.º {numero_folio}], relativa aos cinco últimos exercícios. A comprovação é obrigatória para a prática dos atos de registro e averbação relativos a imóvel rural.",
-   "providencia": "a apresentação dos comprovantes de pagamento do ITR dos cinco últimos exercícios[, referentes à {tipo_folio} n.º {numero_folio}]",
+   "defeito": "Verifica-se que não foi apresentada a prova de quitação do Imposto sobre a Propriedade Territorial Rural (ITR)[ do imóvel objeto da {tipo_folio} n.º {numero_folio}], relativa aos cinco últimos exercícios. A exigência se limita aos atos abrangidos pelo art. 21 da Lei n.º 9.393/1996.",
+   "providencia": "a comprovação da regularidade do ITR dos cinco últimos exercícios por certidão fiscal idônea ou comprovantes admitidos, ressalvadas as hipóteses legais de dispensa, inexigibilidade, suspensão da exigibilidade ou execução fiscal com penhora efetivada",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1485,14 +1576,14 @@
   },
   {
    "id": "levantamento-numero-ausente",
-   "rotulo": "Título sem o número da Certidão de Levantamento",
+   "rotulo": "Levantamento não identificado com segurança",
    "assunto": "levantamento",
    "revisado": false,
    "campos": [
     "matricula"
    ],
-   "defeito": "Verifica-se que o título pede a atualização do imóvel da matrícula n.º {matricula}, mas não informa o número da Certidão de Levantamento correspondente.",
-   "providencia": "a retificação do título, para que nele constem os dados da Certidão de Levantamento",
+   "defeito": "Verifica-se que o título pede a atualização do imóvel da matrícula n.º {matricula}, mas os dados disponíveis não permitem identificar com segurança o levantamento correspondente. A simples ausência do número da certidão não constitui, por si só, impedimento.",
+   "providencia": "a complementação dos elementos necessários à identificação do levantamento e do imóvel, por documento idôneo ou correção do título quando necessária",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1510,7 +1601,7 @@
      ]
     }
    ],
-   "fundamentacao_pendente": "A Certidão de Levantamento não é tratada por nenhuma das normas indexadas — confirmado na busca das 30. A fundamentação é genérica, por decisão da serventia (26/08/2026): o art. 914 do CNPFE-GO manda o oficial exigir a qualificação completa do imóvel, e o art. 225 da Lei 6.015 exige que o próprio título indique os característicos com precisão."
+   "fundamentacao_pendente": "Confirmar a insuficiência de identificação. A exigência não se baseia em numeração obrigatória de certidão."
   },
   {
    "id": "parcelamento-memorial-sem-origem",
@@ -1518,8 +1609,8 @@
    "assunto": "loteamento",
    "revisado": false,
    "campos": [],
-   "defeito": "Verifica-se que a descrição inicial dos memoriais e mapas não indica a matrícula de origem do imóvel nem o seu código no INCRA, dados sem os quais não se liga o parcelamento ao fólio real.",
-   "providencia": "a retificação dos memoriais e mapas, para que a descrição inicial de todos indique a matrícula de origem e o código do imóvel no INCRA",
+   "defeito": "Verifica-se que a documentação técnica do imóvel rural não permite identificar a matrícula de origem do imóvel nem o seu código no INCRA, dados sem os quais não se liga o parcelamento ao fólio real.",
+   "providencia": "a complementação das peças técnicas com os elementos necessários à vinculação das parcelas à matrícula de origem e ao cadastro rural exigível, aproveitando os dados já apresentados",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1547,7 +1638,7 @@
    "campos": [
     "documento_faltante"
    ],
-   "defeito": "Verifica-se que o projeto de loteamento ou desmembramento aprovado foi submetido a registro sem toda a documentação que a lei relaciona. Falta, especificamente: {documento_faltante}. A ausência impede a qualificação do parcelamento.",
+   "defeito": "Verifica-se que o projeto de loteamento ou desmembramento aprovado foi submetido a registro sem toda a documentação que a lei relaciona. Falta, especificamente: {documento_faltante}. Consideradas as alternativas, dispensas e ressalvas aplicáveis do art. 18 da Lei n.º 6.766/1979, a ausência impede a qualificação do parcelamento.",
    "providencia": "a apresentação da documentação acima especificada, para o registro do parcelamento do solo",
    "fecho": "fecho",
    "fundamentos": [
@@ -1562,7 +1653,7 @@
   },
   {
    "id": "memorial-denominacao-divergente",
-   "rotulo": "Denominação divergente entre memorial e matrícula",
+   "rotulo": "Denominação do confrontante divergente no memorial",
    "assunto": "memorial",
    "revisado": false,
    "campos": [
@@ -1570,8 +1661,8 @@
     "denominacao_memorial",
     "denominacao_matricula"
    ],
-   "defeito": "Verifica-se que o Memorial Descritivo Certificado chama a matrícula confrontante n.º {matricula_confrontante} de “{denominacao_memorial}”, ao passo que ela se denomina “{denominacao_matricula}” desde a abertura. Não há averbação de mudança de denominação que justifique a diferença.",
-   "providencia": "a averbação da alteração de denominação na matrícula n.º {matricula_confrontante}, acompanhada de requerimento específico {assinatura}",
+   "defeito": "Verifica-se que o Memorial Descritivo Certificado chama a matrícula confrontante n.º {matricula_confrontante} de “{denominacao_memorial}”, ao passo que ela se denomina “{denominacao_matricula}” desde a abertura.",
+   "providencia": "o esclarecimento da divergência e a correção da denominação no memorial, se incorreta, ou a apresentação de documento oficial que comprove a alteração da denominação, sem impor ao apresentante averbação em matrícula de terceiro sem hipótese e legitimidade próprias",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1587,13 +1678,6 @@
      "partes": [
       "*"
      ]
-    },
-    {
-     "norma": "CNN-CNJ",
-     "artigo": "Art. 440-AX",
-     "partes": [
-      "*"
-     ]
     }
    ]
   },
@@ -1605,8 +1689,8 @@
    "campos": [
     "falecido"
    ],
-   "defeito": "Verifica-se que o requerimento foi subscrito em nome do espólio de {falecido}, sem que o óbito esteja averbado na matrícula. A continuidade registral pede que a titularidade acompanhe os fatos já ocorridos.",
-   "providencia": "a prévia averbação do óbito de {falecido} à margem da matrícula, com a certidão de óbito e requerimento {assinatura}, {protocolo_apartado}",
+   "defeito": "Verifica-se que o requerimento foi subscrito em nome do espólio de {falecido}, sem que o óbito esteja averbado na matrícula. É necessário comprovar o óbito e a representação do espólio, observadas a continuidade e a necessidade da averbação para o ato solicitado.",
+   "providencia": "a comprovação do óbito e da representação do espólio, aproveitando os documentos já existentes, com a atualização registral efetivamente cabível, sem exigir renovação da certidão de óbito apenas por sua data",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1624,25 +1708,31 @@
      ]
     },
     {
-     "norma": "CC",
-     "artigo": "Art. 1791",
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AS",
      "partes": [
-      "*"
+      "II",
+      "parágrafo único"
      ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AU",
+     "partes": []
     }
    ]
   },
   {
    "id": "hipoteca-ativa",
-   "rotulo": "Hipoteca ativa na matrícula",
+   "rotulo": "Hipoteca ativa: cancelamento solicitado ou restrição especial",
    "assunto": "onus",
    "revisado": false,
    "campos": [
     "matricula",
     "ato_matricula"
    ],
-   "defeito": "Verifica-se que a matrícula n.º {matricula} ainda registra hipoteca em vigor[ ({ato_matricula})], e não foi apresentado documento capaz de cancelá-la.",
-   "providencia": "a autorização expressa ou a quitação outorgada pelo credor, em instrumento hábil ao cancelamento da hipoteca, acompanhada de requerimento {assinatura}",
+   "defeito": "Verifica-se hipoteca em vigor na matrícula n.º {matricula}[ ({ato_matricula})]. A existência de hipoteca comum não impede, por si só, a alienação do imóvel. A regularização só é exigível se o título pretender seu cancelamento ou se a garantia estiver sujeita a regime especial impeditivo, como nas hipóteses do art. 796 do CNPFE-GO.",
+   "providencia": "a apresentação de instrumento hábil à baixa, se solicitada, ou de anuência ou outro documento exigido pelo regime especial da garantia, dispensada a baixa pela simples transmissão com preservação da hipoteca comum",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1684,8 +1774,8 @@
     "parte",
     "regime"
    ],
-   "defeito": "Verifica-se que {parte} contraiu casamento sob o regime da {regime}, depois da Lei n.º 6.515/1977 — hipótese que exige pacto antenupcial. Não foram apresentadas a escritura do pacto nem a prova de seu registro.",
-   "providencia": "a apresentação da Escritura Pública de Pacto Antenupcial e da certidão de seu registro no Registro de Imóveis competente, com requerimento pedindo a averbação {protocolo_apartado}",
+   "defeito": "Verifica-se que {parte} contraiu casamento sob o regime de {regime}, sem comprovação do pacto antenupcial exigível para a convenção adotada. O pacto não decorre apenas da data do casamento. Devem ser considerados o regime legal, eventual separação obrigatória e alterações posteriores.",
+   "providencia": "a apresentação da escritura pública do pacto e da certidão de seu registro no Registro de Imóveis do domicílio conjugal, quando exigíveis, para o registro e/ou a averbação cabíveis segundo os arts. 875 e 876 do CNPFE-GO",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1720,12 +1810,15 @@
   },
   {
    "id": "penhor-grau-divergente",
-   "rotulo": "Grau do penhor ou da hipoteca divergente da matrícula",
+   "rotulo": "Grau da garantia divergente do registro anterior",
    "assunto": "penhor",
    "revisado": false,
-   "campos": [],
-   "defeito": "Verifica-se que o grau da garantia indicado na cédula não corresponde à ordem das garantias já registradas na matrícula. A ordem do protocolo é que determina a preferência entre os direitos reais.",
-   "providencia": "a retificação da cédula, para que o grau da garantia corresponda à ordem já registrada",
+   "campos": [
+    "registro_garantia",
+    "regra_garantia"
+   ],
+   "defeito": "Verifica-se divergência entre o grau da garantia indicado na cédula e a prioridade da garantia anterior sobre o mesmo bem ({registro_garantia}). A ordem de protocolo deve ser examinada em conjunto com o regime específico da garantia ({regra_garantia}).",
+   "providencia": "o esclarecimento da prioridade e a adequação do título ou do registro, conforme a origem do erro, observados os direitos já constituídos",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1745,8 +1838,8 @@
    "campos": [
     "pessoa_juridica"
    ],
-   "defeito": "Verifica-se que {pessoa_juridica} comparece ao título sem que tenham vindo os atos constitutivos e a certidão que comprovem sua existência legal e os poderes de quem a representa.",
-   "providencia": "a apresentação do contrato social ou estatuto, da ata de eleição dos administradores e de certidão simplificada expedida há menos de noventa dias",
+   "defeito": "Verifica-se que os poderes de representação de {pessoa_juridica} não estão suficientemente comprovados pelos elementos disponíveis no título e no acervo. A falta de anexos, isoladamente, não impõe reapresentação quando a escritura pública ou o repositório admitido suprir a comprovação, nas hipóteses do art. 808 do CNPFE-GO.",
+   "providencia": "a comprovação da existência e dos poderes de representação de {pessoa_juridica} pelos atos pertinentes à sua estrutura, apenas no que não estiver suprido pela escritura pública ou por documentos em repositório admitido, na forma do art. 808 do CNPFE-GO",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1771,8 +1864,8 @@
    "assunto": "prazo",
    "revisado": false,
    "campos": [],
-   "defeito": "Verifica-se que decorreram mais de vinte dias do lançamento do título no Protocolo sem que o registro se ultimasse, de modo que cessaram os efeitos da prenotação.",
-   "providencia": "a reapresentação do título, que receberá nova prenotação e nova ordem de prioridade",
+   "defeito": "Verifica-se, após a contagem dos vinte dias úteis e a análise da tramitação, a cessação dos efeitos da prenotação por inércia do interessado em atender às exigências legais. Essa conclusão depende de inexistir causa de suspensão ou prorrogação, inclusive o prazo de pagamento do art. 206-A, e de não incidir hipótese legal especial.",
+   "providencia": "a reapresentação do título para nova prenotação somente se confirmada a cessação dos efeitos segundo a contagem e as condições legais, preservada a prioridade enquanto vigente",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1807,8 +1900,8 @@
     "representado",
     "representante"
    ],
-   "defeito": "Verifica-se que {representado} comparece ao título representado por {representante}, sem que tenham vindo a Procuração Pública e o eventual substabelecimento. Não há como aferir se os poderes alcançam o ato praticado.",
-   "providencia": "a apresentação da Procuração Pública e do substabelecimento, se houver, com menção expressa aos poderes necessários ao ato",
+   "defeito": "Verifica-se necessidade de comprovar os poderes de {representante} para agir em nome de {representado}, no que não estiver suprido pelo título ou pelo acervo. A forma e a extensão do mandato dependem do ato, sendo dispensada a reapresentação da procuração devidamente identificada e qualificada pelo tabelião na hipótese do art. 806 do CNPFE-GO.",
+   "providencia": "a comprovação dos poderes de {representante} para representar {representado}, por procuração e eventual substabelecimento na forma exigida para o ato, salvo se devidamente identificados e qualificados pelo tabelião na escritura pública, hipótese do art. 806 do CNPFE-GO",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1843,7 +1936,7 @@
     "protocolo_dependido",
     "ato_dependido"
    ],
-   "defeito": "Verifica-se que o ato pretendido depende de outro, ainda pendente no protocolo n.º {protocolo_dependido}[ — {ato_dependido}]. Enquanto aquele não se praticar, este título não tem como ingressar: a matrícula ainda não reúne os elementos de que este ato depende.",
+   "defeito": "Verifica-se que o ato pretendido depende de outro, ainda pendente no protocolo n.º {protocolo_dependido}[ — {ato_dependido}]. A matrícula ainda não reúne os elementos indispensáveis à continuidade deste ato. A simples existência de outro protocolo não determina a suspensão dos prazos.",
    "providencia": "o prévio cumprimento das exigências do protocolo n.º {protocolo_dependido} e a prática do respectivo ato, após o que este protocolo terá seguimento",
    "fecho": "fecho",
    "fundamentos": [
@@ -1860,13 +1953,6 @@
      "partes": [
       "*"
      ]
-    },
-    {
-     "norma": "LRP",
-     "artigo": "Art. 213",
-     "partes": [
-      "prorrogacao"
-     ]
     }
    ]
   },
@@ -1882,7 +1968,7 @@
     "forma_documento"
    ],
    "defeito": "Verifica-se que a qualificação {parte_qualificada} no título diverge da que consta da matrícula, no seguinte dado: {dado_pessoal}. A qualificação das partes deve ser completa, atual e correta, e havendo divergência cabe ao oficial exigir os documentos que a esclareçam.",
-   "providencia": "a apresentação de {documento_saneador}[, {forma_documento}], que comprove o dado correto, acompanhada de requerimento de inserção ou retificação de dados {protocolo_apartado}",
+   "providencia": "a apresentação de {documento_saneador}[, {forma_documento}], no que ainda não estiver comprovado no acervo, e a correção ou atualização cabível; requerimento específico somente se não houver solicitação expressa no título, na forma do art. 809, §1º",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1917,7 +2003,7 @@
     "parte"
    ],
    "defeito": "Verifica-se que o título não informa o endereço residencial de {parte}, dado que integra a qualificação das partes.",
-   "providencia": "a comprovação de endereço, em via original ou cópia autenticada, ou declaração de residência {assinatura}",
+   "providencia": "a complementação do dado de {parte} por documento oficial ou declaração expressa admitida, aproveitando o que já constar do título e do acervo, com a atualização registral necessária",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1933,6 +2019,14 @@
      "artigo": "Art. 914",
      "partes": [
       "*"
+     ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AS",
+     "partes": [
+      "I",
+      "parágrafo único"
      ]
     }
    ]
@@ -1946,7 +2040,7 @@
     "parte"
    ],
    "defeito": "Verifica-se que não consta a profissão de {parte}, dado exigido para a qualificação completa e para o lançamento na matrícula.",
-   "providencia": "a apresentação de documento que comprove a profissão de {parte} — certidão de casamento em original ou cópia autenticada, ou declaração de profissão {assinatura} —, com requerimento de inserção de dados {protocolo_apartado}",
+   "providencia": "a complementação do dado de {parte} por documento oficial ou declaração expressa admitida, aproveitando o que já constar do título e do acervo, com a atualização registral necessária",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -1963,6 +2057,14 @@
      "partes": [
       "*"
      ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AS",
+     "partes": [
+      "I",
+      "parágrafo único"
+     ]
     }
    ]
   },
@@ -1974,8 +2076,8 @@
    "campos": [
     "tipo_requerimento"
    ],
-   "defeito": "Verifica-se que não foi apresentado o requerimento {tipo_requerimento}. A averbação depende de requerimento do interessado, com firma reconhecida e instruído com o documento que a comprove — não se pratica de ofício.",
-   "providencia": "a apresentação do requerimento {tipo_requerimento}, {assinatura}",
+   "defeito": "Verifica-se que não foi apresentado o requerimento para {tipo_requerimento}. A exigência pressupõe averbação dependente de iniciativa da parte, sem solicitação suficiente no próprio título e sem hipótese legal de atuação de ofício.",
+   "providencia": "a apresentação da solicitação necessária a {tipo_requerimento}, com a assinatura e a documentação exigíveis para sua espécie, caso ainda não esteja contemplada no título",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2001,8 +2103,8 @@
    "assunto": "reserva",
    "revisado": false,
    "campos": [],
-   "defeito": "Verifica-se que a soma das áreas destinadas à reserva legal nos memoriais apresentados é menor que a averbada na matrícula de origem, e não há como identificar a reserva correspondente a cada parcela desmembrada.",
-   "providencia": "a retificação dos memoriais, para que a reserva legal de cada parcela fique identificada e a soma corresponda à área averbada",
+   "defeito": "Verifica-se que a soma das áreas destinadas à reserva legal nos memoriais apresentados é menor que a averbada na matrícula de origem, e não há como identificar a reserva correspondente a cada parcela desmembrada. É necessário confrontar o CAR e a documentação ambiental, considerada eventual reserva coletiva, sem presumir obrigação de divisão proporcional.",
+   "providencia": "o esclarecimento da localização e da área de reserva legal nas parcelas, com correção das peças ou documentação ambiental cabível, considerada a área do imóvel anterior ao fracionamento e observada a dispensa de averbação da reserva já inscrita no CAR",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2023,7 +2125,7 @@
   },
   {
    "id": "retificacao-acima-do-limite",
-   "rotulo": "Retificação de área acima do limite de 10%",
+   "rotulo": "Diferença de área sem esclarecimento da origem",
    "assunto": "retificacao",
    "impossibilidade": false,
    "revisado": false,
@@ -2032,9 +2134,9 @@
     "area_levantada",
     "diferenca"
    ],
-   "defeito": "Verifica-se que o imóvel tem área registrada de {area_registrada}, enquanto a documentação apresentada indica {area_levantada} — diferença de {diferenca}. Alteração dessa ordem não é mera retificação: pode atingir os limites dos confrontantes e, na prática, transferir domínio por via transversa.",
-   "providencia": "o acertamento da área pelas vias ordinárias, nas quais se possa comprovar o domínio sobre a área excedente",
-   "fecho": "fecho_via_ordinaria",
+   "defeito": "Verifica-se que o imóvel tem área registrada de {area_registrada}, enquanto a documentação apresentada indica {area_levantada} — diferença de {diferenca}. A diferença percentual, isoladamente, não constitui impedimento à retificação. É preciso apurar se a alteração apenas corrige a descrição do mesmo imóvel ou inclui área não abrangida pelo título.",
+   "providencia": "o esclarecimento técnico e documental da origem da diferença e a instrução do procedimento de retificação cabível; eventual aquisição de área não abrangida pelo título deve seguir o meio jurídico próprio",
+   "fecho": "fecho",
    "fundamentos": [
     {
      "norma": "LRP",
@@ -2045,10 +2147,11 @@
      ]
     },
     {
-     "norma": "DEC4449",
-     "artigo": "Art. 9",
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AX",
      "partes": [
-      "*"
+      "§ 7º",
+      "§ 8º"
      ]
     }
    ]
@@ -2062,17 +2165,15 @@
     "valor_declarado",
     "valor_sefaz"
    ],
-   "defeito": "Verifica-se que o ITCD avalia o bem em {valor_declarado}, enquanto a avaliação da Secretaria da Economia do Estado de Goiás aponta {valor_sefaz}. A diferença é expressiva e altera a base de cálculo do imposto.",
-   "providencia": "a retificação do ITCD para que dele conste o valor de mercado apurado, com o recolhimento da diferença de imposto",
+   "defeito": "Verifica-se que o demonstrativo do ITCD informa {valor_declarado}, enquanto a avaliação fiscal apresenta {valor_sefaz}. A diferença deve ser esclarecida pela autoridade fiscal competente para comprovação da regularidade tributária, sem presumir automaticamente imposto complementar nem substituir a avaliação fiscal por arbitramento do registrador.",
+   "providencia": "o esclarecimento pela autoridade fiscal competente e a retificação do documento incorreto, com comprovação da regularidade tributária e de eventual complemento somente se apurado e exigido pelo Fisco",
    "fecho": "fecho",
    "fundamentos": [
     {
      "norma": "CNPFE-GO",
      "artigo": "Art. 811",
      "partes": [
-      "§ 3º",
-      "§ 4º",
-      "§ 6º"
+      "§ 1º"
      ]
     },
     {
@@ -2093,7 +2194,7 @@
     "dado_selo"
    ],
    "defeito": "Verifica-se que o selo eletrônico do ato notarial traz {dado_selo} em desacordo com o próprio instrumento, conforme consulta ao sistema de selos.",
-   "providencia": "a adequação do selo eletrônico ao ato praticado",
+   "providencia": "o esclarecimento e, se confirmado o erro, a correção do selo pelo serviço emissor segundo o procedimento próprio, preservada a análise da autenticidade e do conteúdo do título",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2107,7 +2208,8 @@
      "norma": "CNPFE-GO",
      "artigo": "Art. 109-A",
      "partes": [
-      "§ 2º"
+      "§ 2º",
+      "§ 3º"
      ]
     }
    ]
@@ -2118,7 +2220,7 @@
    "assunto": "servidao",
    "revisado": false,
    "campos": [],
-   "defeito": "Verifica-se que se pretende cancelar servidão cujo prédio dominante está hipotecado, sem que tenha vindo a anuência do credor.",
+   "defeito": "Verifica-se pedido de cancelamento de servidão em imóvel cujo prédio dominante está hipotecado, sem comprovação do consentimento do credor quando exigível. Devem ser conferidos o título hipotecário e o alcance da hipótese de anuência prevista no art. 1.387, parágrafo único, do Código Civil e no art. 928 do CNPFE-GO.",
    "providencia": "a anuência expressa do credor hipotecário ao cancelamento da servidão, {assinatura}",
    "fecho": "fecho",
    "fundamentos": [
@@ -2146,8 +2248,8 @@
    "campos": [
     "imovel"
    ],
-   "defeito": "Verifica-se que {imovel} não teve as suas coordenadas geodésicas lançadas no Sistema de Informações Geográficas do Registro de Imóveis (SIG-RI). O lançamento cabe ao profissional técnico habilitado e credenciado junto ao ONR, e sem ele a poligonal não compõe o mosaico da circunscrição.",
-   "providencia": "o lançamento das coordenadas geodésicas no SIG-RI, feito por profissional técnico habilitado e credenciado junto ao ONR",
+   "defeito": "Verifica-se que as coordenadas de {imovel} não constam do SIG-RI. Nos procedimentos abrangidos pelo art. 343-G, o lançamento compete ao profissional habilitado e credenciado no ONR. Para poligonal rural certificada, deve-se observar a importação direta do SIGEF ou sistema sucessor, quando disponível.",
+   "providencia": "o lançamento ou a importação das coordenadas do procedimento no SIG-RI pelo profissional habilitado, quando exigível para o ato e disponível a funcionalidade, observada a responsabilidade do registrador pelas hipóteses do art. 343-F",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2174,8 +2276,8 @@
    "campos": [
     "imovel"
    ],
-   "defeito": "Verifica-se que os marcos e as coordenadas geodésicas lançados no SIG-RI para {imovel} não correspondem aos do Memorial Descritivo apresentado. A divergência impede fechar o polígono do imóvel e conferir sua posição no mosaico registral.",
-   "providencia": "a retificação dos marcos e das coordenadas lançados no SIG-RI, para que correspondam aos do Memorial Descritivo",
+   "defeito": "Verifica-se que os marcos e as coordenadas geodésicas lançados no SIG-RI para {imovel} não correspondem aos do Memorial Descritivo apresentado. É preciso conferir a poligonal. O procedimento do art. 440-BD só incide diante de descrição que não forme polígono ou não permita localizar o imóvel, no momento próprio.",
+   "providencia": "o esclarecimento técnico e a correção do lançamento ou da peça incorreta; se a descrição não formar polígono ou não permitir localização, observar o procedimento específico do art. 440-BD",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2200,8 +2302,8 @@
    "assunto": "sig",
    "revisado": false,
    "campos": [],
-   "defeito": "Verifica-se, a partir do SIG-RI, coincidência total ou parcial entre a área do trabalho técnico apresentado e a de outro imóvel já georreferenciado e registrado.",
-   "providencia": "o saneamento da sobreposição apontada, na forma dos arts. 212 e 213 da Lei n.º 6.015/1973",
+   "defeito": "Verifica-se, a partir do SIG-RI, coincidência total ou parcial entre a área do trabalho técnico apresentado e a de outro imóvel já georreferenciado e registrado. A observação ou averbação de sobreposição, isoladamente, não bloqueia a matrícula nem impede transmissão ou oneração, conforme o art. 440-BA, §3º, do CNN-CNJ.",
+   "providencia": "a análise técnica da sobreposição, com identificação de sua natureza formal ou material e da tolerância aplicável, adotando-se o saneamento previsto no art. 440-BA, sem impor retificação litigiosa automaticamente por mera indicação gráfica",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2229,8 +2331,8 @@
     "area_sig",
     "area_memorial"
    ],
-   "defeito": "Verifica-se que a área lançada no SIG-RI é de {area_sig}, enquanto o Memorial Descritivo aponta {area_memorial}. O que consta do SIG-RI deve espelhar a descrição do imóvel, sob pena de o mosaico registral retratar imóvel diverso daquele que se pretende registrar.",
-   "providencia": "a retificação do lançamento no SIG-RI, para que a área coincida com a do Memorial Descritivo",
+   "defeito": "Verifica-se que a área lançada no SIG-RI é de {area_sig}, enquanto o Memorial Descritivo aponta {area_memorial}. É preciso verificar as tolerâncias, o memorial e a fonte dos dados, inclusive o SIGEF quando aplicável.",
+   "providencia": "o esclarecimento técnico da diferença entre {area_sig} e {area_memorial}, com correção do lançamento ou da peça incorreta, consideradas as tolerâncias e a descrição registral aplicável",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2242,7 +2344,7 @@
     },
     {
      "norma": "CNN-CNJ",
-     "artigo": "Art. 440-BD",
+     "artigo": "Art. 343-F",
      "partes": [
       "*"
      ]
@@ -2255,8 +2357,8 @@
    "assunto": "transcricao",
    "revisado": false,
    "campos": [],
-   "defeito": "Verifica-se que o imóvel ainda está sob transcrição, sem matrícula individualizada, e que faltam suas características e o endereçamento completo.",
-   "providencia": "a apresentação da Certidão de Levantamento, indispensável para caracterizar, localizar e individualizar o imóvel, {protocolo_apartado} e acompanhada de requerimento {assinatura}",
+   "defeito": "Verifica-se que o imóvel ainda está sob transcrição, sem matrícula individualizada, e que faltam suas características e o endereçamento completo. Os elementos disponíveis não permitem localizar e individualizar o imóvel com segurança.",
+   "providencia": "a apresentação dos elementos documentais necessários à identificação e à localização do imóvel e do proprietário, para abertura da matrícula quando cabível, sem impor certidão de denominação específica se prova idônea equivalente suprir a lacuna",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2284,14 +2386,14 @@
   },
   {
    "id": "uniao-estavel-nao-declarada",
-   "rotulo": "União estável não declarada na qualificação",
+   "rotulo": "União estável: repercussão patrimonial a esclarecer",
    "assunto": "uniao",
    "revisado": false,
    "campos": [
     "parte"
    ],
-   "defeito": "Verifica-se que o título qualifica {parte} sem dizer se há ou não união estável. O dado integra a qualificação subjetiva e repercute na titularidade.",
-   "providencia": "a apresentação de declaração quanto à existência ou inexistência de união estável, {assinatura}",
+   "defeito": "Verifica-se necessidade de esclarecer a situação de {parte} quanto à união estável, por repercussão concreta na titularidade ou no regime patrimonial do bem que não esteja esclarecida no título ou no acervo. A simples ausência de menção à união estável não comprova sua existência nem justifica declaração negativa obrigatória para todo interessado.",
+   "providencia": "o esclarecimento da situação patrimonial relevante ao ato e, quando existente, da união estável e do regime de bens aplicável, por documento ou declaração admitidos para o caso",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2307,20 +2409,33 @@
      "partes": [
       "*"
      ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AS",
+     "partes": [
+      "II",
+      "parágrafo único"
+     ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AU",
+     "partes": []
     }
    ]
   },
   {
    "id": "usufruto-ativo-sem-anuencia",
-   "rotulo": "Usufruto em vigor sem anuência do usufrutuário",
+   "rotulo": "Usufruto ativo: esclarecer o alcance da transmissão",
    "assunto": "usufruto",
    "revisado": false,
    "campos": [
     "usufrutuario",
     "ato_matricula"
    ],
-   "defeito": "Verifica-se que a matrícula registra usufruto em vigor[ ({ato_matricula})][, em favor de {usufrutuario}], e o título não traz a anuência do titular do usufruto nem prova da extinção do direito.",
-   "providencia": "a anuência do usufrutuário no título, ou a prova da extinção do usufruto, acompanhada de requerimento {assinatura}",
+   "defeito": "Verifica-se que a matrícula registra usufruto em vigor[ ({ato_matricula})][, em favor de {usufrutuario}]. É necessário esclarecer se o título se limita à nua-propriedade, com usufruto preservado, ou se pretende a transmissão da propriedade plena. No primeiro caso, a mera existência do usufruto não impõe anuência; no segundo, a anuência isolada não extingue o direito.",
+   "providencia": "a adequação do título para respeitar o usufruto preservado, ou a prova da causa legal de extinção e a documentação necessária ao cancelamento, se este for pretendido",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2348,8 +2463,8 @@
     "matricula",
     "ato_matricula"
    ],
-   "defeito": "Verifica-se que a matrícula n.º {matricula} traz averbada indisponibilidade ainda em vigor[ ({ato_matricula})]. Enquanto ela subsistir, o imóvel não pode ser alienado nem onerado, e o título apresentado não tem como ingressar no fólio real.",
-   "providencia": "o cancelamento da indisponibilidade, por mandado judicial que determine o seu levantamento ou por requerimento do interessado, acompanhado da documentação competente e {assinatura}",
+   "defeito": "Verifica-se indisponibilidade vigente na matrícula n.º {matricula}[ ({ato_matricula})], cuja origem, alcance e compatibilidade com o título devem ser conferidos. A restrição não é levantada por simples requerimento do interessado. Os atos previstos no art. 320-H do CNN-CNJ independem de autorização da autoridade ordenadora, com transporte da restrição e comunicação, na forma da norma. Também deve ser observada a ressalva do art. 796, § 3º, para a partilha por sucessão causa mortis.",
+   "providencia": "a apresentação da ordem ou do título hábil da autoridade competente para o cancelamento ou autorização específica, quando efetivamente necessária ao ato, ou o cumprimento das regras de transporte e comunicação nas hipóteses autorizadas pelo art. 320-H",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2399,14 +2514,14 @@
   },
   {
    "id": "cib-nao-averbado",
-   "rotulo": "Número do ITR/CIB não averbado na matrícula",
+   "rotulo": "Identificação fiscal rural (NIRF/CIB) ausente",
    "assunto": "cib",
    "revisado": false,
    "campos": [
     "matricula"
    ],
-   "defeito": "Verifica-se que a matrícula n.º {matricula} não traz averbado o número do imóvel na Receita Federal (NIRF/CIB), que é cadastro imobiliário obrigatório do imóvel rural e deve constar do fólio real. A averbação não decorre do título ora apresentado: é ato autônomo, que depende de requerimento próprio do interessado e corre em protocolo apartado.",
-   "providencia": "o requerimento pedindo a averbação do número do imóvel na Receita Federal (NIRF/CIB) à margem da matrícula n.º {matricula}, {assinatura}, {protocolo_apartado}",
+   "defeito": "Verifica-se que a matrícula rural n.º {matricula} não informa o identificador fiscal do imóvel. A inserção do NIRF ou do CIB, conforme a implantação aplicável, observa o momento previsto no art. 440-AQ, § 3º, do Código Nacional de Normas.",
+   "providencia": "a apresentação do comprovante do identificador rural aplicável ao imóvel na Receita Federal e a atualização cadastral cabível",
    "fecho": "fecho_averbacao",
    "fundamentos": [
     {
@@ -2423,6 +2538,19 @@
      "partes": [
       "especialidade-imovel"
      ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AS",
+     "partes": [
+      "IV",
+      "parágrafo único"
+     ]
+    },
+    {
+     "norma": "CNN-CNJ",
+     "artigo": "Art. 440-AW",
+     "partes": []
     }
    ]
   },
@@ -2435,8 +2563,8 @@
     "matricula",
     "ato_matricula"
    ],
-   "defeito": "Verifica-se que a matrícula n.º {matricula} ainda registra alienação fiduciária em garantia[ ({ato_matricula})]. Enquanto a garantia não se resolver, a propriedade do imóvel é do credor fiduciário, e ao devedor fiduciante restam apenas a posse direta e o direito real de aquisição — de modo que ele não pode, sozinho, alienar nem onerar o imóvel.",
-   "providencia": "a prova da quitação da dívida, que resolve a propriedade fiduciária, ou a anuência expressa do credor fiduciário à transmissão dos direitos do fiduciante, {assinatura}",
+   "defeito": "Verifica-se que a matrícula n.º {matricula} ainda registra alienação fiduciária em garantia[ ({ato_matricula})]. É preciso distinguir a transmissão da propriedade plena da cessão dos direitos do fiduciante. A anuência à cessão não equivale à quitação ou ao cancelamento da garantia.",
+   "providencia": "a documentação de quitação e cancelamento quando este for pretendido, ou a anuência do fiduciário à transmissão dos direitos e obrigações do fiduciante, se exigível, observadas as hipóteses especiais legalmente admitidas",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2471,7 +2599,7 @@
     "matricula"
    ],
    "defeito": "Verifica-se que o imóvel a ser desmembrado[ (matrícula n.º {matricula})] possui benfeitoria, e as peças técnicas não indicam em qual das glebas resultantes ela permanecerá. Cada gleba receberá matrícula própria, que deve descrever o imóvel com as suas características, e a benfeitoria não pode ficar sem destino no fólio real.",
-   "providencia": "a declaração do responsável técnico, acompanhada da respectiva Anotação de Responsabilidade Técnica, indicando em qual gleba permanecerá a benfeitoria, {assinatura}",
+   "providencia": "a indicação da parcela em que permanecerá a benfeitoria, nas peças técnicas ou em declaração do profissional responsável, sem nova anotação se o trabalho já estiver coberto pela responsabilidade técnica apresentada",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2499,7 +2627,7 @@
     "matricula"
    ],
    "defeito": "Verifica-se que o imóvel a ser desmembrado[ (matrícula n.º {matricula})] possui edificação, e as peças técnicas não indicam em qual dos lotes resultantes ela permanecerá. Cada lote receberá matrícula própria, que deve descrever o imóvel com as suas características, e a edificação não pode ficar sem destino no fólio real.",
-   "providencia": "a declaração do responsável técnico, acompanhada da respectiva Anotação de Responsabilidade Técnica, indicando em qual lote permanecerá a edificação, {assinatura}",
+   "providencia": "a indicação da parcela em que permanecerá a edificação, nas peças técnicas ou em declaração do profissional responsável, sem nova anotação se o trabalho já estiver coberto pela responsabilidade técnica apresentada",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2526,8 +2654,8 @@
    "campos": [
     "matricula"
    ],
-   "defeito": "Verifica-se que se pretende averbar a construção[ na matrícula n.º {matricula}] sem que tenha vindo o habite-se ou a certidão de conclusão de obra expedida pela prefeitura municipal. É esse documento que comprova, perante o registro, a conclusão da obra.",
-   "providencia": "a apresentação do habite-se ou da certidão de conclusão de obra, expedido pela prefeitura municipal",
+   "defeito": "Verifica-se que se pretende averbar a construção[ na matrícula n.º {matricula}] sem que tenha vindo o habite-se ou a certidão de conclusão de obra expedida pela prefeitura municipal. Admite-se documento municipal equivalente, ressalvada a dispensa prevista no art. 919, § 1º, do CNPFE-GO.",
+   "providencia": "a apresentação do documento municipal hábil de conclusão da obra ou a comprovação do enquadramento na dispensa legal aplicável, sem exigir CND previdenciária para a averbação de construção",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2547,7 +2675,7 @@
   },
   {
    "id": "parcelas-nao-somam-area-global",
-   "rotulo": "Parcelas desmembradas que não somam a área global",
+   "rotulo": "Soma das parcelas divergente da área global",
    "assunto": "desmembramento",
    "revisado": false,
    "campos": [
@@ -2555,8 +2683,8 @@
     "area_global",
     "ato_parcelamento"
    ],
-   "defeito": "Verifica-se que a soma das áreas das parcelas é de {soma_parcelas}, enquanto a área global do imóvel é de {area_global}. As parcelas devem corresponder integralmente ao somatório da área global; enquanto não corresponderem, não se dispensa a certificação da área global pelo INCRA, e não há como averbar {ato_parcelamento}.",
-   "providencia": "a retificação do mapa e do memorial descritivo, de modo que a soma das parcelas corresponda à área global, ou a apresentação da certificação da área global pelo INCRA",
+   "defeito": "Verifica-se que a soma das áreas das parcelas é de {soma_parcelas}, enquanto a área global do imóvel é de {area_global}. É preciso esclarecer a diferença para apreciar {ato_parcelamento}. Na retificação da área global concomitante ao desmembramento, a dispensa do art. 440-AX, § 5º, pressupõe parcelas certificadas cuja soma corresponda à área total. A regra aplica-se à unificação no que couber.",
+   "providencia": "a conferência do mapa e do memorial, inclusive do remanescente quando integrar o total, e a correção ou justificativa da diferença, com certificação da área global somente se exigível no caso, observado o prazo do art. 10 do Decreto n.º 4.449/2002",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2564,7 +2692,8 @@
      "artigo": "Art. 440-AX",
      "partes": [
       "§ 4º",
-      "§ 5º"
+      "§ 5º",
+      "§ 6º"
      ]
     },
     {
@@ -2613,10 +2742,10 @@
    "assunto": "cedula",
    "revisado": false,
    "campos": [
-    "dado_faltante"
+    "dado_proprietario"
    ],
-   "defeito": "Verifica-se que a cédula não traz a qualificação completa do proprietário do imóvel de localização dos bens dados em garantia. Falta informar: {dado_faltante}. Sem a qualificação completa não há como identificar com segurança o titular do imóvel em que a garantia se registra.",
-   "providencia": "a retificação da cédula, para que dela conste a qualificação completa do proprietário do imóvel de localização",
+   "defeito": "Verifica-se que os elementos disponíveis não permitem completar a qualificação do proprietário do imóvel de localização dos bens dados em garantia. Falta informar: {dado_proprietario}. Não se exige qualificação completa de quem seja apenas emitente, garantidor ou avalista, sem a condição de proprietário.",
+   "providencia": "a complementação dos dados do proprietário por documentação hábil, quando admissível, ou a adequação da cédula se o saneamento documental não suprir a omissão",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2644,8 +2773,8 @@
    "campos": [
     "dado_faltante"
    ],
-   "defeito": "Verifica-se que a cédula não traz a qualificação completa do cônjuge do proprietário do imóvel de localização dos bens dados em garantia. Falta informar: {dado_faltante}. O cônjuge integra a qualificação de quem é casado, e sem ela não se afere a titularidade nem a necessidade de outorga.",
-   "providencia": "a retificação da cédula, para que dela conste a qualificação completa do cônjuge do proprietário do imóvel de localização",
+   "defeito": "Verifica-se que a cédula não traz a qualificação completa do cônjuge do proprietário do imóvel de localização dos bens dados em garantia. Falta informar: {dado_faltante}. A qualificação do cônjuge do proprietário casado não se confunde com a exigência de outorga.",
+   "providencia": "a complementação dos dados do cônjuge e do casamento que ainda faltarem, por documentação hábil quando suficiente, ou a regularização do título quando exigida pela espécie da cédula ou pela natureza da omissão",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2674,8 +2803,8 @@
     "tipo_requerimento",
     "dado_incorreto"
    ],
-   "defeito": "Verifica-se que o requerimento {tipo_requerimento} traz dado incorreto: {dado_incorreto}. O requerimento é o que delimita o ato pedido, e dado incorreto nele não se corrige de ofício.",
-   "providencia": "a apresentação de novo requerimento, com o dado corrigido, {assinatura}",
+   "defeito": "Verifica-se que o requerimento {tipo_requerimento} contém divergência no seguinte dado: {dado_incorreto}. Quando o ato depende da iniciativa do interessado e a divergência impede identificar o pedido, é preciso esclarecê-la antes de prosseguir.",
+   "providencia": "a correção ou a complementação do requerimento pelo legitimado, {assinatura}, conforme a espécie do ato, caso o dado correto não possa ser confirmado no título ou no acervo",
    "fecho": "fecho",
    "fundamentos": [
     {
@@ -2700,8 +2829,8 @@
     "matricula_confrontante",
     "matricula"
    ],
-   "defeito": "Verifica-se que não foi apresentado o requerimento para a formalização do Edital de notificação de {notificando}[, titular da matrícula n.º {matricula_confrontante}], confrontante do imóvel da matrícula n.º {matricula}, objeto de retificação de área. A notificação do confrontante é promovida pelo oficial a requerimento do interessado, e não de ofício.",
-   "providencia": "a apresentação do requerimento para a formalização do Edital de notificação de {notificando}, {assinatura}",
+   "defeito": "Verifica-se que não consta o pedido de notificação de {notificando}[, titular da matrícula n.º {matricula_confrontante}], confrontante do imóvel da matrícula n.º {matricula}, objeto de retificação de área. A falta de anuência, por si só, não autoriza o edital. A via editalícia depende de certificação de que o confrontante não foi encontrado ou se encontra em lugar incerto e não sabido.",
+   "providencia": "a apresentação do requerimento de notificação de {notificando}, {assinatura}, se ainda não formulado e não dispensada a anuência, observada a modalidade de notificação cabível",
    "fecho": "fecho_notificacao",
    "fundamentos": [
     {
@@ -2716,7 +2845,8 @@
      "norma": "CNPFE-GO",
      "artigo": "Art. 939",
      "partes": [
-      "§ 3º"
+      "§ 3º",
+      "§ 4º"
      ]
     }
    ],

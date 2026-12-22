@@ -2,19 +2,98 @@
  "_leia_me": "Texto oficial dos artigos que o catalogo cita, extraido dos PDFs das normas (ferramentas/indexa_normas.py). 'partes' permite citar so o paragrafo ou inciso pertinente.",
  "dispositivos": [
   {
+   "norma": "CNN-CNJ",
+   "artigo": "Art. 440-AS",
+   "texto": "Art. 440-AS. Para a realização dos atos registrais de constituição, transferência, modificação ou renúncia de direitos reais, bem como de direitos pessoais com eficácia real; de parcelamento do solo ou de unificação ou fusão; ou de instituição de condomínio; referentes a imóveis urbanos e rurais, deverá o oficial de registro exigir previamente para o saneamento dos elementos de especialidade objetiva e subjetiva omissos, ainda não noticiados ou incorretos na matrícula, as seguintes averbações: I – dos dados pessoais: quando faltar qualquer elemento de qualificação pessoal obrigatório do proprietário ou de titular de outro direito real ou pessoal ativo no registro imobiliário; II - das alterações de estado ou personalidade civil: quando, em relação ao proprietário ou ao titular de outro direito real ou pessoal ativo no registro imobiliário, tiver ocorrido casamento, separação, restabelecimento da sociedade conjugal, divórcio, constituição de união estável, dissolução ou restabelecimento, óbito, emancipação, interdição ou alteração de nacionalidade; III – da descrição do imóvel: a) nos imóveis urbanos, nos termos do art. 176, II, \"3\", \"b\", da Lei n. 6.015/1973 e art. 440-AQ, § 1.º, deste Código; b) nos imóveis rurais, nos termos do art. 176, II, \"3\", \"a\", da Lei n. 6.015/1973 e art. 440-AQ, § 2.º, deste Código; IV – dos cadastros imobiliários obrigatórios, nos termos do art. 440-AQ, inciso IV, deste Código; e V - de retificação de área: quando não houver elementos mínimos de segurança quanto à descrição da área, formato da poligonal e/ou limites e confrontações, observado o disposto nos arts. 212 e 213 da Lei n. 6.015/1973. Parágrafo único. Salvo quando estritamente necessárias para a realização do ato registral solicitado, as averbações de que trata este artigo não serão exigíveis em relação: I – a atos relativos a garantias reais ou pessoais com eficácia real ou a propriedade fiduciária; e II – a atos relativos a penhora, arresto, sequestro, indisponibilidade de bens, citação relativa a ações reais e pessoais reipersecutórias, averbação premonitória ou qualquer forma de publicidade de constrição ou restrição judicial ou administrativa.",
+   "caput": "Art. 440-AS. Para a realização dos atos registrais de constituição, transferência, modificação ou renúncia de direitos reais, bem como de direitos pessoais com eficácia real; de parcelamento do solo ou de unificação ou fusão; ou de instituição de condomínio; referentes a imóveis urbanos e rurais, deverá o oficial de registro exigir previamente para o saneamento dos elementos de especialidade objetiva e subjetiva omissos, ainda não noticiados ou incorretos na matrícula, as seguintes averbações:",
+   "partes": [
+    {
+     "rotulo": "I",
+     "texto": "I – dos dados pessoais: quando faltar qualquer elemento de qualificação pessoal obrigatório do proprietário ou de titular de outro direito real ou pessoal ativo no registro imobiliário;"
+    },
+    {
+     "rotulo": "II",
+     "texto": "II - das alterações de estado ou personalidade civil: quando, em relação ao proprietário ou ao titular de outro direito real ou pessoal ativo no registro imobiliário, tiver ocorrido casamento, separação, restabelecimento da sociedade conjugal, divórcio, constituição de união estável, dissolução ou restabelecimento, óbito, emancipação, interdição ou alteração de nacionalidade;"
+    },
+    {
+     "rotulo": "III",
+     "texto": "III – da descrição do imóvel: a) nos imóveis urbanos, nos termos do art. 176, II, \"3\", \"b\", da Lei n. 6.015/1973 e art. 440-AQ, § 1.º, deste Código; b) nos imóveis rurais, nos termos do art. 176, II, \"3\", \"a\", da Lei n. 6.015/1973 e art. 440-AQ, § 2.º, deste Código;"
+    },
+    {
+     "rotulo": "IV",
+     "texto": "IV – dos cadastros imobiliários obrigatórios, nos termos do art. 440-AQ, inciso IV, deste Código; e"
+    },
+    {
+     "rotulo": "V",
+     "texto": "V - de retificação de área: quando não houver elementos mínimos de segurança quanto à descrição da área, formato da poligonal e/ou limites e confrontações, observado o disposto nos arts. 212 e 213 da Lei n. 6.015/1973."
+    },
+    {
+     "rotulo": "parágrafo único",
+     "texto": "Parágrafo único. Salvo quando estritamente necessárias para a realização do ato registral solicitado, as averbações de que trata este artigo não serão exigíveis em relação: I – a atos relativos a garantias reais ou pessoais com eficácia real ou a propriedade fiduciária; e II – a atos relativos a penhora, arresto, sequestro, indisponibilidade de bens, citação relativa a ações reais e pessoais reipersecutórias, averbação premonitória ou qualquer forma de publicidade de constrição ou restrição judicial ou administrativa."
+    }
+   ],
+   "url_oficial": "https://atos.cnj.jus.br/atos/detalhar/5243",
+   "sha256_fonte": "29ad6a662d9a88882110016d42dff7802698c4e5231a6878281bfb4a48b07a8a",
+   "conferido_em": "2026-12-22"
+  },
+  {
+   "norma": "CNN-CNJ",
+   "artigo": "Art. 440-AU",
+   "texto": "Art. 440-AU. As averbações de casamento, separação, restabelecimento da sociedade conjugal, divórcio e óbito, bem como de reconhecimento ou dissolução de união estável, serão realizadas individualmente, em atos autônomos, observado o princípio da continuidade. Parágrafo único. Quando ocorrer alteração do nome civil das partes, em decorrência dos fatos descritos no caput, essa informação será consignada na própria averbação.",
+   "caput": "Art. 440-AU. As averbações de casamento, separação, restabelecimento da sociedade conjugal, divórcio e óbito, bem como de reconhecimento ou dissolução de união estável, serão realizadas individualmente, em atos autônomos, observado o princípio da continuidade.",
+   "partes": [],
+   "url_oficial": "https://atos.cnj.jus.br/atos/detalhar/5243",
+   "sha256_fonte": "29ad6a662d9a88882110016d42dff7802698c4e5231a6878281bfb4a48b07a8a",
+   "conferido_em": "2026-12-22"
+  },
+  {
+   "norma": "CNN-CNJ",
+   "artigo": "Art. 440-AW",
+   "texto": "Art. 440-AW. Quando existente mais de um cadastro imobiliário vinculado a um imóvel e solicitada averbação de seus números no mesmo protocolo, essa será considerada como ato único para fins de realização do ato registral. Parágrafo único. Os cadastros imobiliários poderão abranger mais de um imóvel, na forma de seus regulamentos, e não constituem ônus real ou pessoal reipersecutório para fins de emissão de certidão.",
+   "caput": "Art. 440-AW. Quando existente mais de um cadastro imobiliário vinculado a um imóvel e solicitada averbação de seus números no mesmo protocolo, essa será considerada como ato único para fins de realização do ato registral.",
+   "partes": [],
+   "url_oficial": "https://atos.cnj.jus.br/atos/detalhar/5243",
+   "sha256_fonte": "29ad6a662d9a88882110016d42dff7802698c4e5231a6878281bfb4a48b07a8a",
+   "conferido_em": "2026-12-22"
+  },
+  {
+   "norma": "L12378",
+   "artigo": "Art. 45",
+   "texto": "Art. 45. Toda realização de trabalho de competência privativa ou de atuação compartilhadas com outras profissões regulamentadas será objeto de Registro de Responsabilidade Técnica - RRT.",
+   "caput": "Art. 45. Toda realização de trabalho de competência privativa ou de atuação compartilhadas com outras profissões regulamentadas será objeto de Registro de Responsabilidade Técnica - RRT.",
+   "partes": [],
+   "origem": "Recorte do caput (SHA-256 do texto transcrito)",
+   "conferido_em": "2026-12-22",
+   "url_oficial": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12378.htm",
+   "sha256_fonte": "c6e800fac8bd2719b8760ee548510c2e498b4f82a1d2183eb63f840844d9534a"
+  },
+  {
    "norma": "CNPFE-GO",
    "artigo": "Art. 939",
-   "texto": "Art. 939. A retificação do registro de imóveis, no caso de inserção ou alteração de medida perimetral de que resulte, ou não, alteração de área, poderá ser feita a requerimento do interessado, instruído com planta e memorial descritivo assinados pelo requerente, pelos confrontantes e por profissional legalmente habilitado, com prova de Anotação de Responsabilidade Técnica (ART) e/ou Registro de Responsabilidade Técnica (RRT) no competente Conselho Regional de Engenharia e Arquitetura – CREA, com firma reconhecida de todos os signatários. (...) §3º. Se a planta não contiver a assinatura de algum confrontante, este será notificado pelo oficial de registro de imóveis competente, a requerimento do interessado, para se manifestar em quinze dias, promovendo-se a notificação pessoalmente ou pelo correio, com aviso de recebimento, ou, ainda, por solicitação do registrador imobiliário, pelo oficial de registro de títulos e documentos da comarca da situação do imóvel ou do domicílio do notificando.",
+   "texto": "Art. 939. A retificação do registro de imóveis, no caso de inserção ou alteração de medida perimetral de que resulte, ou não, alteração de área, poderá ser feita a requerimento do interessado, instruído com planta e memorial descritivo assinados pelo requerente, pelos confrontantes e por profissional legalmente habilitado, com prova de Anotação de Responsabilidade Técnica (ART) e/ou Registro de Responsabilidade Técnica (RRT) no competente Conselho Regional de Engenharia e Arquitetura – CREA, com firma reconhecida de todos os signatários. §1º. As assinaturas serão identificadas com a qualificação e a indicação da qualidade de quem as lançou (confinante tabular, possuidor de imóvel contíguo ou requerente da retificação). §2º. É considerado profissional habilitado para elaborar a planta e o memorial descritivo todo aquele que apresentar prova de anotação da responsabilidade técnica no competente Conselho Regional de Engenharia e Arquitetura – CREA. §3º. Se a planta não contiver a assinatura de algum confrontante, este será notificado pelo oficial de registro de imóveis competente, a requerimento do interessado, para se manifestar em quinze dias, promovendo-se a notificação pessoalmente ou pelo correio, com aviso de recebimento, ou, ainda, por solicitação do registrador imobiliário, pelo oficial de registro de títulos e documentos da comarca da situação do imóvel ou do domicílio do notificando. §4º. A notificação será dirigida ao endereço do confrontante constante do Registro de Imóveis, podendo ser dirigida ao próprio imóvel contíguo ou àquele fornecido pelo requerente; não sendo encontrado o confrontante ou estando em lugar incerto e não sabido, tal fato será certificado pelo oficial encarregado da diligência, promovendo-se a notificação do confrontante mediante edital publicado por meio de edital eletrônico, de livre e amplo acesso ao público, disponível na internet, ou em jornal de grande circulação, para que se manifeste nos 15 (quinze) dias subsequentes à última publicação. . §5º. Presumir-se-á a anuência do confrontante que deixar de apresentar impugnação no prazo da notificação. §6º. Findo o prazo sem impugnação, o oficial averbará a retificação requerida; se houver impugnação fundamentada por parte de algum confrontante, o oficial intimará o requerente e o profissional que houver assinado a planta e o memorial a fim de que, no prazo de cinco dias, se manifestem sobre a impugnação. §7º. Havendo impugnação e se as partes não tiverem formalizado transação amigável para solucioná-la, o oficial remeterá o processo ao juiz competente, que decidirá de plano ou após instrução sumária, salvo se a controvérsia versar sobre o direito de propriedade de alguma das partes, hipótese em que remeterá o interessado para as vias ordinárias. §8º. Entendem-se como confrontantes não só os proprietários dos imóveis contíguos, mas, também, seus eventuais ocupantes; o condomínio geral, de que tratam os arts. 1.314 e seguintes do Código Civil, será representado por qualquer dos condôminos e o condomínio edilício, de que tratam os arts. 1.331 e seguintes do Código Civil, será representado, conforme o caso, pelo síndico ou pela comissão de representantes. §9º. Serão considerados confrontantes somente os confinantes de divisas que forem alcançadas pela inserção ou alteração de medidas perimetrais. §10. Poderá o oficial realizar diligências no imóvel para a constatação de sua situação em face dos confrontantes e localização na quadra. §11. Verificado, a qualquer tempo, não serem verdadeiros os fatos constantes do memorial descritivo, ensejará a responsabilização civil e criminal do requerente e do profissional que o elaborou pelos prejuízos causados.",
    "caput": "Art. 939. A retificação do registro de imóveis, no caso de inserção ou alteração de medida perimetral de que resulte, ou não, alteração de área, poderá ser feita a requerimento do interessado, instruído com planta e memorial descritivo assinados pelo requerente, pelos confrontantes e por profissional legalmente habilitado, com prova de Anotação de Responsabilidade Técnica (ART) e/ou Registro de Responsabilidade Técnica (RRT) no competente Conselho Regional de Engenharia e Arquitetura – CREA, com firma reconhecida de todos os signatários.",
    "partes": [
     {
+     "rotulo": "§ 1º",
+     "texto": "§1º. As assinaturas serão identificadas com a qualificação e a indicação da qualidade de quem as lançou (confinante tabular, possuidor de imóvel contíguo ou requerente da retificação)."
+    },
+    {
+     "rotulo": "§ 2º",
+     "texto": "§2º. É considerado profissional habilitado para elaborar a planta e o memorial descritivo todo aquele que apresentar prova de anotação da responsabilidade técnica no competente Conselho Regional de Engenharia e Arquitetura – CREA."
+    },
+    {
      "rotulo": "§ 3º",
      "texto": "§3º. Se a planta não contiver a assinatura de algum confrontante, este será notificado pelo oficial de registro de imóveis competente, a requerimento do interessado, para se manifestar em quinze dias, promovendo-se a notificação pessoalmente ou pelo correio, com aviso de recebimento, ou, ainda, por solicitação do registrador imobiliário, pelo oficial de registro de títulos e documentos da comarca da situação do imóvel ou do domicílio do notificando."
+    },
+    {
+     "rotulo": "§ 4º",
+     "texto": "§4º. A notificação será dirigida ao endereço do confrontante constante do Registro de Imóveis, podendo ser dirigida ao próprio imóvel contíguo ou àquele fornecido pelo requerente; não sendo encontrado o confrontante ou estando em lugar incerto e não sabido, tal fato será certificado pelo oficial encarregado da diligência, promovendo-se a notificação do confrontante mediante edital publicado por meio de edital eletrônico, de livre e amplo acesso ao público, disponível na internet, ou em jornal de grande circulação, para que se manifeste nos 15 (quinze) dias subsequentes à última publicação."
     }
    ],
    "url_oficial": "https://tjdocs.tjgo.jus.br/documentos/913955",
-   "sha256_fonte": "76414a572aeaea6366acd3fef3aaf530bd6963512c5ede00f164fcb6e08228db",
-   "origem": "Recorte do índice local artigos.json (SHA-256 do texto integral indexado). Pendente de conferência."
+   "sha256_fonte": "2465f7a4a0fcf77c6e78dd3268b3ed4a2265d67602413c6b640695793f0114d8",
+   "origem": "Código consolidado até o Provimento 202/2026",
+   "conferido_em": "2026-12-22"
   },
   {
    "norma": "CNPFE-GO",

@@ -1,5 +1,5 @@
 {
-  "versao": "eduardo-30dbbdb.1",
+  "versao": "2026-12-22.1",
   "itens": {
     "area-divergente-itcd": [
       "Conferir a área do imóvel no ITCD",
@@ -21,7 +21,7 @@
     ],
     "art-sem-assinatura": [
       "Comprovar a assinatura na ART",
-      "Falta comprovar a assinatura {signatario_art} na ART apresentada.",
+      "Falta comprovar a assinatura {signatario_art} ou a forma de validação da ART.",
       "A ART precisa permitir conferir quem assumiu a responsabilidade pelo serviço. Se ela for eletrônica, a conferência pode ser feita pelo registro digital.",
       "Peça ao profissional o arquivo original e o meio de conferir a ART no conselho profissional. Se a assinatura realmente estiver faltando e for exigida nesse documento, peça sua regularização."
     ],
@@ -81,9 +81,9 @@
     ],
     "cnd-nao-apresentada": [
       "Entregar a certidão fiscal indicada na nota",
-      "Falta comprovar {documento_fiscal}, se essa certidão for exigida para o ato solicitado.",
+      "Falta uma certidão válida: {documento_fiscal}.[ Base da exigência: {base_fiscal}.]",
       "A certidão informa a situação dos débitos. A exigência precisa corresponder ao seu caso; não se exige certidão previdenciária da obra para a averbação de construção indicada na nota formal.",
-      "Confira a certidão especificada na nota e apresente a versão válida, negativa ou positiva com efeitos de negativa. Documentos eletrônicos devem vir com o meio de conferir sua autenticidade. Não providencie certidões que não tenham sido exigidas para seu caso."
+      "Apresente certidão negativa ou positiva com efeitos de negativa, dentro da validade. Esta exigência não se refere à CND previdenciária da obra para averbar construção."
     ],
     "incorporacao-sem-memorial-registrado": [
       "Registrar a incorporação antes da venda",
@@ -101,19 +101,19 @@
       "Corrigir a descrição da divisa",
       "A declaração sobre a divisa e o memorial têm informações diferentes em {dado_declaracao}[, na matrícula vizinha n.º {matricula_confrontante}].[ Foi apontado: {detalhe_declaracao}.]",
       "Quem concorda com uma divisa precisa estar concordando com a mesma linha descrita no levantamento.",
-      "Peça ao profissional que elaborou o levantamento para conferir a diferença e corrigir a peça errada. Apresente a manifestação correspondente à divisa correta, se ela for exigida no seu caso."
+      "Peça ao profissional que elaborou o levantamento para conferir a diferença e corrigir a peça errada. Apresente a manifestação correspondente à divisa correta, se ela for exigida no seu caso. Para as declarações de limites, use firma reconhecida ou assinatura eletrônica avançada ou qualificada."
     ],
     "declaracao-limites-sem-assinatura": [
       "Regularizar a assinatura sobre os limites",
       "Não foi comprovada a assinatura {signatario_declaracao}[, {signatario_nome}], na manifestação sobre os limites da(s) matrícula(s) n.º {matriculas_confrontantes}.",
       "Quando essa concordância é exigida, a assinatura precisa permitir identificar quem concordou com a divisa. Há situações em que a lei dispensa a concordância.",
-      "Se a assinatura for necessária, apresente a manifestação válida na planta, no memorial ou em declaração. Se não conseguir a concordância do vizinho, peça ao cartório a notificação prevista para o procedimento. Antes, confira se há dispensa para este caso."
+      "Se a assinatura for necessária, apresente a manifestação válida na planta, no memorial ou em declaração. Se não conseguir a concordância do vizinho, peça ao cartório a notificação prevista para o procedimento. Antes, confira se há dispensa para este caso. Para as declarações de limites, use firma reconhecida ou assinatura eletrônica avançada ou qualificada."
     ],
     "confrontante-sem-declaracao": [
       "Resolver a manifestação do vizinho",
       "Falta comprovar a concordância sobre a divisa.[ Matrículas vizinhas: {matriculas_confrontantes}.][ Titular: {proprietario}.]",
       "A alteração de uma divisa pode exigir que o vizinho se manifeste. A concordância pode estar na planta, no memorial ou em documento separado; também existem dispensas legais.",
-      "Apresente a concordância exigida, se ela ainda não constar de outra peça válida. Se não for possível obtê-la, peça ao cartório a notificação do vizinho. Informe eventual dispensa aplicável para que seja conferida."
+      "Apresente a concordância exigida, se ela ainda não constar de outra peça válida. Se não for possível obtê-la, peça ao cartório a notificação do vizinho. Informe eventual dispensa aplicável para que seja conferida. Para as declarações de limites, use firma reconhecida ou assinatura eletrônica avançada ou qualificada."
     ],
     "continuidade-titulo-anterior": [
       "Registrar primeiro o documento anterior",
@@ -135,15 +135,15 @@
     ],
     "doacao-instrumento-particular": [
       "Conferir se a doação exige escritura pública",
-      "A doação foi apresentada em documento particular, numa situação em que pode ser necessária escritura pública.",
+      "A doação veio em instrumento particular. O valor do imóvel informado supera o limite de 30 salários mínimos.[ Valor considerado: {valor_imovel}.]",
       "A forma exigida depende do valor do imóvel e das exceções previstas em lei. Assinar um documento particular não substitui a escritura quando ela é obrigatória.",
       "Confirme com quem preparou a doação o valor do imóvel e a forma exigida para esse caso. Se a escritura for necessária, providencie-a em um tabelionato de notas e apresente-a ao registro."
     ],
     "emolumentos-nao-complementados": [
       "Conferir e pagar o saldo das taxas",
-      "Depois da análise do documento, foi apurado um valor de taxas ainda não recolhido.",
+      "O título foi considerado apto em {data_aptidao}. O orçamento indica saldo de {saldo}.",
       "O cartório precisa informar o valor discriminado e respeitar os descontos, as gratuidades e a forma de pagamento aplicáveis ao pedido.",
-      "Confira o orçamento do cartório e pague o saldo no prazo informado. Na opção legal de pagamento posterior, o prazo é de cinco dias úteis após a conclusão de que o documento está pronto para registro."
+      "Confira o orçamento. Se escolheu pagar o restante após a análise, observe o prazo de cinco dias úteis contado dessa análise. Apresente o comprovante se já pagou."
     ],
     "desconto-50-nao-declarado": [
       "Comprovar o direito ao desconto do SFH",
@@ -267,7 +267,7 @@
     ],
     "penhor-grau-divergente": [
       "Conferir a prioridade da garantia",
-      "A ordem da garantia indicada na cédula não corresponde à prioridade identificada no registro.",
+      "A ordem indicada na cédula não coincide com a da garantia anterior.[ Garantia e registro: {registro_garantia}.]",
       "Uma garantia pode ter preferência sobre outra. O documento precisa respeitar a prioridade dos direitos já registrados.",
       "Peça à instituição que emitiu a cédula que confira a ordem das garantias com os registros existentes. Apresente o esclarecimento e a correção necessária, se o erro estiver na cédula; se for erro do registro, entregue a comprovação para a análise do cartório."
     ],
@@ -315,15 +315,15 @@
     ],
     "cedula-proprietario-localizacao-incompleto": [
       "Completar os dados do proprietário do imóvel",
-      "A cédula não traz todos os dados do proprietário do imóvel onde estão os bens dados em garantia. Falta informar: {dado_faltante}.",
+      "Faltam dados do proprietário do imóvel onde estão os bens dados em garantia: {dado_proprietario}.",
       "Os dados permitem identificar com segurança o proprietário ligado à garantia. A exigência não é de qualificação completa de todas as pessoas citadas na cédula.",
-      "Peça a quem emitiu a cédula que a corrija e inclua os dados do proprietário indicados acima. Apresente a cédula corrigida."
+      "Apresente um documento que comprove os dados indicados. Se não for possível completar a informação dessa forma, peça a correção da cédula."
     ],
     "cedula-conjuge-localizacao-incompleto": [
       "Completar os dados do cônjuge do proprietário",
       "A cédula não traz todos os dados do cônjuge do proprietário do imóvel onde estão os bens dados em garantia. Falta informar: {dado_faltante}.",
       "É preciso confirmar os dados do casal para conferir o título. Pedir esses dados não é o mesmo que pedir a assinatura ou a concordância do cônjuge.",
-      "Peça a quem emitiu a cédula que a corrija e inclua os dados do cônjuge do proprietário indicados acima. Apresente a cédula corrigida."
+      "Apresente os documentos que comprovem os dados do casal. Só peça a alteração da cédula se não for possível completar os dados com esses documentos."
     ],
     "desmembramento-sem-remanescente": [
       "Descrever a parte que ficará no imóvel de origem",
@@ -335,7 +335,7 @@
       "Conferir a soma das áreas das parcelas",
       "Você pediu {ato_parcelamento}. A soma das parcelas é de {soma_parcelas}, mas o imóvel tem área total de {area_global}.",
       "A diferença impede confirmar que as parcelas certificadas correspondem ao total. Essa correspondência é uma das condições para dispensar a certificação da área total nesse procedimento.",
-      "Peça ao responsável técnico que corrija o mapa e o memorial para que as áreas coincidam ou apresente a certificação da área total pelo INCRA, conforme a nota."
+      "Peça ao responsável técnico que confira o mapa, o memorial e a área que sobrou, se houver. Apresente a correção ou explique a diferença. A certificação da área total só será necessária se for exigível neste caso."
     ],
     "requerimento-dado-incorreto": [
       "Conferir o dado incorreto no pedido",
@@ -465,9 +465,9 @@
     ],
     "requerimento-notificacao-confrontante": [
       "Pedir a notificação do vizinho",
-      "Falta o pedido para notificar por edital o vizinho do imóvel da matrícula n.º {matricula}.[ Pessoa a notificar: {notificando}.][ Matrícula vizinha: {matricula_confrontante}.]",
+      "Não encontramos o pedido de notificação do vizinho do imóvel da matrícula n.º {matricula}.[ Pessoa a notificar: {notificando}.][ Matrícula vizinha: {matricula_confrontante}.]",
       "O cartório precisa do seu pedido para iniciar essa notificação e dar andamento à correção da área.",
-      "Apresente o pedido assinado para que o cartório prepare o edital de notificação de {notificando}."
+      "Se a concordância for necessária e ainda não tiver sido obtida, peça a notificação de {notificando}. Se já fez o pedido, indique onde está. O edital só será usado se o cartório confirmar que a pessoa não foi localizada ou está em local incerto e não sabido."
     ],
     "edital-usucapiao-sem-publicacao": [
       "Comprovar a publicação do edital de usucapião",

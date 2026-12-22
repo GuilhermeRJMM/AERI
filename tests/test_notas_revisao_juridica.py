@@ -22,13 +22,16 @@ def test_itcd_parcelado_nao_exige_quitacao_integral_incondicional():
     assert 'todos os dares' not in s
     assert 'alternativamente' in base('dare-parcelamento-sem-quitacao').lower()
 
-def test_itcd_original_separado_da_conferencia_do_parcelamento():
+def test_itcd_alternativas_e_condicoes_na_nota_formal():
     from backend.app.gerador_notas.servico import previa
     r = previa({'especie':'devolutiva', 'protocolo':'999001', 'titulo':'Exemplo sem validade',
                 'itens':[{'exigencia':'dare-parcelamento-sem-quitacao', 'valores':{}}]})
     formal = r['html'].split('<section class="nota-formal"', 1)[1].lower()
     assert 'não sendo exigível quitação integral em todos os casos' not in formal
-    assert 'todos os dares' in formal
+    assert 'todos os dares' not in formal
+    assert 'por si só, não autoriza o registro' in formal
+    assert 'garantia real esteja registrada' in formal
+    assert 'valor total equivalente ou superior ao do tributo' in formal
     assert 'conferência interna' not in formal
     aviso = orientacao('dare-parcelamento-sem-quitacao')
     assert 'por si só, não autoriza o registro' in aviso
@@ -144,3 +147,44 @@ def test_todo_fundamento_tem_fonte_oficial_e_trecho_valido(id_):
         assert d.get('url_oficial','').startswith('https://')
         assert len(d.get('sha256_fonte',''))==64
         assert CAT.texto_dispositivo(f['norma'],f['artigo'],f.get('partes'))
+
+
+@pytest.mark.parametrize("eid,trechos", [
+    ("prenotacao-vencida", ["dias úteis", "inércia", "prorrogação"]),
+    ("hipoteca-ativa", ["não impede", "hipoteca comum"]),
+    ("retificacao-acima-do-limite", ["não constitui impedimento", "origem da diferença"]),
+    ("indisponibilidade-ativa", ["sucessão causa mortis", "não é levantada por simples requerimento"]),
+    ("sobreposicao-de-area", ["não bloqueia", "tolerância"]),
+    ("confrontante-sem-declaracao", ["avançada ou qualificada", "notificação", "dispensa"]),
+    ("requerimento-notificacao-confrontante", ["não autoriza o edital", "certificação"]),
+    ("procuracao-poderes-ausente", ["dispensada a reapresentação"]),
+    ("cedula-proprietario-localizacao-incompleto", ["documentação hábil", "avalista"]),
+    ("parcelas-nao-somam-area-global", ["somente se exigível", "unificação"]),
+    ("art-nao-apresentada", ["rrt", "equivalente"]),
+    ("cep-nao-averbado", ["não impede", "gratuidade"]),
+])
+def test_ressalva_consta_na_exigencia_impressa_e_nao_so_no_aviso(eid, trechos):
+    modelo = CAT.exigencia(eid)
+    valores = {campo: CAT.campos[campo]["exemplo"] for campo in modelo["campos"]}
+    bloco = Redator(CAT)._exigencia(Item(eid, valores), 1)[0]
+    texto = "".join(t for t, _ in bloco.partes).lower()
+    for trecho in trechos:
+        assert trecho in texto
+
+
+@pytest.mark.parametrize("eid,campo", [
+    ("art-sem-assinatura", "regra_art"),
+    ("cnd-nao-apresentada", "base_fiscal"),
+    ("penhor-grau-divergente", "regra_garantia"),
+    ("penhor-grau-divergente", "registro_garantia"),
+    ("doacao-instrumento-particular", "valor_imovel"),
+    ("emolumentos-nao-complementados", "data_aptidao"),
+    ("emolumentos-nao-complementados", "saldo"),
+])
+def test_faltando_motivacao_especifica_impede_docx(eid, campo):
+    from backend.app.gerador_notas.servico import gerar_documento_com_resumo
+    assert campo in TELA[eid]["obrigatorios"]
+    valores = {c: CAT.campos[c]["exemplo"] for c in CAT.exigencia(eid)["campos"] if c != campo}
+    with pytest.raises(ValueError, match=campo):
+        gerar_documento_com_resumo({"especie": "devolutiva", "titulo": "Teste",
+                                    "itens": [{"exigencia": eid, "valores": valores}]})

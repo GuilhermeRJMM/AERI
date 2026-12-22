@@ -9,7 +9,7 @@ from backend.app.gerador_notas.servico import catalogo_para_tela, gerar_document
 
 CASOS = {
     "cedula-proprietario-localizacao-incompleto": ("Cédula de Crédito Rural", {
-        "dado_faltante": "a nacionalidade; o estado civil",
+        "dado_proprietario": "a nacionalidade; o estado civil",
     }),
     "cedula-conjuge-localizacao-incompleto": ("Cédula de Produto Rural", {
         "dado_faltante": "o nome completo; o regime de bens",
@@ -32,7 +32,10 @@ def test_novos_modelos_geram_resumo_e_nota_sem_aprovacao_humana(eid):
     catalogo = {item["id"]: item for item in catalogo_para_tela()["exigencias"]}
     item = catalogo[eid]
     assert item["revisado"] is False
-    assert item["contextos"] == (["cedula"] if eid.startswith("cedula-") else ["desmembramento"])
+    if eid == "parcelas-nao-somam-area-global":
+        assert item["contextos"] == ["desmembramento", "remembramento"]
+    else:
+        assert item["contextos"] == (["cedula"] if eid.startswith("cedula-") else ["desmembramento"])
     carga = dados(eid)
     r = previa(carga)
     assert not r["faltando"]
@@ -54,7 +57,8 @@ def test_cedulas_citam_regra_especifica_e_preservam_limites():
     avisos = {e["id"]: e["orientacao"] for e in catalogo_para_tela()["exigencias"]}
     for e in (dono, conjuge):
         assert "documentação hábil" in avisos[e["id"]]
-        assert "a retificação da cédula" in e["providencia"].lower()
+        assert "documentação hábil" in e["providencia"].lower()
+        assert not e["providencia"].startswith("a retificação da cédula")
         assert e["fundamentos"][1]["artigo"] == "Art. 440-AR"
     assert "avalista" in avisos[dono["id"]]
     assert "casado" in c.texto_dispositivo("CNPFE-GO", "Art. 1022", ["§ 1º"])
@@ -68,7 +72,7 @@ def test_desmembramento_diferencia_remanescente_e_transicao_do_geo():
     assert rem["fundamentos"][0]["artigo"] == "Art. 1081"
     assert "voluntário" in rem["defeito"] and "remanescente existente" in avisos[rem["id"]]
     assert "certificação" not in rem["providencia"]
-    assert geo["fundamentos"][0]["partes"] == ["§ 4º", "§ 5º"]
+    assert geo["fundamentos"][0]["partes"] == ["§ 4º", "§ 5º", "§ 6º"]
     assert geo["fundamentos"][1]["artigo"] == "Art. 10"
     assert "retificação da área global" in avisos[geo["id"]] and "certificadas" in avisos[geo["id"]]
     assert "somente se for exigível" in avisos[geo["id"]]

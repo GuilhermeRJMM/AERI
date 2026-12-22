@@ -2,6 +2,14 @@
  "_leia_me": "Catalogo de normas. 'nome' e exatamente como a norma deve aparecer no cabecalho do bloco de fundamentacao da nota. 'fonte' e o nome do PDF (sem extensao) na pasta Fundamentacoes, de onde o texto dos artigos e conferido. Para acrescentar uma norma: salve o PDF na pasta e escreva uma entrada aqui.",
  "normas": [
   {
+   "id": "L12378",
+   "nome": "Lei Federal n.º 12.378/2010 (Arquitetura e Urbanismo)",
+   "referencia": "Lei n.º 12.378, de 31 de dezembro de 2010",
+   "esfera": "federal",
+   "fonte": "L12378",
+   "url_oficial": "https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2010/lei/l12378.htm"
+  },
+  {
    "id": "CNPFE-GO",
    "nome": "Código de Normas e Procedimentos do Foro Extrajudicial do Estado de Goiás",
    "referencia": "Provimento CGJ-GO n.º 46/2020, consolidado até o Provimento n.º 202/2026; consulta oficial em 11/11/2026",

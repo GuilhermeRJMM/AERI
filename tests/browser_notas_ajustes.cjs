@@ -112,7 +112,7 @@ function motor(acao,dados={}) {
     // A busca completa, aberta deliberadamente, conserva o acesso aos casos especiais.
     const cedula = item('cedula-proprietario-localizacao-incompleto');
     await cedula.check();
-    const escolhas = p.locator('[data-gn-campo="dado_faltante"]');
+    const escolhas = p.locator('[data-gn-campo="dado_proprietario"]');
     await escolhas.nth(0).check();
     await escolhas.nth(1).check();
     await p.waitForFunction(()=>document.getElementById('gn-previa').textContent.includes('o nome completo; a nacionalidade'));
@@ -122,7 +122,7 @@ function motor(acao,dados={}) {
     const numeros=p.locator('[data-gn-campo="matriculas_confrontantes"]');
     await numeros.first().fill('10100');await p.locator('[data-gn-adicionar-matricula="matriculas_confrontantes"]').click();
     await numeros.nth(1).fill('10200');
-    await p.waitForTimeout(700);
+    await p.waitForFunction(()=>document.getElementById('gn-previa').textContent.includes('10.100 e 10.200'));
     assert.deepEqual(previas.at(-1).itens.find(i=>i.exigencia==='declaracao-limites-sem-assinatura').valores.matriculas_confrontantes,['10100','10200']);
     assert.match(await p.locator('#gn-previa').textContent(),/10\.100 e 10\.200/);
     await p.locator('#gn-titulo').fill('Documento excepcional sem classificação');assert.equal(await p.locator('[data-gn-exigencia]').count(),8);

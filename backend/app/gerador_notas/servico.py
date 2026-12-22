@@ -44,7 +44,7 @@ def catalogo_para_tela() -> dict:
     orientacoes = json.loads((BASE / "dados" / "orientacoes.json").read_text(encoding="utf-8"))
     # Rótulos de busca internos não alteram a redação da minuta.
     rotulos = {
-        "dare-parcelamento-sem-quitacao": "ITCD parcelado — prova de quitação (DARE)",
+        "dare-parcelamento-sem-quitacao": "ITCD parcelado — regularidade e garantia (DARE)",
         "retificacao-acima-do-limite": "Diferença de área sem esclarecimento da origem",
     }
     cru = json.loads((BASE / "dados" / "exigencias.json").read_text(encoding="utf-8"))

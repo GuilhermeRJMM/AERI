@@ -148,7 +148,7 @@ _regra("uniao-estavel-nao-declarada", atos=(*TRANSMISSOES, "cadastro", "cedula",
 _regra("obito-nao-averbado", atos=("cadastro",), todos=("obito",))
 _regra("bem-de-incapaz-sem-alvara", atos=(*TRANSMISSOES, "promessa", "garantia", "cedula"), todos=("incapaz",))
 _regra("selo-divergente", algum=("selo", "forma:escritura"))
-_regra("cnd-nao-apresentada", todos=("cnd",))
+_regra("cnd-nao-apresentada", atos=(*TRANSMISSOES, "loteamento", "incorporacao"), todos=("cnd",))
 _regra("transcricao-sem-caracterizacao", atos=ATO_IMOVEL, todos=("transcricao",))
 _regra("levantamento-numero-ausente", atos=(*TRANSMISSOES, *ATOS_TECNICOS, "abertura"), todos=("levantamento",))
 
@@ -186,8 +186,9 @@ _regra("edital-usucapiao-sem-publicacao", atos=("usucapiao",), todos=("usucapiao
 _regra("desmembramento-sem-remanescente", atos=("desmembramento",))
 _regra("desmembramento-benfeitoria-sem-gleba", atos=("desmembramento",), todos=("rural",))
 _regra("desmembramento-edificacao-sem-lote", atos=("desmembramento",), todos=("urbano",))
-_regra("parcelas-nao-somam-area-global", atos=("desmembramento",), todos=("rural", "ato:area"))
-_regra("loteamento-documentos-incompletos parcelamento-memorial-sem-origem", atos=("loteamento",))
+_regra("parcelas-nao-somam-area-global", atos=("desmembramento", "remembramento"), todos=("rural", "ato:area"))
+_regra("loteamento-documentos-incompletos", atos=("loteamento",))
+_regra("parcelamento-memorial-sem-origem", atos=("desmembramento", "remembramento", "loteamento"), todos=("rural",))
 
 _regra("cedula-conjuge-localizacao-incompleto cedula-proprietario-localizacao-incompleto", atos=("cedula",))
 _regra("alienacao-fiduciaria-ativa fiduciaria-sem-anuencia-credor", atos=(*TRANSMISSOES, "promessa", "garantia", "cedula"),
