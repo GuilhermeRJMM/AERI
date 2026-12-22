@@ -41,6 +41,12 @@ def sem_acento(texto: str) -> str:
 
 def catalogo_para_tela() -> dict:
     motor = redator()
+    orientacoes = json.loads((BASE / "dados" / "orientacoes.json").read_text(encoding="utf-8"))
+    # Rótulos de busca internos não alteram a redação da minuta.
+    rotulos = {
+        "dare-parcelamento-sem-quitacao": "ITCD parcelado — prova de quitação (DARE)",
+        "retificacao-acima-do-limite": "Diferença de área sem esclarecimento da origem",
+    }
     cru = json.loads((BASE / "dados" / "exigencias.json").read_text(encoding="utf-8"))
     for campo in NUMERICOS | MULTIPLOS:
         cru['campos'][campo]['tipo']='matriculas' if campo in MULTIPLOS else 'matricula'
@@ -64,7 +70,8 @@ def catalogo_para_tela() -> dict:
                 "id": exigencia["id"],
                 "contextos": contextos(exigencia),
                 "regras_sugestao": regras_exigencia(exigencia),
-                "rotulo": exigencia["rotulo"],
+                "rotulo": rotulos.get(exigencia["id"], exigencia["rotulo"]),
+                "orientacao": orientacoes.get(exigencia["id"], ""),
                 "assunto": exigencia["assunto"],
                 "defeito": exigencia["defeito"],
                 "campos": exigencia.get("campos", []),

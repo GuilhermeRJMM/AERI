@@ -9,16 +9,14 @@ from backend.app.gerador_notas.servico import catalogo_para_tela, gerar_document
 
 CASOS = {
     "cedula-proprietario-localizacao-incompleto": ("Cédula de Crédito Rural", {
-        "vinculo_imovel_cedula": "em que se encontram os bens empenhados",
-        "dado_qualificacao_cedula": "nacionalidade e estado civil",
+        "dado_faltante": "a nacionalidade; o estado civil",
     }),
     "cedula-conjuge-localizacao-incompleto": ("Cédula de Produto Rural", {
-        "vinculo_imovel_cedula": "dado em garantia",
-        "dado_qualificacao_cedula": "nome do cônjuge e regime de bens",
+        "dado_faltante": "o nome completo; o regime de bens",
     }),
     "desmembramento-sem-remanescente": ("Desmembramento voluntário", {"matricula": "18552"}),
     "parcelas-nao-somam-area-global": ("Retificação e desmembramento rural", {
-        "soma_parcelas": "94,2000 ha", "area_global_retificada": "94,7616 ha",
+        "soma_parcelas": "94,2000 ha", "ato_parcelamento": "o desmembramento", "area_global": "94,7616 ha",
     }),
 }
 
@@ -53,11 +51,12 @@ def test_cedulas_citam_regra_especifica_e_preservam_limites():
     assert dono["fundamentos"][0] == {"norma": "CNPFE-GO", "artigo": "Art. 1022", "partes": ["§ 3º"]}
     assert conjuge["fundamentos"][0] == {"norma": "CNPFE-GO", "artigo": "Art. 1022", "partes": ["§ 1º"]}
     assert "casado" in conjuge["defeito"] and "anuência" not in conjuge["providencia"]
+    avisos = {e["id"]: e["orientacao"] for e in catalogo_para_tela()["exigencias"]}
     for e in (dono, conjuge):
-        assert "documentação hábil" in e["providencia"]
-        assert "a retificação da cédula" not in e["providencia"].lower()
+        assert "documentação hábil" in avisos[e["id"]]
+        assert "a retificação da cédula" in e["providencia"].lower()
         assert e["fundamentos"][1]["artigo"] == "Art. 440-AR"
-    assert "avalista" in dono["defeito"]
+    assert "avalista" in avisos[dono["id"]]
     assert "casado" in c.texto_dispositivo("CNPFE-GO", "Art. 1022", ["§ 1º"])
 
 
@@ -65,11 +64,12 @@ def test_desmembramento_diferencia_remanescente_e_transicao_do_geo():
     c = Catalogo()
     rem = c.exigencia("desmembramento-sem-remanescente")
     geo = c.exigencia("parcelas-nao-somam-area-global")
+    avisos = {e["id"]: e["orientacao"] for e in catalogo_para_tela()["exigencias"]}
     assert rem["fundamentos"][0]["artigo"] == "Art. 1081"
-    assert "voluntário" in rem["defeito"] and "remanescente existente" in rem["defeito"]
+    assert "voluntário" in rem["defeito"] and "remanescente existente" in avisos[rem["id"]]
     assert "certificação" not in rem["providencia"]
     assert geo["fundamentos"][0]["partes"] == ["§ 4º", "§ 5º"]
     assert geo["fundamentos"][1]["artigo"] == "Art. 10"
-    assert "retificação da área global" in geo["defeito"] and "certificadas" in geo["defeito"]
-    assert "somente se for exigível" in geo["providencia"]
+    assert "retificação da área global" in avisos[geo["id"]] and "certificadas" in avisos[geo["id"]]
+    assert "somente se for exigível" in avisos[geo["id"]]
     assert "21 de outubro de 2029" in c.texto_dispositivo("DEC4449", "Art. 10")

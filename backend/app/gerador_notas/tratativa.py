@@ -18,7 +18,7 @@ from backend.app.seguranca_mfa import decifrar_segredo, validar_totp
 from backend.app.seguranca_web import ip_cliente, registrar_auditoria_cursor
 
 PERFIS_SUPERVISAO = ("ADMIN", "SUBSTITUTO", "SUPERVISOR")
-PADRAO = frozenset({"requerimento-nao-apresentado"})
+PADRAO = frozenset({"requerimento-nao-apresentado", "requerimento-notificacao-confrontante"})
 MINUTOS_LIBERACAO = 20
 ACAO_SENHA = "autorizar_tratativa_nota"
 
@@ -37,9 +37,9 @@ def restritas_da_nota(dados: dict, restritas: set[str]) -> list[str]:
 
 
 def assinatura_nota(dados: dict, bloqueadas: list[str]) -> str:
-    # Versão 2: só aceita liberações presenciais. O histórico da fila é preservado.
+    # Não reutilizar autorizações de minutas anteriores à troca de redação.
     fonte = {
-        "v": 2, "especie": dados["especie"], "titulo": dados["titulo"],
+        "v": 3, "especie": dados["especie"], "titulo": dados["titulo"],
         "protocolo": dados["protocolo"], "judicial": bool(dados.get("judicial")),
         "itens": [{"exigencia": i["exigencia"], "valores": i.get("valores", {})} for i in dados["itens"]],
         "bloqueadas": sorted(bloqueadas),

@@ -17,6 +17,8 @@ class Catalogo:
         self.fragmentos = cat["fragmentos"]
         self.campos = cat.get("campos", {})
         self.exigencias = {e["id"]: e for e in cat["exigencias"]}
+        if len(self.exigencias) != len(cat["exigencias"]):
+            raise ValueError("Existe uma pendência duplicada no catálogo de notas.")
 
         # Precedentes: para a regra que nao esta em artigo de lei. Arquivo
         # opcional - o catalogo funciona sem ele.

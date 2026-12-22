@@ -260,6 +260,11 @@ function desenhaCampos() {
     const h = document.createElement('h3');
     h.textContent = e.rotulo;
     g.append(h);
+    if (e.orientacao) {
+      const aviso = document.createElement('p');
+      aviso.textContent = 'Conferência interna: ' + e.orientacao;
+      g.append(aviso);
+    }
 
     if (!e.campos.length) {
       const p = document.createElement('div');

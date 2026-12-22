@@ -3,6 +3,46 @@
  "dispositivos": [
   {
    "norma": "CNPFE-GO",
+   "artigo": "Art. 939",
+   "texto": "Art. 939. A retificação do registro de imóveis, no caso de inserção ou alteração de medida perimetral de que resulte, ou não, alteração de área, poderá ser feita a requerimento do interessado, instruído com planta e memorial descritivo assinados pelo requerente, pelos confrontantes e por profissional legalmente habilitado, com prova de Anotação de Responsabilidade Técnica (ART) e/ou Registro de Responsabilidade Técnica (RRT) no competente Conselho Regional de Engenharia e Arquitetura – CREA, com firma reconhecida de todos os signatários. (...) §3º. Se a planta não contiver a assinatura de algum confrontante, este será notificado pelo oficial de registro de imóveis competente, a requerimento do interessado, para se manifestar em quinze dias, promovendo-se a notificação pessoalmente ou pelo correio, com aviso de recebimento, ou, ainda, por solicitação do registrador imobiliário, pelo oficial de registro de títulos e documentos da comarca da situação do imóvel ou do domicílio do notificando.",
+   "caput": "Art. 939. A retificação do registro de imóveis, no caso de inserção ou alteração de medida perimetral de que resulte, ou não, alteração de área, poderá ser feita a requerimento do interessado, instruído com planta e memorial descritivo assinados pelo requerente, pelos confrontantes e por profissional legalmente habilitado, com prova de Anotação de Responsabilidade Técnica (ART) e/ou Registro de Responsabilidade Técnica (RRT) no competente Conselho Regional de Engenharia e Arquitetura – CREA, com firma reconhecida de todos os signatários.",
+   "partes": [
+    {
+     "rotulo": "§ 3º",
+     "texto": "§3º. Se a planta não contiver a assinatura de algum confrontante, este será notificado pelo oficial de registro de imóveis competente, a requerimento do interessado, para se manifestar em quinze dias, promovendo-se a notificação pessoalmente ou pelo correio, com aviso de recebimento, ou, ainda, por solicitação do registrador imobiliário, pelo oficial de registro de títulos e documentos da comarca da situação do imóvel ou do domicílio do notificando."
+    }
+   ],
+   "url_oficial": "https://tjdocs.tjgo.jus.br/documentos/913955",
+   "sha256_fonte": "76414a572aeaea6366acd3fef3aaf530bd6963512c5ede00f164fcb6e08228db",
+   "origem": "Recorte do índice local artigos.json (SHA-256 do texto integral indexado). Pendente de conferência."
+  },
+  {
+   "norma": "CNPFE-GO",
+   "artigo": "Art. 1220",
+   "texto": "Art. 1.220. Após as notificações dos titulares do domínio do imóvel usucapiendo e dos confrontantes, o oficial de registro de imóveis expedirá edital, que será publicado pelo requerente e às expensas dele, na forma do art. 257, III, do CPC, para ciência de terceiros eventualmente interessados, que poderão manifestar-se no prazo de quinze dias após o decurso do prazo do edital publicado.",
+   "caput": "Art. 1.220. Após as notificações dos titulares do domínio do imóvel usucapiendo e dos confrontantes, o oficial de registro de imóveis expedirá edital, que será publicado pelo requerente e às expensas dele, na forma do art. 257, III, do CPC, para ciência de terceiros eventualmente interessados, que poderão manifestar-se no prazo de quinze dias após o decurso do prazo do edital publicado.",
+   "partes": [],
+   "url_oficial": "https://tjdocs.tjgo.jus.br/documentos/913955",
+   "sha256_fonte": "4acf881bf8b5a8d568aa3f2ac05b730803cc9f061c8482d1bc6201c2838ff0c3",
+   "origem": "Recorte do índice local artigos.json (SHA-256 do texto integral indexado). Pendente de conferência."
+  },
+  {
+   "norma": "LRP",
+   "artigo": "Art. 216-A",
+   "texto": "Art. 216-A. Sem prejuízo da via jurisdicional, é admitido o pedido de reconhecimento extrajudicial de usucapião, que será processado diretamente perante o cartório do registro de imóveis da comarca em que estiver situado o imóvel usucapiendo, a requerimento do interessado, representado por advogado, instruído com: (...) § 4o O oficial de registro de imóveis promoverá a publicação de edital em jornal de grande circulação, onde houver, para a ciência de terceiros eventualmente interessados, que poderão se manifestar em 15 (quinze) dias.",
+   "caput": "Art. 216-A. Sem prejuízo da via jurisdicional, é admitido o pedido de reconhecimento extrajudicial de usucapião, que será processado diretamente perante o cartório do registro de imóveis da comarca em que estiver situado o imóvel usucapiendo, a requerimento do interessado, representado por advogado, instruído com:",
+   "partes": [
+    {
+     "rotulo": "§ 4º",
+     "texto": "§ 4o O oficial de registro de imóveis promoverá a publicação de edital em jornal de grande circulação, onde houver, para a ciência de terceiros eventualmente interessados, que poderão se manifestar em 15 (quinze) dias."
+    }
+   ],
+   "url_oficial": "https://www2.camara.leg.br/legin/fed/lei/1970-1979/lei-6015-31-dezembro-1973-357511-normaatualizada-pl.html",
+   "sha256_fonte": "42a9ff7bbb9735070efd9a450059e73416fa9c76f4a7ff33fe156faaee84998c",
+   "origem": "Recorte do índice local artigos.json (SHA-256 do texto integral indexado). Pendente de conferência."
+  },
+  {
+   "norma": "CNPFE-GO",
    "artigo": "Art. 1022",
    "texto": "Art. 1.022. Todas cédulas sujeitas à qualificação registral deverão conter elementos mínimos e seguros à identificação do emitente, garantidor e avalista, sendo vedada a exigência de qualificação completa de quem não seja proprietário do imóvel dado em garantia ou em que se encontrem os bens apenhados. §1º. Caso o proprietário do imóvel dado em garantia ou em que se encontrem os bens apenhados seja casado, deve ser indicado o nome e qualificação completa do cônjuge e o regime de bens no casamento, bem como a data do casamento ou se este se realizou antes ou depois da Lei nº 6.515, de 26 de dezembro de 1977. §2º. Caso o avalista seja casado, será necessário mencionar o nome do cônjuge e o regime de bens no casamento, bem como a data do casamento ou se este se realizou antes ou depois da Lei nº 6.515, de 26 de dezembro de 1977. §3º. Quando se tratar de pessoa jurídica, deverá conter nome empresarial, a sede social e o número de inscrição no CNPJ.",
    "caput": "Art. 1.022. Todas cédulas sujeitas à qualificação registral deverão conter elementos mínimos e seguros à identificação do emitente, garantidor e avalista, sendo vedada a exigência de qualificação completa de quem não seja proprietário do imóvel dado em garantia ou em que se encontrem os bens apenhados.",
@@ -1603,6 +1643,14 @@
     {
      "rotulo": "retificacao-perimetral",
      "texto": "II - a requerimento do interessado, no caso de inserção ou alteração de medida perimetral de que resulte, ou não, alteração de área, instruído com planta e memorial descritivo assinado por profissional legalmente habilitado, com prova de anotação de responsabilidade técnica no competente Conselho Regional de Engenharia e Arquitetura - CREA, bem assim pelos confrontantes."
+    },
+    {
+     "rotulo": "§ 2º",
+     "texto": "§ 2º Se a planta não contiver a assinatura de algum confrontante, este será notificado pelo Oficial de Registro de Imóveis competente, a requerimento do interessado, para se manifestar em quinze dias, promovendo-se a notificação pessoalmente ou pelo correio, com aviso de recebimento, ou, ainda, por solicitação do Oficial de Registro de Imóveis, pelo Oficial de Registro de Títulos e Documentos da comarca da situação do imóvel ou do domicílio de quem deva recebê-la."
+    },
+    {
+     "rotulo": "§ 3º",
+     "texto": "§ 3º A notificação será dirigida ao endereço do confrontante constante do Registro de Imóveis, podendo ser dirigida ao próprio imóvel contíguo ou àquele fornecido pelo requerente; não sendo encontrado o confrontante ou estando em lugar incerto e não sabido, tal fato será certificado pelo oficial encarregado da diligência, promovendo-se a notificação do confrontante mediante edital, com o mesmo prazo fixado no § 2º, publicado por duas vezes em jornal local de grande circulação."
     },
     {
      "rotulo": "notificacao",

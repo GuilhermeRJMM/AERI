@@ -1,5 +1,5 @@
 {
-  "versao": "2026-12-14.2",
+  "versao": "eduardo-30dbbdb.1",
   "itens": {
     "area-divergente-itcd": [
       "Conferir a área do imóvel no ITCD",
@@ -111,7 +111,7 @@
     ],
     "confrontante-sem-declaracao": [
       "Resolver a manifestação do vizinho",
-      "Não foi comprovada a concordância necessária sobre a divisa da matrícula vizinha n.º {matricula_confrontante}[, de {proprietario}].",
+      "Falta comprovar a concordância sobre a divisa.[ Matrículas vizinhas: {matriculas_confrontantes}.][ Titular: {proprietario}.]",
       "A alteração de uma divisa pode exigir que o vizinho se manifeste. A concordância pode estar na planta, no memorial ou em documento separado; também existem dispensas legais.",
       "Apresente a concordância exigida, se ela ainda não constar de outra peça válida. Se não for possível obtê-la, peça ao cartório a notificação do vizinho. Informe eventual dispensa aplicável para que seja conferida."
     ],
@@ -315,15 +315,15 @@
     ],
     "cedula-proprietario-localizacao-incompleto": [
       "Completar os dados do proprietário do imóvel",
-      "Ainda não foi possível confirmar os dados do proprietário do imóvel {vinculo_imovel_cedula}.[ Dados que faltam: {dado_qualificacao_cedula}.]",
+      "A cédula não traz todos os dados do proprietário do imóvel onde estão os bens dados em garantia. Falta informar: {dado_faltante}.",
       "Os dados permitem identificar com segurança o proprietário ligado à garantia. A exigência não é de qualificação completa de todas as pessoas citadas na cédula.",
-      "Entregue um documento que comprove os dados que faltam. Se, pelas regras da cédula e pelo tipo de omissão, esse documento não puder complementar o título, peça ao responsável pela cédula que a regularize."
+      "Peça a quem emitiu a cédula que a corrija e inclua os dados do proprietário indicados acima. Apresente a cédula corrigida."
     ],
     "cedula-conjuge-localizacao-incompleto": [
       "Completar os dados do cônjuge do proprietário",
-      "O proprietário do imóvel {vinculo_imovel_cedula} é casado, mas ainda faltam dados sobre o cônjuge ou o casamento.[ Dados que faltam: {dado_qualificacao_cedula}.]",
+      "A cédula não traz todos os dados do cônjuge do proprietário do imóvel onde estão os bens dados em garantia. Falta informar: {dado_faltante}.",
       "É preciso confirmar os dados do casal para conferir o título. Pedir esses dados não é o mesmo que pedir a assinatura ou a concordância do cônjuge.",
-      "Entregue documento que comprove os dados indicados na nota. Se não for possível completar a cédula com esse documento, peça a quem emitiu o título que o regularize."
+      "Peça a quem emitiu a cédula que a corrija e inclua os dados do cônjuge do proprietário indicados acima. Apresente a cédula corrigida."
     ],
     "desmembramento-sem-remanescente": [
       "Descrever a parte que ficará no imóvel de origem",
@@ -332,10 +332,10 @@
       "Peça a complementação do título e, quando couber, das peças técnicas. A descrição deve mostrar os limites, a localização, a área e os demais dados necessários para identificar a parte que fica."
     ],
     "parcelas-nao-somam-area-global": [
-      "Conferir a soma das áreas do desmembramento rural",
-      "O pedido reúne a correção da área total do imóvel e o desmembramento. A soma das áreas nas peças técnicas é de {soma_parcelas}, mas a área total indicada para a correção é de {area_global_retificada}.",
+      "Conferir a soma das áreas das parcelas",
+      "Você pediu {ato_parcelamento}. A soma das parcelas é de {soma_parcelas}, mas o imóvel tem área total de {area_global}.",
       "A diferença impede confirmar que as parcelas certificadas correspondem ao total. Essa correspondência é uma das condições para dispensar a certificação da área total nesse procedimento.",
-      "Peça ao profissional responsável que confira o mapa e o memorial, inclusive a área que permanece, quando ela fizer parte do total. Entregue a explicação ou as peças corrigidas. A certificação da área total só será pedida se for exigível no caso."
+      "Peça ao responsável técnico que corrija o mapa e o memorial para que as áreas coincidam ou apresente a certificação da área total pelo INCRA, conforme a nota."
     ],
     "requerimento-dado-incorreto": [
       "Conferir o dado incorreto no pedido",
@@ -417,7 +417,7 @@
     ],
     "usufruto-ativo-sem-anuencia": [
       "Esclarecer se o usufruto será mantido",
-      "Há usufruto em favor de {usufrutuario}[ no ato {ato_matricula}], e o documento precisa ser conferido quanto ao tratamento desse direito.",
+      "Há usufruto[ em favor de {usufrutuario}][ no ato {ato_matricula}], e o documento precisa ser conferido quanto ao tratamento desse direito.",
       "O usufruto permite a uma pessoa usar o imóvel e receber seus rendimentos. Transmitir apenas a propriedade mantendo esse direito é diferente de transmitir o imóvel livre dele.",
       "Confira com quem preparou o negócio se o usufruto continuará. Se o documento pretender propriedade plena ou cancelamento, apresente a prova da extinção do usufruto e os documentos necessários. Se ele for mantido, o documento deve respeitar esse direito."
     ],
@@ -462,6 +462,18 @@
       "Não foi apresentado o documento que comprova a conclusão da construção[ na matrícula n.º {matricula}], nem a comprovação de dispensa aplicável.",
       "O cartório precisa comprovar a construção que será acrescentada ao registro do imóvel.",
       "Peça à prefeitura o habite-se, a certidão de conclusão da obra ou outro documento equivalente aceito e entregue-o ao cartório. Se a obra se enquadrar numa dispensa legal, apresente os documentos que comprovem esse enquadramento. Não é exigida CND previdenciária para essa averbação."
+    ],
+    "requerimento-notificacao-confrontante": [
+      "Pedir a notificação do vizinho",
+      "Falta o pedido para notificar por edital o vizinho do imóvel da matrícula n.º {matricula}.[ Pessoa a notificar: {notificando}.][ Matrícula vizinha: {matricula_confrontante}.]",
+      "O cartório precisa do seu pedido para iniciar essa notificação e dar andamento à correção da área.",
+      "Apresente o pedido assinado para que o cartório prepare o edital de notificação de {notificando}."
+    ],
+    "edital-usucapiao-sem-publicacao": [
+      "Comprovar a publicação do edital de usucapião",
+      "Falta o comprovante de publicação do edital de usucapião referente à matrícula n.º {matricula}.",
+      "A publicação permite que outras pessoas interessadas conheçam o pedido e possam se manifestar.",
+      "Publique o edital emitido pelo cartório, por sua conta, e entregue o comprovante. Se já publicou, basta apresentar a prova da publicação."
     ]
   }
 }

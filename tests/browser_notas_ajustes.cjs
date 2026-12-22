@@ -45,7 +45,7 @@ function motor(acao,dados={}) {
     await p.goto('https://notas-ajustes.invalid/');await p.locator('#gn-editor').waitFor({state:'visible'});
     assert.equal(await p.locator('[data-gn-exigencia]').count(),8);
     await p.locator('#gn-todas-pendencias').click();
-    assert.equal(await p.locator('[data-gn-exigencia]').count(),77);
+    assert.equal(await p.locator('[data-gn-exigencia]').count(),79);
     await p.locator('#gn-protocolo').fill('186808');
     await p.waitForFunction(()=>document.getElementById('gn-titulo').value==='CONTRATO DE INSTRUMENTO PARTICULAR');
     assert.match(await p.locator('#gn-contexto-titulo').textContent(),/Ato não identificado.*Somente conferências gerais/);
@@ -108,8 +108,16 @@ function motor(acao,dados={}) {
     await p.waitForFunction(()=>document.getElementById('gn-titulo').value.endsWith('e doação'));
     assert(await item('itbi-nao-apresentado').isVisible());
     for (const id of itcdIds) assert(await item(id).isVisible(),`Título misto sugere ${id}`);
-    await p.locator('#gn-todas-pendencias').click();assert.equal(await p.locator('[data-gn-exigencia]').count(),77);
+    await p.locator('#gn-todas-pendencias').click();assert.equal(await p.locator('[data-gn-exigencia]').count(),79);
     // A busca completa, aberta deliberadamente, conserva o acesso aos casos especiais.
+    const cedula = item('cedula-proprietario-localizacao-incompleto');
+    await cedula.check();
+    const escolhas = p.locator('[data-gn-campo="dado_faltante"]');
+    await escolhas.nth(0).check();
+    await escolhas.nth(1).check();
+    await p.waitForFunction(()=>document.getElementById('gn-previa').textContent.includes('o nome completo; a nacionalidade'));
+    assert(!(await p.locator('#gn-previa').textContent()).includes('Conferência interna:'));
+    await cedula.uncheck();
     await p.locator('[data-gn-exigencia="declaracao-limites-sem-assinatura"]').check();
     const numeros=p.locator('[data-gn-campo="matriculas_confrontantes"]');
     await numeros.first().fill('10100');await p.locator('[data-gn-adicionar-matricula="matriculas_confrontantes"]').click();
@@ -150,9 +158,9 @@ function motor(acao,dados={}) {
     await legado.locator('#titulo').fill('Contrato de instrumento particular');
     assert.equal(await legado.locator('#lista label').filter({hasText:/memorial|SIG-RI|georreferenc/i}).count(),0);
     await legado.locator('#todas-pendencias').click();
-    assert.equal(await legado.locator('#lista input[type=checkbox]').count(),77);
+    assert.equal(await legado.locator('#lista input[type=checkbox]').count(),79);
     await legado.locator('#titulo').fill('Averbação de construção');
-    assert(await legado.locator('#lista input[type=checkbox]').count()<77);
+    assert(await legado.locator('#lista input[type=checkbox]').count()<79);
     await legado.locator('#lista label').filter({hasText:'Averbação de construção sem habite-se'}).locator('input').check();
     await legado.locator('[data-numero]').fill('18.552');
     assert.equal(await legado.locator('[data-numero]').inputValue(),'18552');

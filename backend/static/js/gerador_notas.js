@@ -291,6 +291,7 @@ function desenharCampos() {
     }
     $('campos').innerHTML = itens.map(item => `<section class="gerador-notas-grupo">
         <h3>${escaparHtml(item.rotulo)}</h3>
+        ${item.orientacao ? `<p class="gerador-notas-vazio"><strong>Conferência interna:</strong> ${escaparHtml(item.orientacao)}</p>` : ''}
         ${item.campos.length ? item.campos.map(campo => {
             const definicao = catalogo.campos[campo] || {};
             const opcional = !(item.obrigatorios || []).includes(campo);
@@ -298,6 +299,12 @@ function desenharCampos() {
             if (definicao.tipo==='matriculas') {
                 const numeros=listaMatriculas(valor);
                 return `<div class="gerador-notas-campo"><label>${escaparHtml(definicao.rotulo||campo)}${opcional?' (opcional)':''}</label><div class="gn-matriculas">${numeros.map((n,i)=>`<div class="gn-matricula-linha"><input inputmode="numeric" pattern="[0-9]*" maxlength="12" data-gn-numerico data-gn-campo="${campo}" data-gn-item="${item.id}" data-gn-indice="${i}" value="${escaparHtml(n)}" placeholder="10100" aria-label="Matrícula ${i+1}">${numeros.length>1?`<button type="button" data-gn-remover-matricula="${campo}" data-gn-item="${item.id}" data-gn-indice="${i}" aria-label="Remover matrícula ${i+1}">Remover</button>`:''}</div>`).join('')}<button type="button" data-gn-adicionar-matricula="${campo}" data-gn-item="${item.id}">+ Outra matrícula</button><small data-gn-erro role="status"></small></div></div>`;
+            }
+            if (definicao.multiplos && definicao.opcoes) {
+                const selecionados = new Set(valor.split('; '));
+                return `<fieldset class="gn-opcoes"><legend>${escaparHtml(definicao.rotulo)}${opcional?' (opcional)':''}</legend>
+                    ${definicao.opcoes.map(o => `<label><input type="checkbox" data-gn-campo="${campo}" data-gn-item="${item.id}" value="${escaparHtml(o)}" ${selecionados.has(o)?'checked':''}> ${escaparHtml(o)}</label>`).join('')}
+                </fieldset>`;
             }
             const controle = definicao.opcoes
                 ? `<select data-gn-campo="${campo}" data-gn-item="${item.id}"><option value="">${opcional ? '— não informar —' : '— escolha —'}</option>${definicao.opcoes.map(opcao => `<option ${opcao === valor ? 'selected' : ''}>${escaparHtml(opcao)}</option>`).join('')}</select>`
@@ -654,7 +661,10 @@ export function iniciarGeradorNotas() {
             if (numero===null) { campo.value=campo.dataset.gnIndice!==undefined?listaMatriculas(valores.get(chave))[Number(campo.dataset.gnIndice)]||'':valores.get(chave)||''; return; }
             campo.value=numero;
         }
-        if (campo.dataset.gnIndice!==undefined) {
+        if (campo.type === 'checkbox') {
+            const marcados = campo.closest('fieldset').querySelectorAll('input:checked');
+            valores.set(chave, Array.from(marcados, el => el.value).join('; '));
+        } else if (campo.dataset.gnIndice!==undefined) {
             const lista=listaMatriculas(valores.get(chave));lista[Number(campo.dataset.gnIndice)]=campo.value;valores.set(chave,lista);
         } else valores.set(chave,campo.value);
         solicitarPrevia();

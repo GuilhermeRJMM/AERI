@@ -51,12 +51,18 @@ def _validar_carga(dados: object, exigir_titulo: bool = False) -> dict:
         raise HTTPException(status_code=422, detail="Quantidade de exigências inválida.")
     if exigir_titulo and not itens:
         raise HTTPException(status_code=422, detail="Selecione ao menos uma pendência.")
+    selecionadas = set()
     for item in itens:
         if not isinstance(item, dict) or not isinstance(item.get("valores", {}), dict):
             raise HTTPException(status_code=422, detail="Exigência inválida.")
         eid = item.get("exigencia")
         if not isinstance(eid, str) or eid not in redator().cat.exigencias:
             raise HTTPException(status_code=422, detail="Pendência não encontrada no catálogo.")
+        if eid in selecionadas:
+            raise HTTPException(status_code=422, detail="A mesma pendência foi selecionada mais de uma vez.")
+        selecionadas.add(eid)
+        if set(item.get("valores", {})) - set(redator().cat.exigencia(eid)["campos"]):
+            raise HTTPException(status_code=422, detail="Os campos desta pendência mudaram. Atualize a tela e confira os dados.")
         if len(item.get("valores", {})) > 80:
             raise HTTPException(status_code=422, detail="Exigência excede o limite permitido.")
         if any(len(str(valor)) > MAXIMO_TEXTO_CAMPO for valor in item.get("valores", {}).values()):

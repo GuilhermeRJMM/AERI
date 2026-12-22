@@ -68,6 +68,10 @@ inclui('Averbação de casamento — pessoa casada, pacto antenupcial e regime d
 inclui('Averbação de união estável','uniao-estavel-nao-declarada');
 inclui('Averbação de construção com CND','construcao-sem-habite-se','cnd-nao-apresentada');
 inclui('Instituição de condomínio','condominio-fracoes-nao-somam');
+inclui('Retificação de área','requerimento-notificacao-confrontante');
+inclui('Usucapião extrajudicial','edital-usucapiao-sem-publicacao');
+assert(!sugere('Usucapião judicial').includes('edital-usucapiao-sem-publicacao'));
+assert(!sugere('Compra e venda').includes('requerimento-notificacao-confrontante'));
 inclui('Retificação de área e confrontações em faixa de domínio','art-area-nao-corresponde','art-dados-divergentes',
  'art-nao-apresentada','art-sem-assinatura','faixa-dominio-sem-declaracao','memorial-denominacao-divergente',
  'confrontante-sem-declaracao','declaracao-confrontacao-divergente','declaracao-limites-sem-assinatura','retificacao-acima-do-limite');
@@ -130,4 +134,4 @@ for (const [titulos,sugereItbi,sugereItcd] of [
 }
 for(const [entrada,saida] of [['',''],['18552','18552'],['18.552','18552'],['1.234.567','1234567']])assert.equal(numeroDigitado(entrada),saida);
 for(const invalido of ['R.20','123 e 456','12,34','1e3','-10','１２３','1234567890123','1.23'])assert.equal(numeroDigitado(invalido),null);
-console.log('OK: matriz de sugestões com casos positivos para os 77 modelos, incompatibilidades, títulos mistos e formas genéricas.');
+console.log('OK: matriz de sugestões com casos positivos para os 79 modelos, incompatibilidades, títulos mistos e formas genéricas.');

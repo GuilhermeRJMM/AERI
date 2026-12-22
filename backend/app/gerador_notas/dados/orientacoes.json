@@ -1,0 +1,21 @@
+{
+  "dare-parcelamento-sem-quitacao": "Use apenas quando couber exigir quitação integral. O pedido de parcelamento, por si só, não autoriza o registro. Confira a regularidade e o documento expedido pela Secretaria de Estado da Economia. Confirme que a garantia real esteja registrada no Cartório de Registro de Imóveis pelo valor total equivalente ou superior ao do tributo. Considere as hipóteses de dispensa, a qualificação registral e as demais exigências.",
+  "prenotacao-vencida": "Confira os dias úteis, a inércia do interessado e eventual suspensão ou prorrogação antes de concluir pelo vencimento.",
+  "certidao-rcpn-vencida": "Confira as exceções para certidão de óbito e título judicial.",
+  "itr-ausente": "Confira a certidão fiscal e eventual dispensa antes de exigir comprovantes de ITR.",
+  "itr-nao-apresentado": "Considere a certidão de regularidade fiscal e a dispensa aplicável ao caso.",
+  "hipoteca-ativa": "Use para cancelamento, após conferir as regras da garantia. A hipoteca, por si só, não impede a venda.",
+  "usufruto-ativo-sem-anuencia": "Não exija anuência pela simples venda da nua-propriedade com usufruto preservado.",
+  "indisponibilidade-ativa": "A indisponibilidade não se cancela por simples requerimento. Confira o alcance da ordem e as exceções antes de usar.",
+  "retificacao-acima-do-limite": "O percentual isolado não constitui limite legal automático. Confira a origem da diferença e eventual aquisição de área alheia.",
+  "confrontante-sem-declaracao": "A notificação e a dispensa legal de anuência devem ser avaliadas antes de exigir declaração separada.",
+  "declaracao-limites-sem-assinatura": "A notificação e a dispensa legal de anuência devem ser avaliadas antes de exigir declaração separada.",
+  "construcao-sem-habite-se": "Confira eventual dispensa legal do habite-se antes de exigir o documento.",
+  "sobreposicao-de-area": "O alerta de sobreposição não bloqueia automaticamente o ato. Confirme a ocorrência e a incidência da regra no caso.",
+  "cedula-proprietario-localizacao-incompleto": "Confira se o dado é do proprietário, não de mero avalista, e se pode ser suprido por documentação hábil antes de exigir retificação.",
+  "cedula-conjuge-localizacao-incompleto": "Confirme se o proprietário é casado e se documentação hábil já supre a omissão. Qualificação não é anuência.",
+  "desmembramento-sem-remanescente": "Confira se o desmembramento é voluntário e se há remanescente existente.",
+  "parcelas-nao-somam-area-global": "Confira a retificação da área global e as parcelas certificadas. Solicite certificação somente se for exigível, observada a regra de transição.",
+  "requerimento-notificacao-confrontante": "Confira o cabimento do edital, inclusive as tentativas de notificação e a existência de requerimento anterior.",
+  "edital-usucapiao-sem-publicacao": "Confira a expedição do edital e se o procedimento é extrajudicial."
+}

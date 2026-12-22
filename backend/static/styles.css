@@ -2970,6 +2970,10 @@ body.modo-incorporado .layout { padding-top:28px; }
 .gerador-notas-item.marcado { border-color:rgba(109,74,255,.58); background:rgba(109,74,255,.12); }
 .gerador-notas-item input { min-height:auto; accent-color:#6d4aff; }
 .gerador-notas-item small { display:block; margin-top:3px; color:var(--text-soft); }
+.gn-opcoes { margin:12px; padding:10px; border:1px solid var(--border); border-radius:8px; font-size:.8rem; min-width:0; }
+.gn-opcoes label { display:flex; align-items:baseline; gap:8px; padding:5px; cursor:pointer; }
+.gn-opcoes input[type=checkbox] { flex:none; width:16px; height:16px; }
+.gerador-notas-grupo p.gerador-notas-vazio { padding:10px 12px; margin:0; text-align:left; color:inherit; }
 .gerador-notas-grupo { margin-bottom:10px; overflow:hidden; border:1px solid rgba(139,152,178,.15); border-radius:11px; }
 .gerador-notas-grupo h3 { margin:0; padding:10px 12px; border-bottom:1px solid rgba(139,152,178,.12); background:rgba(139,152,178,.06); font-size:.73rem; }
 .gerador-notas-campo { display:grid; grid-template-columns:145px 1fr; align-items:center; gap:10px; padding:8px 12px; }

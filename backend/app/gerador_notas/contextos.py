@@ -107,6 +107,7 @@ SINAIS = {
     "faixa_dominio": ["faixa de dominio", "rodovia", "ferrovia"],
     "transcricao": ["transcricao", "transcricao anterior"],
     "levantamento": ["certidao de levantamento", "levantamento cadastral"],
+    "usucapiao_extrajudicial": ["usucapiao extrajudicial", "usucapiao pela via extrajudicial"],
     "incorporacao": ["incorporacao imobiliaria", "memorial de incorporacao"],
     "fracao": ["fracao ideal", "fracoes ideais"],
 }
@@ -180,6 +181,8 @@ _regra("geo-area-divergente sig-area-divergente sig-marcos-divergentes sig-nao-l
 _regra("geo-area-divergente sig-area-divergente sig-marcos-divergentes sig-nao-lancado sobreposicao-de-area",
        atos=(*ATOS_TECNICOS, "usucapiao", "reurb"), todos=("geo_tecnico",))
 _regra("retificacao-acima-do-limite", atos=("area",))
+_regra("requerimento-notificacao-confrontante", atos=("area",))
+_regra("edital-usucapiao-sem-publicacao", atos=("usucapiao",), todos=("usucapiao_extrajudicial",))
 _regra("desmembramento-sem-remanescente", atos=("desmembramento",))
 _regra("desmembramento-benfeitoria-sem-gleba", atos=("desmembramento",), todos=("rural",))
 _regra("desmembramento-edificacao-sem-lote", atos=("desmembramento",), todos=("urbano",))

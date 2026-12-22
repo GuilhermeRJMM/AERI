@@ -24,8 +24,14 @@ def test_nota_e_resumo_preservam_timbre_a4_e_relacoes_validas():
         'protocolo':'186.999','itens':[{'exigencia':'cci-nao-averbado','valores':{'matricula':'12.345'}}]})
     ns = {'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
     with ZipFile(BytesIO(conteudo)) as z, ZipFile(MOLDE) as modelo:
-        for n in ('word/header1.xml','word/footer1.xml','word/_rels/header1.xml.rels','word/media/image1.jpeg'):
+        for n in ('word/header1.xml','word/_rels/header1.xml.rels','word/media/image1.jpeg'):
             assert z.read(n) == modelo.read(n)
+        # O único acréscimo ao rodapé aprovado é o vínculo entre resumo e nota.
+        rodape = ET.fromstring(z.read('word/footer1.xml'))
+        referencia = rodape[-1]
+        assert ''.join(referencia.itertext()).startswith('Referência conjunta: ')
+        rodape.remove(referencia)
+        assert ET.tostring(rodape) == ET.tostring(ET.fromstring(modelo.read('word/footer1.xml')))
         corpo = ET.fromstring(z.read('word/document.xml'))
         secao = corpo.find('w:body/w:sectPr',ns)
         assert secao.find('w:headerReference',ns) is not None
