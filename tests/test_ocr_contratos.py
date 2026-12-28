@@ -147,21 +147,17 @@ class TesteExecutorOperacional(unittest.TestCase):
         """
         import os
         import tempfile
+        from unittest.mock import patch
         worker = self._worker()
-        pasta = Path(tempfile.mkdtemp())
-        (pasta / ".env").write_text(
-            'POSTGRES_URL="[SENSITIVE]"\nAERI_TESTE_VAZIO=\nAERI_TESTE_BOM=valor\n',
-            encoding="utf-8")
-        for chave in ("POSTGRES_URL", "AERI_TESTE_VAZIO", "AERI_TESTE_BOM"):
-            os.environ.pop(chave, None)
-        try:
-            worker.carregar_env(pasta / ".env")
+        with tempfile.TemporaryDirectory() as pasta, patch.dict(os.environ, {}, clear=True):
+            arquivo = Path(pasta) / ".env"
+            arquivo.write_text(
+                'POSTGRES_URL="[SENSITIVE]"\nAERI_TESTE_VAZIO=\nAERI_TESTE_BOM=valor\n',
+                encoding="utf-8")
+            worker.carregar_env(arquivo)
             self.assertNotIn("POSTGRES_URL", os.environ)
             self.assertNotIn("AERI_TESTE_VAZIO", os.environ)
             self.assertEqual(os.environ["AERI_TESTE_BOM"], "valor")
-        finally:
-            for chave in ("POSTGRES_URL", "AERI_TESTE_VAZIO", "AERI_TESTE_BOM"):
-                os.environ.pop(chave, None)
 
     def test_encerra_o_pool_no_fim_do_ciclo(self):
         """Sem fechar, o __del__ do psycopg_pool tenta juntar threads durante o

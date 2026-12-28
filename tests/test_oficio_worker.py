@@ -1,4 +1,5 @@
 import asyncio
+import os
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, patch
 import urllib.error
@@ -22,8 +23,12 @@ def test_sem_redirecionamento_e_sem_proxy_arbitrario():
         conector.enviar('https://teste.invalid','/oficio/Enviar',{},'segredo')
 
 
-def test_dpapi_roundtrip_sem_credencial_em_claro():
+def test_protecao_da_credencial_por_plataforma():
     claro=b'{"token":"somente-credencial-sintetica"}'
+    if os.name != 'nt':
+        with pytest.raises(RuntimeError, match='Windows com DPAPI'):
+            proteger(claro)
+        return
     cifra=proteger(claro)
     assert claro not in cifra
     assert proteger(cifra,abrir=True)==claro
