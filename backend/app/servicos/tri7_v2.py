@@ -8,8 +8,8 @@ import binascii
 import os
 import re
 import time
-from dataclasses import dataclass, field
-from datetime import date
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -20,8 +20,12 @@ from backend.app.servicos.tri7 import (
     MatriculaTri7NaoEncontrada, MatriculaTri7SemTexto,
     RegistroAuxiliarTri7NaoEncontrado, RegistroAuxiliarTri7SemTexto,
     ProtocoloTri7NaoEncontrado, RespostaTri7Invalida,
-    normalizar_numero_matricula,
+    logger, normalizar_numero_matricula,
 )
+
+
+class _ConsultaIncompleta(ErroTri7):
+    """O bloco V2 não basta para atender ao contrato do consumidor."""
 
 
 class SemRedirecionamentoTri7V2(HTTPRedirectHandler):
@@ -94,7 +98,7 @@ class ClienteTri7V2(ClienteTri7):
     @staticmethod
     def _rota_segura(requisicao: Request) -> str:
         caminho = urlsplit(requisicao.full_url).path
-        return re.sub(r"/(matriculas|transcricoes|registros-auxiliares|protocolos|pessoas|documentos)/[^/]+",
+        return re.sub(r"/(matriculas|transcricoes|registros-auxiliares|protocolos|pessoas|documentos|minutas)/[^/]+",
                       r"/\1/:id", caminho)
 
     @staticmethod
@@ -169,10 +173,12 @@ class ClienteTri7V2(ClienteTri7):
         return list(dict.fromkeys(incluir))
 
     def _consultar_registro(self, entidade, campo_numero, numero, incluir, permitidos, letra,
-                           erro_ausente=ErroTri7):
+                           erro_ausente=ErroTri7, *, todos_atos=False):
         numero = self._numero(numero)
         letra = self._letra(letra)
         parametros = {"include": self._includes(incluir, permitidos)}
+        if todos_atos:
+            parametros["atos_situacao"] = "todos"
         if letra:
             parametros["letra"] = letra
         status, dados = self._buscar_json_autenticado(f"/v1/cartorio/imoveis/{entidade}/{numero}", parametros)
@@ -192,13 +198,43 @@ class ClienteTri7V2(ClienteTri7):
         for bloco in incluir:
             if bloco == "texto":
                 continue  # Ausência de ficha é tratada especificamente nos métodos de texto.
+            if bloco == "atos" and todos_atos and dados.get(bloco) is None:
+                raise _ConsultaIncompleta("Índice de atos indisponível na V2.")
             if not isinstance(dados.get(bloco), list) or any(not isinstance(x, dict) for x in dados[bloco]):
                 raise RespostaTri7Invalida("A Tri7 V2 não retornou os blocos solicitados corretamente.")
         return dados
 
-    def consultar_matricula(self, numero, *, incluir=(), letra=None) -> dict:
+    def consultar_matricula(self, numero, *, incluir=(), letra=None, todos_atos=False) -> dict:
         return self._consultar_registro("matriculas", "numero_matricula", numero, incluir,
-            {"proprietarios", "pessoas", "onus", "atos", "documentos", "texto"}, letra, MatriculaTri7NaoEncontrada)
+            {"proprietarios", "pessoas", "onus", "atos", "documentos", "texto"}, letra,
+            MatriculaTri7NaoEncontrada, todos_atos=todos_atos)
+
+    def buscar_atos_matricula(self, numero_matricula: object) -> dict:
+        numero = self._numero(numero_matricula)
+        dados = self.consultar_matricula(numero, incluir=("atos",), todos_atos=True)
+        atos = []
+        vistos = set()
+        for item in dados["atos"]:
+            codigo = item.get("ato_id")
+            # Só o estado registrado foi homologado. Nunca promover rascunhos
+            # ou descartar em silêncio um ato com situação desconhecida.
+            if (item.get("situacao") != "registrado" or type(codigo) is not int or codigo <= 0
+                    or codigo in vistos or not isinstance(item.get("ato"), str) or not item["ato"].strip()
+                    or not isinstance(item.get("data_ato"), str) or not item["data_ato"]
+                    or "origem" not in item):
+                raise _ConsultaIncompleta("Índice de atos não homologado na V2.")
+            vistos.add(codigo)
+            origem = item["origem"]
+            if origem is not None:
+                if not isinstance(origem, dict) or not {"numero_protocolo", "data_protocolo", "natureza"} <= origem.keys():
+                    raise _ConsultaIncompleta("Origem do ato incompleta na V2.")
+                origem = {"protocolo": origem["numero_protocolo"], "data": origem["data_protocolo"],
+                          "natureza": origem["natureza"]}
+            atos.append({"codigo": codigo, "status": "Registrado", "ato": item["ato"],
+                         "data_ato": item["data_ato"], "origem": origem})
+        if not atos:
+            raise _ConsultaIncompleta("Índice de atos vazio na V2.")
+        return {"numero_matricula": numero, "atos": atos}
 
     def consultar_registro_auxiliar(self, numero, *, incluir=(), letra=None) -> dict:
         return self._consultar_registro("registros-auxiliares", "numero_registro_auxiliar", numero, incluir,
@@ -265,6 +301,71 @@ class ClienteTri7V2(ClienteTri7):
                 raise RespostaTri7Invalida("A Tri7 V2 não retornou os blocos solicitados corretamente.")
         return dados
 
+    def buscar_cabecalho_protocolo(self, numero_protocolo: object) -> dict:
+        p = self.consultar_protocolo(numero_protocolo)
+        if p.get("tipo_protocolo") != "protocolo":
+            raise RespostaTri7Invalida("A Tri7 V2 não confirmou o tipo do protocolo.")
+        titulo = p.get("titulo")
+        if not isinstance(titulo, str) or not titulo.strip():
+            raise _ConsultaIncompleta("Título indisponível na V2.")
+        try:
+            datetime.fromisoformat(p.get("data_protocolo"))
+        except (ValueError, TypeError):
+            raise _ConsultaIncompleta("Data do protocolo inválida na V2.") from None
+        return {"protocolo_numero": p["numero_protocolo"], "descricao_titulo": titulo,
+                "data_protocolo": p["data_protocolo"]}
+
+    def buscar_minutas(self, *, minuta_id=None, descricao=None) -> list[dict]:
+        parametros = {}
+        if minuta_id not in (None, ""):
+            parametros["minuta_id"] = self._numero(minuta_id)
+        if descricao is not None and str(descricao).strip():
+            parametros["descricao"] = str(descricao).strip()
+            if len(parametros["descricao"]) > 200:
+                raise ValueError("A descrição da minuta excede o limite permitido.")
+        if len(parametros) != 1:
+            raise _ConsultaIncompleta("A busca V2 exige um filtro de minuta.")
+        saida, vistos = [], set()
+        total = None
+        tamanho = 100
+        for pagina in range(1, 21):
+            status, dados = self._buscar_json_autenticado("/v1/tri7/imoveis/minutas",
+                {**parametros, "pagina": pagina, "tamanho": tamanho})
+            if not 200 <= status < 300:
+                raise ErroTri7("Não foi possível listar as minutas na V2.", status=status)
+            if (not isinstance(dados, dict) or type(dados.get("pagina")) is not int
+                    or dados["pagina"] != pagina or dados.get("tamanho") != tamanho
+                    or type(dados.get("total")) is not int or not 0 < dados["total"] <= 20 * tamanho
+                    or total is not None and dados["total"] != total
+                    or not isinstance(dados.get("itens"), list)
+                    or len(dados["itens"]) != min(tamanho, dados["total"] - len(saida))):
+                raise _ConsultaIncompleta("Catálogo de minutas vazio ou incompleto na V2.")
+            total = dados["total"]
+            for item in dados["itens"]:
+                if (not isinstance(item, dict) or type(item.get("minuta_id")) is not int
+                        or item["minuta_id"] <= 0 or item["minuta_id"] in vistos
+                        or not isinstance(item.get("descricao"), str) or not item["descricao"].strip()):
+                    raise _ConsultaIncompleta("Minuta inválida ou repetida na V2.")
+                if "minuta_id" in parametros and str(item["minuta_id"]) != parametros["minuta_id"]:
+                    raise RespostaTri7Invalida("A Tri7 V2 retornou outra minuta.")
+                vistos.add(item["minuta_id"])
+                saida.append({"minuta_id": item["minuta_id"], "descricao": item["descricao"].strip()})
+            if len(saida) == total:
+                return saida
+        raise _ConsultaIncompleta("Catálogo de minutas incompleto na V2.")
+
+    def buscar_texto_minuta(self, minuta_id: object) -> dict:
+        numero = self._numero(minuta_id)
+        status, dados = self._buscar_json_autenticado(f"/v1/tri7/imoveis/minutas/{numero}/texto", {})
+        if not 200 <= status < 300:
+            raise ErroTri7("Não foi possível obter a minuta na V2.", status=status)
+        if (not isinstance(dados, dict) or type(dados.get("minuta_id")) is not int
+                or dados["minuta_id"] != int(numero)):
+            raise RespostaTri7Invalida("A Tri7 V2 não confirmou a minuta solicitada.")
+        if not isinstance(dados.get("texto"), str) or not dados["texto"].strip():
+            raise _ConsultaIncompleta("Modelo de minuta vazio na V2.")
+        return {"minuta_id": int(numero), "texto": dados["texto"].strip()}
+
     def _pagina(self, caminho, parametros, pagina, tamanho_pagina) -> dict:
         if (type(pagina) is not int or not 1 <= pagina <= 100000
                 or type(tamanho_pagina) is not int or not 1 <= tamanho_pagina <= 500):
@@ -305,19 +406,57 @@ class ClienteTri7V2(ClienteTri7):
 
 
 class ClienteTri7Hibrido(ClienteTri7):
-    """A V2 fornece textos. Contratos não homologados continuam legados.
-
-    Consultas estruturadas estão em ``v2`` explicitamente, sem alterar as
-    formas de dados esperadas pelo Livro, minutas e enriquecimento atual.
-    """
+    """Somente leituras homologadas passam pela V2. Livro, protocolo completo e GED ficam juntos na V1."""
 
     def __init__(self, configuracao: ConfiguracaoTri7 | None = None,
                  configuracao_v2: ConfiguracaoTri7V2 | None = None, **kwargs):
         super().__init__(configuracao, **kwargs)
         self.v2 = ClienteTri7V2(configuracao_v2)
 
+    def com_limites(self, *, timeout: int, tentativas_transitorias: int) -> "ClienteTri7Hibrido":
+        limites = dict(timeout=timeout, tentativas_transitorias=tentativas_transitorias)
+        return ClienteTri7Hibrido(replace(self.configuracao, **limites),
+                                 replace(self.v2.configuracao, **limites))
+
+    @staticmethod
+    def _consultar(nova, antiga, *args, **kwargs):
+        try:
+            return nova(*args, **kwargs)
+        except ErroTri7 as erro:
+            # Não contornar autorização, limites de taxa ou falha de identidade.
+            if isinstance(erro, (AutenticacaoTri7Falhou, ConfiguracaoTri7Invalida, RespostaTri7Invalida)):
+                raise
+            if not (isinstance(erro, (_ConsultaIncompleta, MatriculaTri7SemTexto,
+                                      RegistroAuxiliarTri7SemTexto))
+                    or erro.status in {404, 405, 422, 500, 502, 503, 504}
+                    or isinstance(erro.__cause__, OSError)):
+                raise
+            logger.warning("tri7_retorno_legada operacao=%s motivo=%s status=%s",
+                           getattr(nova, "__name__", "consulta"), type(erro).__name__, erro.status)
+        # Não combinar resultados parciais das duas APIs.
+        return antiga(*args, **kwargs)
+
     def buscar_texto_matricula(self, numero_matricula: object) -> dict:
-        return self.v2.buscar_texto_matricula(numero_matricula)
+        return self._consultar(self.v2.buscar_texto_matricula, super().buscar_texto_matricula, numero_matricula)
 
     def buscar_texto_registro_auxiliar(self, numero_registro: object) -> dict:
-        return self.v2.buscar_texto_registro_auxiliar(numero_registro)
+        return self._consultar(self.v2.buscar_texto_registro_auxiliar,
+                               super().buscar_texto_registro_auxiliar, numero_registro)
+
+    def buscar_atos_matricula(self, numero_matricula: object) -> dict:
+        return self._consultar(self.v2.buscar_atos_matricula, super().buscar_atos_matricula, numero_matricula)
+
+    def buscar_cabecalho_protocolo(self, numero_protocolo: object) -> dict:
+        return self._consultar(self.v2.buscar_cabecalho_protocolo,
+                               super().buscar_cabecalho_protocolo, numero_protocolo)
+
+    def buscar_minutas(self, *, minuta_id=None, descricao=None) -> list[dict]:
+        por_id = minuta_id not in (None, "")
+        por_descricao = bool(str(descricao or "").strip())
+        if por_id == por_descricao:  # Sem filtro ou ambos: contrato exclusivo da V1.
+            return super().buscar_minutas(minuta_id=minuta_id, descricao=descricao)
+        return self._consultar(self.v2.buscar_minutas, super().buscar_minutas,
+                               minuta_id=minuta_id, descricao=descricao)
+
+    def buscar_texto_minuta(self, minuta_id: object) -> dict:
+        return self._consultar(self.v2.buscar_texto_minuta, super().buscar_texto_minuta, minuta_id)

@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from backend.app.servicos import tri7
 from backend.app.servicos.tri7 import (
-    AutenticacaoTri7Falhou, ConfiguracaoTri7, ConfiguracaoTri7Invalida,
+    AutenticacaoTri7Falhou, ClienteTri7, ConfiguracaoTri7, ConfiguracaoTri7Invalida,
     ErroTri7, MatriculaTri7NaoEncontrada, MatriculaTri7SemTexto,
     RegistroAuxiliarTri7NaoEncontrado, RegistroAuxiliarTri7SemTexto,
     ProtocoloTri7NaoEncontrado, RespostaTri7Invalida,
@@ -38,7 +38,7 @@ class Resposta:
         return False
 
 
-class TesteTri7V2(unittest.TestCase):
+class TransporteSimulado(unittest.TestCase):
     def setUp(self):
         self.requisicoes = []
         self.agora = 1000.0
@@ -60,6 +60,8 @@ class TesteTri7V2(unittest.TestCase):
     def cliente(self, abrir=None):
         return ClienteTri7V2(self.config, abridor=abrir or self.abrir)
 
+
+class TesteTri7V2(TransporteSimulado):
     def test_oauth_basic_formulario_e_token_reutilizado(self):
         c = self.cliente()
         self.assertEqual(c.buscar_texto_matricula(42), {"numero_matricula": "42", "texto": "MATRÍCULA 42"})
@@ -268,7 +270,7 @@ class TesteTri7V2(unittest.TestCase):
         self.assertEqual(erros, [])
 
 
-class TesteConfiguracaoEHibrido(unittest.TestCase):
+class TesteConfiguracaoEHibrido(TransporteSimulado):
     def test_configuracao_obrigatoria_sem_padrao_de_cartorio(self):
         with patch.dict(os.environ, {}, clear=True), self.assertRaises(ConfiguracaoTri7Invalida):
             ConfiguracaoTri7V2.do_ambiente()
@@ -320,12 +322,122 @@ class TesteConfiguracaoEHibrido(unittest.TestCase):
             with self.assertRaises(ConfiguracaoTri7Invalida):
                 tri7.cliente_tri7()
 
+    def hibrido(self):
+        c = ClienteTri7Hibrido(ConfiguracaoTri7("https://antiga.example", "", "", access_token="t"), self.config)
+        c.v2 = self.cliente()
+        return c
+
+    def test_cabecalho_sem_itens_ou_dados_pessoais(self):
+        self.resposta = dict(numero_protocolo=42, tipo_protocolo="protocolo", titulo="Venda",
+                             data_protocolo="2026-01-02T13:35:00", adquirente={"nome": "privado"})
+        c = self.hibrido()
+        with patch.object(c, "buscar_protocolo_completo") as antiga:
+            self.assertEqual(c.buscar_cabecalho_protocolo("042"), {
+                "protocolo_numero": 42, "descricao_titulo": "Venda", "data_protocolo": "2026-01-02T13:35:00"})
+            antiga.assert_not_called()
+        self.assertNotIn("include", self.requisicoes[-1].full_url)
+
+    def test_cabecalho_ausente_volta_inteiro_ao_legado_sem_misturar_data(self):
+        self.resposta = dict(numero_protocolo=42, tipo_protocolo="protocolo", titulo=" ",
+                             data_protocolo="2026-01-02")
+        c = self.hibrido()
+        with patch.object(c, "buscar_protocolo_completo", return_value={
+                "protocolo": {"protocolo_numero": 42, "descricao_titulo": "Doação"}}) as antiga:
+            with self.assertLogs("aeri.tri7", level="WARNING"):
+                self.assertEqual(c.buscar_cabecalho_protocolo(42), {
+                    "protocolo_numero": 42, "descricao_titulo": "Doação", "data_protocolo": None})
+            antiga.assert_called_once_with(42)
+
+    def test_nao_usa_legada_para_outro_protocolo_exame_ou_acesso_negado(self):
+        c = self.hibrido()
+        with patch.object(c, "buscar_protocolo_completo") as antiga:
+            for self.status, numero, tipo in [(200, 41, "protocolo"), (200, 42, "exame"),
+                                              (403, 42, "protocolo"), (429, 42, "protocolo")]:
+                self.resposta = dict(numero_protocolo=numero, tipo_protocolo=tipo)
+                with self.assertRaises(ErroTri7):
+                    c.buscar_cabecalho_protocolo(42)
+            antiga.assert_not_called()
+
+    def test_indice_usa_todos_e_preserva_origem(self):
+        self.resposta = dict(numero_matricula=42, atos=[dict(ato_id=3, situacao="registrado",
+            ato="R.2", data_ato="2026-01-01", origem=dict(numero_protocolo=9,
+                data_protocolo="2025-12-30", natureza="Venda"))])
+        self.assertEqual(self.hibrido().buscar_atos_matricula(42), {"numero_matricula": "42",
+            "atos": [dict(codigo=3, status="Registrado", ato="R.2", data_ato="2026-01-01",
+                          origem=dict(protocolo=9, data="2025-12-30", natureza="Venda"))]})
+        self.assertEqual(parse_qs(urlsplit(self.requisicoes[-1].full_url).query),
+                         {"include": ["atos"], "atos_situacao": ["todos"]})
+
+    def test_indice_vazio_duplicado_ou_nao_registrado_reconsulta_tudo(self):
+        c = self.hibrido()
+        ato = dict(ato_id=3, situacao="registrado", ato="R.2", data_ato="2026-01-01", origem=None)
+        with patch.object(ClienteTri7, "buscar_atos_matricula", return_value={"atos": []}) as antiga:
+            for atos in (None, [], [ato, ato], [ato, dict(ato, ato_id=4, situacao="em_edicao")]):
+                self.resposta = dict(numero_matricula=42, atos=atos)
+                with self.assertLogs("aeri.tri7", level="WARNING"):
+                    self.assertEqual(c.buscar_atos_matricula(42), {"atos": []})
+            self.assertEqual(antiga.call_count, 4)
+
+    def test_texto_vazio_consulta_legada_mas_identidade_incorreta_nao(self):
+        c = self.hibrido()
+        with patch.object(ClienteTri7, "buscar_texto_matricula", return_value={"texto": "V1"}) as antiga:
+            self.resposta = {"numero_matricula": 42, "texto": ""}
+            with self.assertLogs("aeri.tri7", level="WARNING"):
+                self.assertEqual(c.buscar_texto_matricula(42), {"texto": "V1"})
+            self.resposta = {"numero_matricula": 43, "texto": "OUTRA"}
+            with self.assertRaises(RespostaTri7Invalida):
+                c.buscar_texto_matricula(42)
+            antiga.assert_called_once_with(42)
+
+    def test_catalogo_varre_paginas_e_descarta_parcial_se_repetida(self):
+        c = self.hibrido()
+        itens = [dict(minuta_id=i, descricao="Venda") for i in range(1, 102)]
+        inicio = dict(pagina=1, tamanho=100, total=101, itens=itens[:100])
+        fim = dict(pagina=2, tamanho=100, total=101, itens=itens[100:])
+        with patch.object(c.v2, "_buscar_json_autenticado", side_effect=[
+                (200, inicio), (200, fim), (200, inicio), (200, dict(fim, itens=itens[:1]))]) as get, \
+             patch.object(ClienteTri7, "buscar_minutas", return_value=[]) as antiga:
+            self.assertEqual(c.buscar_minutas(descricao="Venda"), itens)
+            self.assertEqual(get.call_args.args[1]["pagina"], 2)
+            antiga.assert_not_called()
+            with self.assertLogs("aeri.tri7", level="WARNING"):
+                self.assertEqual(c.buscar_minutas(descricao="Venda"), [])
+            antiga.assert_called_once()
+
+    def test_minuta_por_id_texto_e_protecao_de_identidade(self):
+        c = self.hibrido()
+        self.resposta = dict(pagina=1, tamanho=100, total=1, itens=[dict(minuta_id=42, descricao="Venda")])
+        self.assertEqual(c.buscar_minutas(minuta_id=42), self.resposta["itens"])
+        self.resposta = dict(minuta_id=42, texto="  Modelo  ")
+        self.assertEqual(c.buscar_texto_minuta(42), dict(minuta_id=42, texto="Modelo"))
+        self.assertNotIn("42", c.v2._rota_segura(self.requisicoes[-1]))
+        with patch.object(ClienteTri7, "buscar_texto_minuta") as antiga:
+            with self.assertRaises(RespostaTri7Invalida):
+                c.buscar_texto_minuta(43)
+            antiga.assert_not_called()
+
+    def test_limites_independentes_e_retorno_a_legada_apos_503(self):
+        c = self.hibrido()
+        curto = c.com_limites(timeout=3, tentativas_transitorias=1)
+        self.assertIsInstance(curto, ClienteTri7Hibrido)
+        self.assertEqual(curto.v2.configuracao.timeout, 3)
+        self.assertEqual(curto.configuracao.timeout, 3)
+        self.assertNotEqual(c.v2.configuracao.timeout, 3)
+        curto.v2._abridor = self.abrir
+        self.status = 503
+        with patch.object(ClienteTri7, "buscar_texto_registro_auxiliar", return_value={"texto": "V1"}) as antiga:
+            with self.assertLogs("aeri.tri7", level="WARNING") as logs:
+                self.assertEqual(curto.buscar_texto_registro_auxiliar(123456), {"texto": "V1"})
+            antiga.assert_called_once_with(123456)
+            self.assertNotIn("123456", str(logs.output))
+        self.assertEqual(len(self.requisicoes), 2)
+
     def test_hibrido_roteia_textos_ged_e_preserva_operacoes_legadas(self):
         legado = ConfiguracaoTri7("https://antiga.example", "", "", access_token="token-legado")
         novo = ConfiguracaoTri7V2("https://nova.example", "id", "segredo-falso")
         c = ClienteTri7Hibrido(legado, novo)
         with patch.object(c.v2, "buscar_texto_matricula", return_value={"texto": "NOVO"}) as novo_texto, \
-             patch.object(tri7.ClienteTri7, "buscar_atos_matricula", return_value={"atos": []}) as atos, \
+             patch.object(c.v2, "buscar_atos_matricula", return_value={"atos": []}) as atos, \
              patch.object(tri7.ClienteTri7, "buscar_protocolo_completo", return_value={"protocolo": {}}) as protocolo, \
              patch.object(tri7.ClienteTri7, "buscar_minutas", return_value=[]) as minutas:
             self.assertEqual(c.buscar_texto_matricula(42)["texto"], "NOVO")

@@ -11,7 +11,7 @@ from backend.app.servicos import custas
 from backend.app.servicos.buscas import hash_documento
 from backend.app.servicos.fila_auxiliares import concluir_auxiliar
 from backend.app.servicos.registros_auxiliares import extrair_indice_registro_auxiliar, registro_auxiliar_json
-from backend.app.servicos.tri7 import ConfiguracaoTri7
+from backend.app.servicos.tri7 import ClienteTri7, ConfiguracaoTri7
 from scripts import worker_operacional as worker
 
 
@@ -77,7 +77,7 @@ def test_recupera_candidato_que_safra_ausente_escondia():
     cur = MagicMock()
     antigo = registro(safras=[])
     cur.fetchall.side_effect = [[], [antigo]]
-    original = MagicMock(configuracao=ConfiguracaoTri7("https://teste.invalid", "", "", access_token="teste"))
+    original = ClienteTri7(ConfiguracaoTri7("https://teste.invalid", "", "", access_token="teste"))
     cliente = MagicMock()
     cliente.buscar_texto_registro_auxiliar.return_value = {"texto": "texto de teste"}
     with patch("backend.app.servicos.tri7.cliente_tri7", return_value=original), \
@@ -95,7 +95,7 @@ def test_recupera_candidato_que_safra_ausente_escondia():
 def test_registro_cancelado_na_reconsulta_sai_do_resultado():
     cur = MagicMock()
     cur.fetchall.side_effect = [[registro()], [registro()]]
-    original = MagicMock(configuracao=ConfiguracaoTri7("https://teste.invalid", "", "", access_token="teste"))
+    original = ClienteTri7(ConfiguracaoTri7("https://teste.invalid", "", "", access_token="teste"))
     with patch("backend.app.servicos.tri7.cliente_tri7", return_value=original), \
          patch("backend.app.servicos.tri7.ClienteTri7") as cliente, \
          patch.object(rotas_ra, "_salvar_indice", return_value=(registro(situacao="BAIXADO"), False)), \
@@ -108,7 +108,7 @@ def test_orcamento_externo_e_por_relatorio_e_restante_fica_na_fila():
     cur = MagicMock()
     cur.fetchall.return_value = [registro(numero=n, safras=[]) for n in range(1, 9)]
     contexto = {}
-    original = MagicMock(configuracao=ConfiguracaoTri7("https://teste.invalid", "", "", access_token="teste"))
+    original = ClienteTri7(ConfiguracaoTri7("https://teste.invalid", "", "", access_token="teste"))
     with patch("backend.app.servicos.tri7.cliente_tri7", return_value=original), \
          patch("backend.app.servicos.tri7.ClienteTri7") as cliente, \
          patch.object(rotas_ra, "_salvar_indice", return_value=(registro(), False)), \
@@ -151,10 +151,13 @@ def test_fonte_saudavel_nao_esconde_outra_sem_configuracao(monkeypatch):
 
 
 def test_sincronizadores_trabalham_enquanto_operacao_esta_ocupada(monkeypatch):
+    from backend.app.servicos import rtd_executor_local
     indice, sinais_prontos, operacao_ocupada = threading.Event(), threading.Event(), threading.Event()
     parar = threading.Event()
     monkeypatch.setattr(worker, "ciclo_indexacao", indice.set)
     monkeypatch.setattr(worker, "recuperar_movimentacoes", sinais_prontos.set)
+    # O teste de concorrência não deve consultar pastas reais nem consumir a fila de RTD.
+    monkeypatch.setattr(rtd_executor_local, "processar_rtd_local", lambda: "SEM_REDE")
     # Simula OCR preso sem liberar o caminho operacional.
     operacao = threading.Thread(target=operacao_ocupada.wait, daemon=True)
     operacao.start()

@@ -179,7 +179,7 @@ def consultar_protocolo_nota(
     except ValueError:
         raise HTTPException(422, "Informe um número de protocolo válido.") from None
     try:
-        protocolo = cliente_tri7().buscar_protocolo_completo(numero)["protocolo"]
+        protocolo = cliente_tri7().buscar_cabecalho_protocolo(numero)
     except ProtocoloTri7NaoEncontrado:
         raise HTTPException(404, "Protocolo não encontrado na Tri7. Confira o número ou preencha o título manualmente.") from None
     except ConfiguracaoTri7Invalida:

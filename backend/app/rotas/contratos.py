@@ -1,7 +1,6 @@
 import json
 import hashlib
 import time
-from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
@@ -13,7 +12,7 @@ from backend.app.database import conectar, preparar_banco
 from backend.app.permissoes import selecionar_usuarios_com_permissoes
 from backend.app.autenticacao import permissoes_sessao
 from backend.app.seguranca_web import registrar_auditoria_cursor
-from backend.app.servicos.tri7 import cliente_tri7, ClienteTri7, ErroTri7, normalizar_numero_matricula
+from backend.app.servicos.tri7 import cliente_tri7, ErroTri7, normalizar_numero_matricula
 from backend.app.servicos.contratos import (cifrador,cifrar,decifrar,documentos_publicos,
     extrair_contrato,confrontar,ficha_de,campos_ficha,servico,aplicar_decisoes,VERSAO_CONFRONTO,
     completar_juros_ausentes,eh_escritura,versao_confronto,previa_minutas,
@@ -143,8 +142,7 @@ def extrair_agora(id:UUID,request:Request,usuario=Depends(acesso)):
     try:
         cifrador()
         # Cliente com limites próprios; não muda timeout/token dos outros módulos.
-        config=replace(cliente_tri7().configuracao,timeout=8,tentativas_transitorias=1)
-        cli=ClienteTri7(config)
+        cli=cliente_tri7().com_limites(timeout=8,tentativas_transitorias=1)
     except ErroTri7 as exc: raise HTTPException(502,str(exc)) from exc
     except RuntimeError as exc: raise HTTPException(503,str(exc)) from exc
     token=uuid4()

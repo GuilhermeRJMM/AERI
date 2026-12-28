@@ -132,9 +132,9 @@ def ambiente(monkeypatch):
     base=MagicMock(configuracao=ConfiguracaoTri7('https://example.invalid','teste','teste'))
     base.listar_documentos_protocolo.return_value={'documentos':[{'ged_documento_id':7}]}
     monkeypatch.setattr(rotas,'cliente_tri7',lambda:base)
-    cli=MagicMock();monkeypatch.setattr(rotas,'ClienteTri7',MagicMock(return_value=cli))
+    cli=base.com_limites.return_value
     req=SimpleNamespace(state=SimpleNamespace(sessao={'perfil':'USUARIO'}))
-    return SimpleNamespace(cur=cur,con=con,req=req,cli=cli)
+    return SimpleNamespace(cur=cur,con=con,req=req,cli=cli,base=base)
 
 
 def test_clique_processa_id_solicitado_sem_varrer_fila(ambiente):
@@ -146,6 +146,7 @@ def test_clique_processa_id_solicitado_sem_varrer_fila(ambiente):
     assert processar.call_args.args==(r,processar.call_args.args[1])
     assert processar.call_args.kwargs['permitir_ocr'] is False
     assert processar.call_args.kwargs['cli'] is a.cli
+    a.base.com_limites.assert_called_once_with(timeout=8,tentativas_transitorias=1)
     assert processar.call_args.kwargs['prazo']>time.monotonic()
     sql=' '.join(c.args[0] for c in a.cur.execute.call_args_list)
     assert "INTERVAL '90 seconds'" in sql

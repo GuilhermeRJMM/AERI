@@ -10,13 +10,14 @@ O modo híbrido é selecionado na fábrica `cliente_tri7()` e preserva o formato
 | --- | --- | --- |
 | Texto integral da matrícula | V2, `matriculas/{numero}?include=texto` | Contrato normalizado e identidade conferida |
 | Texto integral do registro auxiliar | V2, `registros-auxiliares/{numero}?include=texto` | Contrato normalizado e identidade conferida |
-| Arquivo do GED e documentos vinculados | Legada | Preservar o mesmo namespace de IDs; equivalência V1/V2 ainda não homologada |
-| Índice de atos usado na conferência | Legada | Consumidores exigem status explícito, não fornecido no contrato V2 de atos |
+| Arquivo do GED e documentos vinculados | Legada | A lista V2 não traz os mesmos metadados de versão e situação. Não misturar identificadores entre servidores |
+| Índice de atos usado na conferência | V2, `matriculas/{numero}?include=atos&atos_situacao=todos` | Conferência por código e situação, não pela posição; se houver estado diferente de registrado, consultar o índice inteiro na legada |
+| Título no Gerador de Notas e data ausente na preparação da intimação | V2, `protocolos/{numero}?tipo_protocolo=protocolo` | Somente o cabeçalho; data de apresentação não é a data do título e não substitui a data do recibo |
 | Protocolo completo / lista de documentos do protocolo | Legada | Preservar campos financeiros, itens, referências e selos já homologados |
 | Livro de Protocolos | Legada | Preservar regras de apresentação, registro e situações |
-| Catálogo e texto de modelos de minuta | Legada | Sem equivalente confirmado na V2 |
+| Catálogo e texto de modelos de minuta | V2, `/v1/tri7/imoveis/minutas` e `/{id}/texto` | Um filtro de ID ou descrição; até 20 páginas de 100, sem resultados parciais. Consultas sem filtro ou com os dois filtros ficam na legada |
 
-Clientes criados diretamente como `ClienteTri7(configuracao)` continuam legados. Isso inclui scripts existentes e as instâncias com orçamento próprio de tempo usadas em Custas e na extração direta de Contratos. Não substituí-los sem os respectivos testes de integração. O fluxo normal do backend obtido por `cliente_tri7()` utiliza a seleção acima.
+Custas e extração direta de Contratos usam `cliente_tri7().com_limites(...)` para manter o provedor com limites próprios (3 e 8 segundos por chamada, respectivamente, uma tentativa). Scripts que instanciam `ClienteTri7(configuracao)` diretamente continuam legados.
 
 ## Configurar no backend
 
@@ -61,8 +62,9 @@ Dados estruturados não alteram as regras de titularidade, produto/safra, ônus,
 - Limite compartilhado de requisições com a API legada; retentativas limitadas a falhas transitórias.
 - Logs sem cabeçalhos, consultas, corpos ou números em caminhos dinâmicos.
 - Respostas divergentes, texto vazio, páginas inválidas e base64 corrompido produzem erros controlados.
-- Nenhum fallback silencioso após falha da V2; a escolha da API é por operação.
+- No modo híbrido, refazer a leitura inteira na legada em falha de rede, HTTP 404/405/422/500/502/503/504 após as tentativas configuradas, texto vazio ou inconsistências previstas nos novos adaptadores. O aviso `tri7_retorno_legada` contém apenas operação, classe do erro e status. Se a legada falhar, o erro é propagado.
+- Não usar a legada para contornar falhas de autenticação, 403, 429, configuração inválida, identidade divergente ou respostas estruturalmente inválidas rejeitadas pelo cliente nativo. Não há comparação dupla em produção.
 
 Testes: `python -m unittest tests.test_tri7 tests.test_tri7_v2 -q`. Regressões dos consumidores devem ser executadas no ambiente Python do projeto antes de publicação. Validação ao vivo é somente leitura e não deve guardar fichas, tokens ou dados pessoais em fixtures.
 
-Antes de ampliar a migração: homologar Livro/protocolo completo campo a campo, catálogo de minutas, IDs de GED entre versões e eventuais endpoints de escrita. Uma resposta HTTP 200 isolada não comprova equivalência completa.
+Na amostra de migração, coincidiram cinco fichas, seus 85 atos comparados por código, dois registros auxiliares, nove títulos de protocolo, seis buscas de minuta (uma com 310 resultados) e três textos de minuta. As 26 datas de apresentação de um expediente coincidiram. Isso não comprova equivalência de itens, selos, versões do GED ou outros expedientes. Não migrar esses contratos com base apenas na contagem ou no status HTTP.

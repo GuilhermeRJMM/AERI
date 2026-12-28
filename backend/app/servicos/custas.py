@@ -4,7 +4,6 @@ import unicodedata
 import logging
 import time
 from datetime import datetime, timezone
-from dataclasses import replace
 
 import pymupdf
 from fastapi import HTTPException
@@ -163,9 +162,8 @@ def _recuperar_candidatos_custas(cursor, pedido, protegido, termo, nome_valido, 
             contexto["consultas"] += 1
             try:
                 if cliente is None:
-                    from backend.app.servicos.tri7 import ClienteTri7, cliente_tri7
-                    original = cliente_tri7()
-                    cliente = ClienteTri7(replace(original.configuracao, timeout=3, tentativas_transitorias=1))
+                    from backend.app.servicos.tri7 import cliente_tri7
+                    cliente = cliente_tri7().com_limites(timeout=3, tentativas_transitorias=1)
                 solicitada_ate = datetime.now(timezone.utc)
                 texto = cliente.buscar_texto_registro_auxiliar(numero)["texto"]
             except Exception as erro:

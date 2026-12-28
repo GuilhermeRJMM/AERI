@@ -124,6 +124,19 @@ def test_matricula_nao_escolhe_titulo_se_contrato_aparece_em_dois_registros():
     assert any("não foi localizado de forma única" in aviso for aviso in dados["avisos"])
 
 
+def test_data_de_apresentacao_so_completa_quando_falta_no_recibo():
+    with patch("backend.app.servicos.preparacao_intimacao.cliente_tri7") as obter:
+        consulta = obter.return_value.buscar_cabecalho_protocolo
+        consulta.return_value = {"data_protocolo": "2026-10-02T10:45:00"}
+        dados = {"protocoloTri7": "42", "avisos": []}
+        complementar_tri7(dados)
+        assert dados["dataProtocolo"] == "02/10/2026"
+        dados["dataProtocolo"] = "03/10/2026"
+        complementar_tri7(dados)
+        assert dados["dataProtocolo"] == "03/10/2026"
+        consulta.assert_called_once_with("42")
+
+
 def test_falha_da_consulta_do_protocolo_nao_impede_titulo_da_matricula():
     dados = {"matricula": "30338", "protocoloTri7": "186462",
              "contrato": {"numero": "844441753253"}, "avisos": []}
@@ -132,7 +145,7 @@ def test_falha_da_consulta_do_protocolo_nao_impede_titulo_da_matricula():
             assert numero == "30338"
             return {"texto": "R.03-30.338 - ALIENAÇÃO FIDUCIÁRIA. Contrato de Compra e Venda de Imóvel, Mútuo e Alienação Fiduciária em Garantia n.º 8.4444.1753253-0, datado de 18.01.2018."}
 
-        def buscar_protocolo_completo(self, numero):
+        def buscar_cabecalho_protocolo(self, numero):
             raise ErroTri7("Protocolo indisponível")
 
     with patch("backend.app.servicos.preparacao_intimacao.cliente_tri7", return_value=Cliente()):

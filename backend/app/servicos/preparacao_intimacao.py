@@ -68,11 +68,11 @@ def complementar_tri7(dados):
             complementar_matricula(dados, cliente.buscar_texto_matricula(dados['matricula'])['texto'])
         except (ErroTri7, ValueError):
             dados['avisos'].append('Não foi possível consultar o texto da matrícula na Tri7. Confira o registro da garantia e a descrição do título.')
-    if dados.get('protocoloTri7'):
+    if dados.get('protocoloTri7') and not dados.get('dataProtocolo'):
         try:
-            protocolo = cliente.buscar_protocolo_completo(dados['protocoloTri7'])['protocolo']
-            data = protocolo.get('data_protocolo') or protocolo.get('protocolo_data')
-            if data and not dados.get('dataProtocolo'):
+            protocolo = cliente.buscar_cabecalho_protocolo(dados['protocoloTri7'])
+            data = protocolo.get('data_protocolo')
+            if data:
                 try:
                     dados['dataProtocolo'] = datetime.fromisoformat(str(data)).strftime('%d/%m/%Y')
                 except ValueError:

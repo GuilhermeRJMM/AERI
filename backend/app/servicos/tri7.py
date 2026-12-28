@@ -6,7 +6,7 @@ import os
 import re
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
@@ -403,6 +403,17 @@ class ClienteTri7:
         if numero_retornado != numero:
             raise RespostaTri7Invalida("A Tri7 retornou um Registro Auxiliar diferente do solicitado.")
         return {"numero_registro": numero, "texto": dados["texto"]}
+
+    def com_limites(self, *, timeout: int, tentativas_transitorias: int) -> "ClienteTri7":
+        return ClienteTri7(replace(self.configuracao, timeout=timeout,
+                                   tentativas_transitorias=tentativas_transitorias))
+
+    def buscar_cabecalho_protocolo(self, numero_protocolo: object) -> dict:
+        """Campos de identificação, título e apresentação; não inclui itens ou anexos."""
+        p = self.buscar_protocolo_completo(numero_protocolo)["protocolo"]
+        return {"protocolo_numero": p.get("protocolo_numero"),
+                "descricao_titulo": p.get("descricao_titulo"),
+                "data_protocolo": p.get("data_protocolo") or p.get("protocolo_data")}
 
     def buscar_protocolo_completo(self, numero_protocolo: object) -> dict:
         numero = normalizar_numero_matricula(numero_protocolo)
