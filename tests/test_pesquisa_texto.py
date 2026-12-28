@@ -64,16 +64,18 @@ class TestePesquisaTexto(unittest.TestCase):
             pesquisa.pesquisar(cur, 'Eduardo da Costa Nobrega', exportar=True)
         self.assertIn('documentos diferentes', erro.exception.detail)
 
-    def test_negativa_com_lacunas_continua_bloqueada(self):
+    def test_negativa_com_lacunas_exige_ressalva_mesmo_sem_nome_aproximado(self):
         cur = cursor_pesquisa()
         contagem = dict(total=0, matriculas=0)
         cobertura = dict(sem_titular=0, mencoes_pendentes=39467, mais_antiga=None)
         cur.fetchone.side_effect = [contagem, cobertura, contagem, cobertura]
         cur.fetchall.side_effect = [[], [], [], []]
         # A consulta aproximada também não encontra titulares.
-        with self.assertRaises(HTTPException) as erro:
-            pesquisa.pesquisar(cur, 'Pessoa inexistente', exportar=True)
-        self.assertIn('lacunas', erro.exception.detail)
+        resultado = pesquisa.pesquisar(cur, 'Pessoa inexistente', exportar=True)
+        self.assertEqual(resultado['itens'], [])
+        self.assertIs(resultado['cobertura']['negativa_segura'], False)
+        self.assertEqual(resultado['cobertura']['ressalvas'], ['39467 matrícula(s) com menções pendentes'])
+        self.assertEqual(cur.fetchone.call_count, 4)
 
     def test_nome_parcial_nao_vira_negativa(self):
         cur = cursor_pesquisa(cobertura=dict(sem_titular=0, mencoes_pendentes=0, mais_antiga=None))
@@ -93,9 +95,11 @@ class TestePesquisaTexto(unittest.TestCase):
             cur = cursor_pesquisa([titular(documento_hash='diferente')])
             cur.fetchone.side_effect = [dict(total=0), dict(total=1, matriculas=1),
                                        dict(sem_titular=1, mencoes_pendentes=0, mais_antiga=None)]
-            with self.assertRaises(HTTPException) as erro:
-                pesquisa.pesquisar(cur, documento='12345678901', exportar=True)
-            self.assertIn('lacunas', erro.exception.detail)
+            resultado = pesquisa.pesquisar(cur, documento='12345678901', exportar=True)
+            self.assertEqual(resultado['itens'], [])
+            self.assertEqual(resultado['quantidade'], 0)
+            self.assertIs(resultado['cobertura']['negativa_segura'], False)
+            self.assertEqual(resultado['cobertura']['ressalvas'], ['1 matrícula(s) ativa(s) sem titular extraído'])
             self.assertNotEqual('diferente', protegido)
 
 

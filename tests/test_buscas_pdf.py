@@ -38,6 +38,16 @@ def test_pdf_vazio_nao_afirma_negativa_certificada():
     assert 'não substitui certidão' in texto
 
 
+def test_pdf_sem_resultado_preserva_ressalva_de_cobertura():
+    dados = {"itens": [], "cobertura": {"negativa_segura": False,
+             "ressalvas": ["3 matrículas com menções pendentes"]}}
+    conteudo = gerar_pdf_buscas(dados, "Pessoa Exemplo", "", True)
+    with pymupdf.open(stream=conteudo, filetype="pdf") as pdf:
+        texto = " ".join(p.get_text() for p in pdf)
+    assert "3 matrículas com menções pendentes" in texto
+    assert "não substitui certidão" in texto
+
+
 def test_rota_exporta_todas_paginas_sem_preparar_ou_reconsultar():
     with patch.object(buscas,'pesquisar_combinado',return_value={'total':2,'itens':[item(1),item(2)]}) as pesquisar:
         resposta = buscas.exportar_pdf_pesquisa('José Exemplo','',False,'teste')

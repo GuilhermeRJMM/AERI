@@ -185,7 +185,7 @@ def test_confronto_nao_pede_decisao_para_dados_da_nova_operacao():
     assert all(c['situacao'] == 'COMPATIVEL' for c in confronto['comparacoes'])
 
 
-def test_previa_devolve_a_minuta_sem_gravar_nada():
+def test_previa_devolve_a_minuta_sem_gravar_nada(monkeypatch):
     """A prévia acompanha a digitação: recalcula e devolve, sem persistir.
 
     Se ela gravasse, cada tecla viraria versão nova no histórico e disputaria
@@ -193,7 +193,8 @@ def test_previa_devolve_a_minuta_sem_gravar_nada():
     """
     from backend.app.rotas import contratos as rotas
     identificador = uuid4()
-    registro = {'id': identificador, 'versao': 3, 'payload_cifrado': 'teste'}
+    monkeypatch.setenv("AERI_CONTRATOS_ENCRYPTION_KEY", "chave-sintetica-exclusiva-para-teste-da-previa")
+    registro = {'id': identificador, 'versao': 3, 'payload_cifrado': rotas.cifrar({"ficha": {}})}
     req = SimpleNamespace(state=SimpleNamespace(sessao={'perfil': 'ADMIN'}))
     with patch.object(rotas, 'conectar', MagicMock()), \
          patch.object(rotas, '_buscar', return_value=registro), \

@@ -56,14 +56,13 @@ def test_sql_novo_indice_preserva_filtros_e_nome_legado(banco):
 def test_sql_recupera_safra_sem_varredura_integral(banco):
     _salvar_indice(banco, 29667, TEXTO)
     banco.execute("UPDATE registros_auxiliares_aeri SET safras='[]'::jsonb")
-    from backend.app.servicos.tri7 import ConfiguracaoTri7
-    from unittest.mock import MagicMock
-    original = MagicMock(configuracao=ConfiguracaoTri7("https://teste.invalid", "", "", access_token="teste"))
-    with patch("backend.app.servicos.tri7.cliente_tri7", return_value=original), \
-         patch("backend.app.servicos.tri7.ClienteTri7") as cliente, \
+    with patch("backend.app.servicos.tri7.cliente_tri7") as obter, \
          patch("backend.app.servicos.custas.revalidar_negativas_custas", return_value=[]):
-        cliente.return_value.buscar_texto_registro_auxiliar.return_value = {"texto": TEXTO}
+        cliente = obter.return_value.com_limites.return_value
+        cliente.buscar_texto_registro_auxiliar.return_value = {"texto": TEXTO}
         assert localizar_registros_custas(banco, PEDIDO, recuperar=True) == [29667]
+        obter.return_value.com_limites.assert_called_once_with(timeout=3, tentativas_transitorias=1)
+        cliente.buscar_texto_registro_auxiliar.assert_called_once_with(29667)
     banco.execute("SELECT safras FROM registros_auxiliares_aeri WHERE numero=29667")
     assert banco.fetchone()["safras"] == ["2026/2027"]
 

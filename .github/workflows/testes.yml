@@ -28,6 +28,9 @@ jobs:
           --health-retries 10
     env:
       POSTGRES_URL: postgresql://postgres:postgres@localhost:5432/aeri_test
+      AERI_TEST_POSTGRES_URL: postgresql://postgres:postgres@localhost:5432/aeri_test
+      AERI_TEST_RTD_DB: "1"
+      AERI_TEST_RTD_LOCAL_DB: "1"
       AERI_BUSCAS_HMAC_KEY: chave-de-testes-ci-com-pelo-menos-32-caracteres
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +42,7 @@ jobs:
         with:
           node-version: "22"
       - name: Instalar dependências
-        run: pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt pytest==9.1.1 httpx==0.28.1
       - name: Validar dependências e sintaxe
         run: |
           pip check
@@ -48,4 +51,4 @@ jobs:
       - name: Aplicar migrações em banco limpo
         run: python -c "from backend.app.database import preparar_banco; preparar_banco()"
       - name: Executar testes
-        run: python -m unittest discover -s tests -v
+        run: python -m pytest tests -q -ra --tb=short

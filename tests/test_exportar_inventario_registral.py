@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from scripts.exportar_inventario_registral import (
     NAO_CONSTA,
@@ -134,12 +135,10 @@ class TesteExportarInventarioRegistral(unittest.TestCase):
             2: {"numero_matricula": 2},
             1: {"numero_matricula": 1},
         }
-        caminho = Path.cwd() / "output" / "relatorios" / ".checkpoint-teste.jsonl"
-        try:
+        with TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "checkpoint.jsonl"
             compactar_checkpoint(caminho, resultados)
             linhas = [json.loads(linha) for linha in caminho.read_text(encoding="utf-8").splitlines()]
-        finally:
-            caminho.unlink(missing_ok=True)
 
         self.assertEqual([linha["numero_matricula"] for linha in linhas], [1, 2])
 
@@ -158,16 +157,14 @@ class TesteExportarInventarioRegistral(unittest.TestCase):
                 "matricula": {"lote": "1", "possivel_registro_loteamento": "NÃO"},
             },
         }
-        caminho = Path.cwd() / "output" / "relatorios" / ".loteamentos-teste.csv"
-        try:
+        with TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "loteamentos.csv"
             caminho.write_text(
                 "numero_matricula,status,registro_loteamento\n"
                 "4964,OK,SIM\n20804,OK,SIM\n21065,OK,SIM\n",
                 encoding="utf-8",
             )
             aplicar_triagem_loteamentos(resultados, caminho)
-        finally:
-            caminho.unlink(missing_ok=True)
 
         self.assertEqual(resultados[4964]["matricula"]["possivel_registro_loteamento"], "SIM")
         self.assertEqual(resultados[20804]["matricula"]["possivel_registro_loteamento"], "REVISAR")

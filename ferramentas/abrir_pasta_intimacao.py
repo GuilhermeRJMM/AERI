@@ -6,28 +6,30 @@ import sys
 from urllib.parse import unquote, urlparse
 
 
-PASTA_BASE = Path(
-    r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\07 - 2026\02 - Agua. pagamento (emolu informados)"
-)
-RAIZ_PROCESSOS_SAEC = PASTA_BASE.parents[1]
+# Componentes separados também no Linux, onde a barra invertida não é separador.
+RAIZ_PROCESSOS_SAEC = Path("T:/Setor Apoio/Setor Certidao/04. Processos Intimacao/02 - Processos SAEC")
 RAIZES_BUSCA = (
     RAIZ_PROCESSOS_SAEC / "07 - 2026",
     RAIZ_PROCESSOS_SAEC / "06 - 2025",
 )
+PASTA_BASE = RAIZES_BUSCA[0] / "02 - Agua. pagamento (emolu informados)"
 PASTAS_PROTOCOLOS = {
-    "IN01504624C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\01 - Abertos (pagos)\IN01504624C"),
-    "IN01503150C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\02 - Agua. pagamento (emolu informados)\IN01503150C"),
-    "IN01473689C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\02 - Agua. pagamento (emolu informados)\IN01473689C"),
-    "IN01460329C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\02 - Agua. pagamento (emolu informados)\IN01460329C"),
-    "IN01430613C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\03 - Intimacao por Edital\IN01430613C"),
-    "IN01422847C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\03 - Intimacao por Edital\IN01422847C"),
-    "IN01401145C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\02 - Agua. pagamento (emolu informados)\IN01401145C"),
-    "IN01394314C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\03 - Intimacao por Edital\IN01394314C"),
-    "IN01391476C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\03 - Intimacao por Edital\IN01391476C"),
-    "IN01381247C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\02 - Agua. pagamento (emolu informados)\IN01381247C"),
-    "IN01369960C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\02 - Agua. pagamento (emolu informados)\IN01369960C"),
-    "IN01358054C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\01 - Abertos (pagos)\IN01358054C"),
-    "IN01345616C": Path(r"T:\Setor Apoio\Setor Certidao\04. Processos Intimacao\02 - Processos SAEC\06 - 2025\01 - Abertos (pagos)\IN01345616C"),
+    protocolo: RAIZES_BUSCA[1] / etapa / protocolo
+    for protocolo, etapa in {
+        "IN01504624C": "01 - Abertos (pagos)",
+        "IN01503150C": "02 - Agua. pagamento (emolu informados)",
+        "IN01473689C": "02 - Agua. pagamento (emolu informados)",
+        "IN01460329C": "02 - Agua. pagamento (emolu informados)",
+        "IN01430613C": "03 - Intimacao por Edital",
+        "IN01422847C": "03 - Intimacao por Edital",
+        "IN01401145C": "02 - Agua. pagamento (emolu informados)",
+        "IN01394314C": "03 - Intimacao por Edital",
+        "IN01391476C": "03 - Intimacao por Edital",
+        "IN01381247C": "02 - Agua. pagamento (emolu informados)",
+        "IN01369960C": "02 - Agua. pagamento (emolu informados)",
+        "IN01358054C": "01 - Abertos (pagos)",
+        "IN01345616C": "01 - Abertos (pagos)",
+    }.items()
 }
 PADRAO_PROTOCOLO = re.compile(r"^IN\d{8}C$")
 ACOES_VALIDAS = {"ABRIR", "GERAR-DESISTENCIA"}

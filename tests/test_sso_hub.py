@@ -75,11 +75,19 @@ def test_ticket_valido(ambiente):
     {"aud": "sync"}, {"aud": ["aeri"]}, {"iss": "outro"},
     {"exp": 1}, {"iat": True}, {"iat": "123"}, {"exp": False},
     {"sub": "login-em-vez-de-uuid"}, {"jti": "invalido"},
-    {"iat": int(time.time()) + 100, "exp": int(time.time()) + 150},
-    {"exp": int(time.time()) + 120}, {"nbf": True},
+    {"nbf": True},
 ])
 def test_claims_invalidas(ambiente, alteracao):
     assinar, _, _ = ambiente
+    with pytest.raises(TicketHubInvalido):
+        validar_ticket_hub(assinar(alteracao))
+
+
+@pytest.mark.parametrize("deslocamentos", [{"iat": 100, "exp": 150}, {"exp": 120}])
+def test_tempos_invalidos_relativos_a_emissao(ambiente, deslocamentos):
+    # A coleta pode anteceder o teste por vários minutos na suíte completa.
+    assinar, claims, _ = ambiente
+    alteracao = {campo: claims["iat"] + delta for campo, delta in deslocamentos.items()}
     with pytest.raises(TicketHubInvalido):
         validar_ticket_hub(assinar(alteracao))
 

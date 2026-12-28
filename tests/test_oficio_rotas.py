@@ -87,7 +87,7 @@ def test_nao_tem_configuracao_outra_serventia_nao_tem_fallback(monkeypatch):
 
 
 @pytest.mark.parametrize('tipo,corpo,status', [
-    ('text/plain', '{}', 415), ('application/json', 'x' * 1000001, 413),
+    ('text/plain', '{}', 415), pytest.param('application/json', 'x' * 1000001, 413, id='json-acima-do-limite'),
     ('application/json', '[]', 422), ('application/json', '{', 422),
 ])
 def test_formato_e_limites_antes_do_banco(monkeypatch, tipo, corpo, status):
