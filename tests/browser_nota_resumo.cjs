@@ -59,6 +59,15 @@ function motor(acao,dados={}){
   await page.waitForFunction(()=>document.querySelector('.nota-resumo')?.textContent.includes('105,00 ha'));
   assert.match(await page.locator('#gn-previa').innerText(),/Demonstrativo de Cálculo/);
   assert.equal(await page.locator('[data-resumo-numero="1"]').count(),1);
+  const estilo=sel=>page.locator('#gn-previa '+sel).first().evaluate(el=>{
+    const css=getComputedStyle(el);
+    return [css.fontSize,css.textAlign,css.textIndent,css.marginLeft,css.lineHeight];
+  });
+  assert.deepEqual(await estilo('.p-corpo'),['12px','justify','15px','0px','18px']);
+  assert.deepEqual(await estilo('.p-exigencia'),['12px','justify','-19.2px','0px','18px']);
+  assert.deepEqual(await estilo('.p-fund_artigo'),['10.5px','justify','0px','27.3px','14.175px']);
+  assert.equal((await estilo('.nota-resumo-meta'))[1],'center');
+  assert.equal(await page.locator('.nota-formal .numero').first().evaluate(e=>getComputedStyle(e).fontWeight),'600');
   const download=page.waitForEvent('download');await page.locator('#gn-gerar').click();
   assert((await download).suggestedFilename().endsWith('.docx'));
   await page.locator('#gn-modal-titulo').filter({hasText:'Resumo e nota gerados'}).waitFor();
@@ -73,6 +82,7 @@ function motor(acao,dados={}){
   await page.screenshot({path:path.join(root,'.tmp/nota-resumo/previa-navegador.png'),fullPage:true});
   assert.equal(await page.locator('.nota-resumo').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
   await page.setViewportSize({width:390,height:900});
+  assert(await page.locator('.nota-formal').evaluate(el=>el.scrollWidth<=el.clientWidth));
   assert(await page.locator('#gn-gerar').isVisible());
   assert.deepEqual(erros,[]);
   console.log('OK: prévia formal e simples sincronizadas, download conjunto e bloqueio de resposta sem resumo; tema branco e mobile.');

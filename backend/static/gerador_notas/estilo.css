@@ -288,28 +288,6 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, b
 }
 .previa-aviso { font-size: 11.5px; color: var(--alerta); }
 
-/* mesmas camadas do documento: corpo, exigência e lei */
-.previa .p-corpo {
-  font-size: 12px; line-height: 1.5; text-align: justify; text-indent: 1.25em;
-}
-.previa .p-exigencia {
-  font-size: 12px; line-height: 1.5; text-align: justify;
-  padding-left: 1.6em; text-indent: -1.6em; margin-top: 7px;
-}
-.previa .p-exigencia .numero { font-weight: 600; }
-.previa .p-fund_norma, .previa .p-fund_artigo {
-  font-size: 10.5px; line-height: 1.35; text-align: justify;
-  margin-left: 2.6em; color: var(--texto-fraco);
-}
-.previa .p-fund_norma { font-weight: 600; color: var(--texto); }
-.previa .p-vazio { height: 8px; }
-
-/* campo ainda não preenchido, no lugar onde vai faltar */
-.previa .falta {
-  background: var(--alerta-sup); color: var(--alerta);
-  border-radius: 4px; padding: 0 3px; font-style: italic;
-}
-
 /* alternador "só as marcadas", ao lado da busca */
 .cabeca-acoes { display: flex; align-items: center; gap: 8px; }
 .alternador {

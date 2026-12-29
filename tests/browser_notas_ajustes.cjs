@@ -165,6 +165,8 @@ function motor(acao,dados={}) {
     await legado.locator('[data-numero]').fill('18.552');
     assert.equal(await legado.locator('[data-numero]').inputValue(),'18552');
     await legado.waitForFunction(()=>document.querySelector('.nota-resumo-balao')?.textContent.includes('18.552'));
+    assert.equal(await legado.locator('.nota-formal .p-exigencia').first().evaluate(el=>getComputedStyle(el).textIndent),'-19.2px');
+    assert.equal(await legado.locator('.nota-formal .p-fund_artigo').first().evaluate(el=>getComputedStyle(el).marginLeft),'27.3px');
     await legado.locator('#titulo').fill('Escritura pública de venda e compra');
     assert.equal(await legado.locator('#lista label').filter({hasText:/\bITCD\b/}).count(),0);
     assert(await legado.locator('#lista label').filter({hasText:'ITBI não apresentado'}).isVisible());

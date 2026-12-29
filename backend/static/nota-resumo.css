@@ -3,7 +3,25 @@
 .nota-resumo-balao::after { content:""; position:absolute; bottom:-10px; left:24px; border-top:12px solid #eaf4ff; border-right:14px solid transparent; }
 .nota-resumo-balao p { margin:7px 0 0; }
 .nota-referencia { margin-top:24px; padding-top:10px; border-top:1px solid #b4c7db; font:10px Arial,sans-serif; color:#29445c; overflow-wrap:anywhere; text-align:center; }
-.nota-formal { border-top:2px solid #0b6c55; padding-top:24px; margin-top:34px; }
+/* Mesma prévia formal no HUB e no editor separado, sem afetar o resumo. */
+.nota-formal {
+  border-top:2px solid #0b6c55; padding-top:24px; margin-top:34px;
+  font:12px/1.5 Arial, Helvetica, sans-serif; text-align:justify;
+  color:var(--aeri-navy, #0f172a); background:#fff; overflow-wrap:anywhere;
+}
+.gerador-notas-previa .nota-formal { padding-inline:11px; }
+.nota-formal .p-corpo { text-indent:1.25em; }
+.nota-formal .p-exigencia { padding-left:1.6em; text-indent:-1.6em; margin-top:7px; }
+.nota-formal .numero, .nota-formal .p-fund_norma { font-weight:600; }
+.nota-formal .p-fund_norma, .nota-formal .p-fund_artigo {
+  font-size:10.5px; line-height:1.35; margin-left:2.6em;
+}
+.nota-formal .p-fund_artigo { color:var(--aeri-muted, #526477); }
+.nota-formal .p-vazio { height:8px; }
+.nota-formal .falta {
+  background:var(--aeri-warning-bg, #fffbeb); color:var(--aeri-warning, #92400e);
+  border-radius:4px; padding:0 3px; font-style:italic;
+}
 .gn-filtro-contexto { padding:10px 14px; border-bottom:1px solid #dae5ec; background:#fff; color:#24435a; font-size:12px; }
 .gn-filtro-contexto p { margin:0 0 6px; line-height:1.5; }
 .gn-matricula-linha { display:flex; gap:8px; margin-bottom:6px; }
