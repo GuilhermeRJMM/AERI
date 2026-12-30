@@ -257,7 +257,8 @@ function consultarOs(item) {
         .then(dados => {
             if (dados.protocolo !== item.protocoloTri7.trim() || !Array.isArray(dados.ordens)) throw Error();
             atual.ordens = dados.ordens;
-            atual.mensagem = dados.ordens.length ? '' : 'Nenhuma OS vinculada a este protocolo na Tri7.';
+            atual.tipo = dados.tipo;
+            atual.mensagem = dados.ordens.length ? '' : dados.aviso || 'Nenhuma OS vinculada a este protocolo na Tri7.';
         })
         .catch(() => { atual.mensagem = 'Saldo indisponível. Confira o protocolo e a conexão com a Tri7.'; })
         .finally(() => {
@@ -293,9 +294,15 @@ function atualizarListaOs() {
             linha.children[2].append(detalhe);
         }
         detalhe.textContent = !entrada ? 'Aguardando consulta da OS' :
-            entrada.ordens?.length ? entrada.ordens.map(os=>'OS '+os.numero+' · '+
+            entrada.ordens?.length ? entrada.ordens.map(os=>origemOs(entrada,os)+'OS '+os.numero+' · '+
                 (os.saldo == null ? 'Saldo não informado' : formatarMoeda(os.saldo))).join('  |  ') : entrada.mensagem;
     }
+}
+
+function origemOs(consulta,os) {
+    if (consulta.tipo !== 'exame') return '';
+    const vinculo = os.prenotacoes?.length ? ' → Prenotação '+os.prenotacoes.join(', ') : '';
+    return 'Exame '+consulta.protocolo+vinculo+' · ';
 }
 
 function saldosTri7(item) {
@@ -303,7 +310,7 @@ function saldosTri7(item) {
     const consultaOs = ordensAtuais(item) || consultarOs(item);
     const linhas = (consultaOs.ordens || []).map(os => {
         const data = os.atualizadoEm?.slice(0,10);
-        return `<div class="in-os"><strong>OS ${escaparHtml(os.numero)}</strong>
+        return `<div class="in-os"><strong>${escaparHtml(origemOs(consultaOs,os))}OS ${escaparHtml(os.numero)}</strong>
             <span>${escaparHtml(os.situacao || '')}</span>
             <b>${os.saldo == null ? 'Saldo não informado' : formatarMoeda(Number(os.saldo))}</b>
             <small>${data ? 'Saldo atualizado em '+formatarDataRotina(data) : 'Sem data de atualização'}</small></div>`;

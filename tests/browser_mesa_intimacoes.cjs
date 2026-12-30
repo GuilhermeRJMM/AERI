@@ -56,8 +56,8 @@ const root = path.resolve(__dirname, '..');
             if(url.pathname.endsWith('/ordens-servico')){
                 assert.equal(route.request().method(),'GET');
                 const item=registros.find(r=>url.pathname.includes('/'+r.id+'/'));
-                return json({protocolo:item.protocoloTri7,ordens:[
-                    {numero:'2026102011',saldo:'120.58',situacao:'Aberta',atualizadoEm:'2026-12-30'},
+                return json({protocolo:item.protocoloTri7,tipo:'exame',ordens:[
+                    {numero:'2026102011',prenotacoes:['180123'],saldo:'120.58',situacao:'Aberta',atualizadoEm:'2026-12-30'},
                     {numero:'2026102012',saldo:null}
                 ]});
             }
@@ -121,6 +121,7 @@ const root = path.resolve(__dirname, '..');
         const abrir=i=>painel.locator('[data-abrir="teste-'+i+'"]').first().click();
         assert(await painel.isHidden());
         await foco.getByText(/120,58/).waitFor();
+        assert(await foco.getByText(/Prenotação 180123 · OS 2026102011/).isVisible());
         assert.equal(await foco.getByText('Saldo não informado').count(),1);
         assert.equal(await foco.locator('[role=tab]').count(),0);
         assert.equal(await foco.locator('button:not([data-fechar-ficha])').count(),2);
