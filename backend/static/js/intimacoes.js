@@ -1,3 +1,5 @@
+import {mostrarEsteira, limparEsteira} from './esteira.js?v=1';
+import {iniciarMontagem} from './montagem_rtd.js?v=1';
 import {requisicaoAeri} from './api.js?v=20260902-arquivo-v1';
 import {baixarArquivo, escaparHtml, hojeLocal} from './util.js';
 import {temNovidadeRtd, ordenarNovidadesRtd, resumoRtd, detalhesRtd, carregarDocumentosRtd} from './rtd_intimacoes.js?v=20261103-marca-rgi-v1';
@@ -603,7 +605,9 @@ function atualizarFilaRtd() {
     }
 }
 
+let limparMontagem;
 function descartarPreparacaoEnvioRtd() {
+    limparMontagem?.();
     versaoExtracaoRtd += 1;
     uploadRtdController?.abort();
     uploadRtdController = null;
@@ -649,6 +653,7 @@ function abrirEnvioRtd(id, paresRtd = null, dadosCredor = null) {
     extracaoRtdEmCurso = false;
     document.getElementById('form-rtd-notificacao').reset();
     document.getElementById('rtd-arquivo-notificacao').disabled = false;
+    limparMontagem?.();
     arquivoRtdPendente = null;
     document.getElementById('btn-repetir-envio-pdf-rtd').hidden = true;
     document.getElementById('rtd-extracao-status').textContent = '';
@@ -693,6 +698,7 @@ function prepararProximoEnvioRtd() {
 
     document.getElementById('rtd-arquivo-notificacao').value = '';
     document.getElementById('rtd-arquivo-notificacao').disabled = false;
+    limparMontagem?.();
     document.getElementById('btn-repetir-envio-pdf-rtd').hidden = true;
     document.getElementById('rtd-confirmar-sem-duplicidade').checked = false;
     document.getElementById('rtd-confirmar-envio').checked = false;
@@ -997,6 +1003,15 @@ function renderizarIntimacoes() {
 
     renderizarCoberturaIntimacao();
     renderizarAgendaIntimacoes();
+    mostrarEsteira(intimacoes, exibindoLixeira, id => {
+        intimacaoSelecionadaId = id;
+        mostrandoFormularioAndamentoId = null;
+        faseAtiva = filtroSituacao = filtroFila = 'TODAS';
+        document.getElementById('busca-intimacao').value = '';
+        document.getElementById('filtro-situacao-intimacao').value = 'TODAS';
+        renderizarIntimacoes();
+        document.getElementById('rotina-foco').scrollIntoView({block:'start'});
+    }, pode('alterar_intimacoes') ? id => abrirEnvioRtd(id) : null);
     tbody.innerHTML = filtradas.map(item => {
         const situacao = situacaoIntimacao(item);
         const acoes = acoesIntimacao(item, true);
@@ -1066,6 +1081,8 @@ export async function carregarIntimacoes(opcoes = {}) {
 }
 
 export function limparIntimacoes() {
+    limparEsteira();
+    limparMontagem?.();
     limparConsultaOficio();
     intimacoes = [];
     rascunhosConferencia.clear();
@@ -1548,6 +1565,7 @@ async function tratarAcaoTabela(evento) {
 }
 
 export function iniciarIntimacoes() {
+    limparMontagem = iniciarMontagem();
     iniciarDocumentosIntimacao((id, pares, credor) => abrirEnvioRtd(id, pares, credor));
     if (!document.getElementById('rtd-estilos')) {
         const css = document.createElement('link');

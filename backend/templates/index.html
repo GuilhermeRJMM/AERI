@@ -12,6 +12,7 @@
         .nav-item[data-autorizado="true"] { display: flex !important; }
     </style>
     <link rel="stylesheet" href="/static/tokens.css?v=20261029-sistema-v1">
+    <link rel="stylesheet" href="/static/css/esteira.css?v=1">
     <link rel="stylesheet" href="/static/styles.css?v=notas-79-30dbbdb">
     <link rel="stylesheet" href="/static/painel.css?v=20260904-barra">
     <link id="sync-theme" rel="stylesheet" href="/static/sync-theme.css?v=20261029-componentes-v4">
@@ -911,6 +912,10 @@
                         </div>
                     </div>
 
+                    <details id="esteira-in" class="ein" open>
+                        <summary>Esteira de intimações <span id="esteira-total"></span></summary>
+                        <div id="esteira-painel"></div>
+                    </details>
                     <details class="oficio-consulta-painel">
                         <summary>Consultar Ofício Eletrônico</summary>
                         <p>Consulte o status externo de cada IN pelo Chrome autorizado deste computador. Seus andamentos e conferências continuam separados.</p>
@@ -1133,6 +1138,15 @@
                 </section>
                 <section class="rtd-envio-secao">
                     <h3>Documento e preenchimento</h3>
+                    <details id="montagem-rtd" class="ein">
+                        <summary>Juntar PDFs antes de assinar</summary>
+                        <p>Escolha os arquivos na ordem desejada. A montagem é feita neste computador e não substitui os originais.</p>
+                        <label>Adicionar PDFs<input type="file" accept="application/pdf,.pdf" multiple></label>
+                        <ol></ol>
+                        <button type="button" class="rotina-btn-secondary" data-pdf="baixar" disabled>Baixar PDF para assinar</button>
+                        <p role="status"></p>
+                        <p>Confira e assine o arquivo final. Salve como <strong>Documentos RTD.pdf</strong> na pasta deste IN e selecione-o abaixo.</p>
+                    </details>
                     <p class="rtd-envio-ajuda">Selecione o <strong>Documentos RTD.pdf</strong> deste IN. O Analisador RGI tentará preencher os devedores e os endereços do próprio arquivo; confira cada campo antes de enviar.</p>
                     <button type="button" class="rotina-btn-secondary rtd-abrir-pasta" id="btn-abrir-pasta-rtd">Abrir pasta deste IN</button>
                     <label><span>Documentos RTD.pdf (PDF de até 25 MB)</span><input id="rtd-arquivo-notificacao" type="file" accept="application/pdf,.pdf" required></label>
@@ -1344,7 +1358,7 @@
     </div>
 
 
-    <script type="module" src="/static/js/app.js?v=notas-79-30dbbdb"></script>
+    <script type="module" src="/static/js/app.js?v=esteira-rtd-v1"></script>
 </body>
 </html>
 

@@ -185,6 +185,7 @@ def anexar_rtd(cursor, itens, usuario):
             'protocolo': p['protocolo'], 'situacao': p['dados'].get('Situacao', 'Aguardando consulta'),
             'dados': p['dados'], 'versao': p['versao'], 'novo': p['versao'] > p['versao_lida'],
             'vinculo': p['vinculo'], 'erro': p['erro'], 'eventos': p['eventos'],
+            'pendente': bool(p.get('pendente')),
             'alteradoEm': p['alterado_em'].isoformat(),
             'consultadoEm': p['consultado_em'].isoformat() if p['consultado_em'] else None,
         })

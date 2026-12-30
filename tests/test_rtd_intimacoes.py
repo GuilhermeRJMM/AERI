@@ -16,6 +16,24 @@ PROTOCOLO = '20260924145692380'
 
 
 class TesteRTD(unittest.TestCase):
+    @patch.dict('os.environ', {}, clear=True)
+    def test_sincronizador_usa_provisionamento_da_instalacao(self):
+        import os
+        from scripts.worker_rtd import RAIZ, cliente_sincronizacao
+        def carregar(*, instalacao):
+            self.assertEqual(instalacao, RAIZ)
+            os.environ.update(AERI_RTD_TOKEN='exemplo', AERI_RTD_NOTIFICACAO_AMBIENTE='producao')
+        with patch('backend.app.servicos.rtd_provisionamento.carregar_credencial', side_effect=carregar) as prov:
+            self.assertEqual(cliente_sincronizacao().ambiente, 'producao')
+            self.assertEqual(cliente_sincronizacao().token, 'exemplo')
+            prov.assert_called_once()
+
+    @patch.dict('os.environ', {'AERI_RTD_NOTIFICACAO_AMBIENTE':'homologacao'}, clear=True)
+    def test_sincronizador_nao_usa_chave_de_teste(self):
+        from scripts.worker_rtd import cliente_sincronizacao
+        with patch('backend.app.servicos.rtd_provisionamento.carregar_credencial'), self.assertRaises(ErroRTD):
+            cliente_sincronizacao()
+
     def test_nao_consulta_nem_anexa_rtd_em_fases_posteriores(self):
         cursor = Mock()
         itens = [{'id':'a', 'fase':'EDITAL'}, {'id':'b', 'fase':'CONSOLIDACAO'}]
