@@ -10,6 +10,8 @@ from psycopg.types.json import Jsonb
 
 from backend.app.autenticacao import exigir_perfis, exigir_permissao, proteger_csrf
 from backend.app.database import conectar, preparar_banco
+from backend.app.servicos.intimacao_os import consultar_ordens_intimacao
+from backend.app.servicos.tri7 import ErroTri7
 from backend.app.servicos.intimacoes import (
     andamento_indica_intimacao_positiva,
     fase_por_andamento,
@@ -543,6 +545,27 @@ def restaurar_intimacao(
             registrar_auditoria_cursor(cursor, request, "restaurar_intimacao", "sucesso", usuario, str(identificador))
         conexao.commit()
     return intimacao_json(item)
+
+
+@router.get("/{identificador}/ordens-servico")
+def ordens_servico_intimacao(
+    identificador: UUID,
+    response: Response,
+    _usuario: str = Depends(exigir_permissao("ver_intimacoes")),
+):
+    response.headers["Cache-Control"] = "private, no-store"
+    with conectar() as conexao, conexao.cursor() as cursor:
+        cursor.execute(
+            "SELECT protocolo_tri7 FROM intimacoes_aeri WHERE id=%s AND excluida_em IS NULL",
+            (identificador,),
+        )
+        item = cursor.fetchone()
+    if not item:
+        raise HTTPException(404, "Intimação não encontrada.")
+    try:
+        return consultar_ordens_intimacao(item["protocolo_tri7"])
+    except (ErroTri7, ValueError):
+        raise HTTPException(503, "Não foi possível confirmar o saldo na Tri7.") from None
 
 
 @router.get("/{identificador}/financeiro")

@@ -245,31 +245,27 @@ class TesteIntimacoes(unittest.TestCase):
             encoding="utf-8"
         )
 
-        self.assertIn("acoesIntimacao(item, true)", javascript)
-        self.assertNotIn("if (!inicial || !detalhesAbertos.has(item.id))", javascript)
+        self.assertIn("renderizarFocoIntimacao(item)", javascript)
+        for aba in ("Resumo", "Documentos", "Andamento", "Histórico"):
+            self.assertIn(aba, javascript)
+        self.assertIn("historicoFicha(item)", javascript)
 
-    def test_filtros_da_fila_recebem_cliques_no_proprio_toolbar(self):
+    def test_busca_e_filtro_de_novidades_na_esteira(self):
         raiz = Path(__file__).parents[1]
         template = (raiz / "backend/templates/index.html").read_text(encoding="utf-8")
         javascript = (raiz / "backend/static/js/intimacoes.js").read_text(encoding="utf-8")
+        self.assertIn('id="busca-intimacao"', template)
+        self.assertIn('value="RTD">Novidades do RTD', javascript)
+        self.assertIn("mostrarEsteira(filtradas, exibindoLixeira, abrirFicha", javascript)
 
-        self.assertIn('id="rotina-fila-filtros"', template)
-        self.assertIn('data-fila-filtro="RTD"', template)
-        self.assertIn("getElementById('rotina-fila-filtros').addEventListener('click'", javascript)
-        self.assertIn("const filtro = evento.target.closest('[data-fila-filtro]')", javascript)
-        self.assertIn("if (['RTD', 'TODAS'].includes(filtroFila)) faseAtiva = 'TODAS';", javascript)
-
-    def test_painel_de_cobertura_contabiliza_todos_os_ins_ativos(self):
+    def test_painel_inicial_sem_fila_e_sem_ficha_pre_selecionada(self):
         raiz = Path(__file__).parents[1]
         template = (raiz / "backend/templates/index.html").read_text(encoding="utf-8")
-        javascript = (raiz / "backend/static/js/intimacoes.js").read_text(encoding="utf-8")
-
-        self.assertIn('class="rotina-cobertura"', template)
-        self.assertIn('id="btn-proximo-in-pendente"', template)
-        self.assertIn("function renderizarCoberturaIntimacao()", javascript)
-        self.assertIn("const total = intimacoes.length;", javascript)
-        self.assertIn("classe === 'verde'", javascript)
-        self.assertIn("document.getElementById('btn-proximo-in-pendente').addEventListener('click', abrirProximoInPendente)", javascript)
+        self.assertIn('id="esteira-in"', template)
+        self.assertIn('id="rotina-central-acao" hidden', template)
+        self.assertNotIn('class="rotina-cobertura"', template)
+        self.assertNotIn('id="rotina-fila"', template)
+        self.assertNotIn('id="btn-proximo-in-pendente"', template)
 
 
 if __name__ == "__main__":

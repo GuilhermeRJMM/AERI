@@ -98,7 +98,7 @@ class ClienteTri7V2(ClienteTri7):
     @staticmethod
     def _rota_segura(requisicao: Request) -> str:
         caminho = urlsplit(requisicao.full_url).path
-        return re.sub(r"/(matriculas|transcricoes|registros-auxiliares|protocolos|pessoas|documentos|minutas)/[^/]+",
+        return re.sub(r"/(matriculas|transcricoes|registros-auxiliares|protocolos|pessoas|documentos|minutas|ordens-servico)/[^/]+",
                       r"/\1/:id", caminho)
 
     @staticmethod
@@ -273,6 +273,17 @@ class ClienteTri7V2(ClienteTri7):
             raise RespostaTri7Invalida("O documento está vazio ou excede o limite de 60 MB.")
         return {"dados": arquivo, "filename": str(dados.get("nome_arquivo") or "documento"),
                 "content_type": str(dados.get("tipo_conteudo") or "application/octet-stream")}
+
+    def consultar_ordem_servico(self, ordem_id) -> dict:
+        numero = str(ordem_id)
+        if not re.fullmatch(r"[1-9][0-9]{0,18}", numero):
+            raise ValueError("Número de OS inválido.")
+        status, dados = self._buscar_json_autenticado(f"/v1/cartorio/imoveis/ordens-servico/{numero}", {})
+        if not 200 <= status < 300:
+            raise ErroTri7("Não foi possível consultar a OS na Tri7 V2.", status=status)
+        if not isinstance(dados, dict) or str(dados.get("ordem_servico_id")) != numero:
+            raise RespostaTri7Invalida("A Tri7 V2 retornou uma OS diferente da solicitada.")
+        return dados
 
     def consultar_protocolo(self, numero, *, incluir=(), tipo_protocolo="protocolo") -> dict:
         numero = self._numero(numero)

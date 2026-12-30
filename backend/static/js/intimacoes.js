@@ -1,26 +1,22 @@
-import {mostrarEsteira, limparEsteira} from './esteira.js?v=1';
+import {mostrarEsteira, limparEsteira, faseDaEsteira} from './esteira.js?v=in-painel-v2';
 import {iniciarMontagem} from './montagem_rtd.js?v=1';
 import {requisicaoAeri} from './api.js?v=20260902-arquivo-v1';
 import {baixarArquivo, escaparHtml, hojeLocal} from './util.js';
-import {temNovidadeRtd, ordenarNovidadesRtd, resumoRtd, detalhesRtd, carregarDocumentosRtd} from './rtd_intimacoes.js?v=20261103-marca-rgi-v1';
+import {temNovidadeRtd, ordenarNovidadesRtd, detalhesRtd, carregarDocumentosRtd} from './rtd_intimacoes.js?v=20261103-marca-rgi-v1';
 import {abrirDocumentosIntimacao, iniciarDocumentosIntimacao} from './intimacao_documentos.js?v=20261103-folhas-v1';
 import {iniciarConsultaOficio, carregarConsultaOficio, limparConsultaOficio, statusOficioHtml} from './oficio_consultas.js?v=20261110-consulta-v1';
 import {prepararPdfLocal, enviarRtdLocal} from './rtd_local.js?v=20261126-executor-v1';
 
 let intimacoes = [];
 const intimacoesPendentes = new Set();
-const detalhesAbertos = new Set();
+let ultimoHtmlFicha = '';
 const historicosOperacionais = new Map();
 let intimacaoCheckId = null;
-let faseAtiva = 'TODAS';
 const FASES_INTIMACAO = ['INTIMACAO', 'EDITAL', 'CONSOLIDACAO'];
 let filtroSituacao = 'TODAS';
 let exibindoLixeira = false;
-let filtroFila = 'TODAS';
 let intimacaoSelecionadaId = null;
-let mostrandoFormularioAndamentoId = null;
 const rascunhosConferencia = new Map();
-let filaConferenciaAtual = [];
 let avisoMesa = '';
 let deslocamentoSemanaAgenda = 0;
 const enviosRtdPorIntimacao = new Map();
@@ -158,7 +154,8 @@ function correspondeBuscaIntimacao(item, termo) {
     if (!termo) return true;
     const valores = [
         item.protocolo, item.credor, item.devedor, item.nomeAndamento, item.certidaoDecursoPrazo,
-        ...(item.fase === 'INTIMACAO' ? [item.protocoloRtd, item.numeroOsTri7, item.protocoloTri7,
+        item.numeroOsTri7, item.protocoloTri7,
+        ...(item.fase === 'INTIMACAO' ? [item.protocoloRtd,
             ...(item.rtd || []).flatMap(p => [p.protocolo, p.situacao])] : []),
     ];
     const alvo = normalizarBuscaIntimacao(termo);
@@ -179,16 +176,6 @@ function valorOuTraco(valor) {
     return valor ? escaparHtml(valor) : '—';
 }
 
-function renderizarCabecalho() {
-    const titulos = [
-        'Situação Analisador RGI', 'Protocolo', 'Credor', 'Devedor', 'Andamento interno do Analisador RGI',
-        'Data do andamento Analisador RGI', 'RTD · somente fase inicial', 'Pasta', 'Ações',
-    ];
-    const tabela = document.querySelector('.rotina-table');
-    tabela.classList.remove('rotina-table-fase-inicial');
-    document.getElementById('rotina-cabecalho').innerHTML = titulos.map(titulo => `<th>${titulo}</th>`).join('');
-}
-
 function botaoPastaIntimacao(item, comRotulo = false) {
     const titulo = `Abrir pasta de ${item.protocolo}`;
     return `<button class="rotina-folder-btn ativo" data-acao="abrir-pasta" data-protocolo="${escaparHtml(item.protocolo)}" title="${escaparHtml(titulo)}" aria-label="${escaparHtml(titulo)}">
@@ -197,20 +184,6 @@ function botaoPastaIntimacao(item, comRotulo = false) {
         </svg>
         ${comRotulo ? '<span>Abrir pasta</span>' : ''}
     </button>`;
-}
-
-function acoesIntimacao(item, incluirDetalhes = false) {
-    const pendente = intimacoesPendentes.has(item.id);
-    if (exibindoLixeira) return cargoAdministrativo()
-        ? `<div class="rotina-row-actions"><button data-acao="restaurar" data-id="${item.id}">Restaurar</button></div>`
-        : '<span class="rotina-total">Somente leitura</span>';
-    const disponiveis = [
-        incluirDetalhes ? `<button class="rotina-detalhes-btn" data-acao="detalhes" data-id="${item.id}" aria-expanded="${detalhesAbertos.has(item.id)}">${detalhesAbertos.has(item.id) ? 'Fechar detalhes' : 'Detalhes'}</button>` : '',
-        pode('conferir_intimacoes') ? `<button class="rotina-check" data-acao="conferir" data-id="${item.id}" title="Registrar conferência de hoje" ${pendente ? 'disabled' : ''}>${pendente ? 'Salvando...' : '✓ Check'}</button>` : '',
-        pode('alterar_intimacoes') ? `<button data-acao="editar" data-id="${item.id}" title="Editar">Editar</button>` : '',
-        cargoAdministrativo() ? `<button class="perigo" data-acao="excluir" data-id="${item.id}" title="Excluir">Excluir</button>` : '',
-    ].filter(Boolean).join('');
-    return disponiveis ? `<div class="rotina-row-actions">${disponiveis}</div>` : '<span class="rotina-total">Somente leitura</span>';
 }
 
 function rotuloFaseIntimacao(fase) {
@@ -225,79 +198,131 @@ function protocolosRtdIntimacao(item) {
         .filter(Boolean))];
 }
 
-function proximaAcaoIntimacao(item) {
-    if (temNovidadeRtd(item)) return {
-        titulo:'Confira a atualização recebida no RTD',
-        texto:'Compare a situação e os documentos do RTD com o andamento registrado no Analisador RGI. Depois, abra os detalhes para marcar a atualização como vista e registrar a conferência diária, se aplicável.',
-        botao:'Revisar RTD e documentos', acao:'detalhes',
-    };
-    const situacao = situacaoIntimacao(item);
-    if (item.fase !== 'INTIMACAO') {
-        const etapa = item.fase === 'EDITAL' ? 'edital' : 'consolidação';
-        if (situacao.classe !== 'verde' && pode('conferir_intimacoes')) return {
-            titulo:`Confira o andamento da fase de ${etapa}`,
-            texto:`Verifique as providências e os prazos do protocolo conforme o manual de ${etapa}; depois, registre a conferência no Analisador RGI.`,
-            botao:'Conferir agora', acao:'conferir',
-        };
-        if (situacao.classe !== 'verde') return {
-            titulo:'Conferência interna pendente',
-            texto:`Este protocolo está na fase de ${etapa}. Consulte os detalhes e siga as providências e os prazos previstos no manual.`,
-            botao:'Ver detalhes', acao:'detalhes',
-        };
-        return {
-            titulo:`Acompanhe a fase de ${etapa}`,
-            texto:`Consulte os detalhes do protocolo e siga as providências e os prazos previstos no manual de ${etapa}.`,
-            botao:'Abrir detalhes', acao:'detalhes',
-        };
+const abasFicha = {resumo:'Resumo', documentos:'Documentos', andamento:'Andamento', historico:'Histórico'};
+let abaFicha = 'resumo';
+let origemFicha = null;
+
+function abrirFicha(id, origem) {
+    if (!intimacoes.some(item => item.id === id)) return;
+    origemFicha = origem;
+    intimacaoSelecionadaId = id;
+    abaFicha = 'resumo';
+    avisoMesa = '';
+    renderizarIntimacoes();
+    const titulo = document.getElementById('in-titulo');
+    titulo?.focus({preventScroll:true});
+    titulo?.scrollIntoView({block:'start'});
+}
+
+function fecharFicha() {
+    const id = intimacaoSelecionadaId;
+    intimacaoSelecionadaId = null;
+    avisoMesa = '';
+    renderizarIntimacoes();
+    const alvo = origemFicha?.isConnected ? origemFicha :
+        [...document.querySelectorAll('[data-abrir]')].find(b=>b.dataset.abrir===id);
+    (alvo || document.getElementById('busca-intimacao')).focus();
+    origemFicha = null;
+}
+
+async function trocarAba(aba) {
+    if (!Object.hasOwn(abasFicha,aba)) return;
+    const id = intimacaoSelecionadaId;
+    abaFicha = aba;
+    if (aba==='historico') historicosOperacionais.delete(id);
+    renderizarIntimacoes();
+    document.querySelector('#rotina-foco [aria-selected=true]')?.focus({preventScroll:true});
+    if (aba==='historico' && !exibindoLixeira) {
+        await Promise.all([carregarHistoricoOperacional(id), carregarEnviosRtd(id,true)]);
+        if (id===intimacaoSelecionadaId && abaFicha===aba) renderizarIntimacoes();
     }
-    if (situacao.classe !== 'verde' && pode('conferir_intimacoes')) return {
-        titulo:'Faça a conferência diária deste IN',
-        texto:'Consulte este protocolo no Ofício Eletrônico. Se houver andamento novo, registre-o no Analisador RGI; se não houver, confirme que o andamento atual permanece.',
-        botao:'Conferir agora', acao:'conferir',
-    };
-    if (situacao.classe !== 'verde') return {
-        titulo:'Conferência diária pendente',
-        texto:'Este protocolo ainda precisa ser conferido por alguém com permissão para registrar a rotina. Consulte os detalhes para acompanhar a situação.',
-        botao:'Ver detalhes', acao:'detalhes',
-    };
-    return {
-        titulo:'Conferência de hoje concluída',
-        texto:'Acompanhe novas movimentações e retome a conferência na próxima rotina diária.',
-        botao:'Abrir detalhes', acao:'detalhes',
-    };
 }
 
-function renderizarCartaoFila(item) {
-    const situacao = situacaoIntimacao(item);
-    const novidade = temNovidadeRtd(item);
-    const selecionado = item.id === intimacaoSelecionadaId;
-    const protocolosRtd = protocolosRtdIntimacao(item);
-    return `<article class="rotina-fila-cartao ${selecionado ? 'selecionado' : ''} ${situacao.classe}">
-        <button type="button" class="rotina-fila-selecionar" data-selecionar-intimacao="${escaparHtml(item.id)}" aria-pressed="${selecionado}">
-            <span class="rotina-fila-conteudo">
-                <span class="rotina-fila-linha"><strong>${escaparHtml(item.protocolo)}</strong><span class="rotina-fila-etiquetas"><span class="rotina-fila-fase fase-${String(item.fase || '').toLowerCase()}">${escaparHtml(rotuloFaseIntimacao(item.fase))}</span><span class="rotina-fila-situacao ${novidade ? 'rtd' : situacao.classe}">${novidade ? 'Nova movimentação RTD' : escaparHtml(situacao.rotulo)}</span></span></span>
-                <span class="rotina-fila-partes">${escaparHtml(item.credor)} <i>·</i> ${escaparHtml(item.devedor)}</span>
-                <span class="rotina-fila-andamento">${escaparHtml(item.nomeAndamento || 'Andamento não informado')}</span>
-                ${item.fase === 'INTIMACAO' ? `<span class="rotina-fila-protocolo-rtd"><strong>Protocolo${protocolosRtd.length === 1 ? '' : 's'} RTD:</strong> ${protocolosRtd.length ? protocolosRtd.map(escaparHtml).join(' · ') : 'não cadastrado'}</span>` : ''}
-                <span class="rotina-fila-data">${formatarDataRotina(item.ultimoAndamento)}${item.ultimaConferencia ? ` · Conferida em ${formatarDataRotina(item.ultimaConferencia)}` : ' · Ainda sem conferência'}</span>
-            </span>
-            <span class="rotina-fila-chevron" aria-hidden="true">›</span>
-        </button>
-    </article>`;
+// Um saldo consultado nunca substitui os lançamentos financeiros do AERI.
+const ordensPorIN = new Map();
+const validadeOs = 5 * 60 * 1000;
+let consultaLista = null;
+let proximaConsulta = 0;
+
+function ordensAtuais(item) {
+    const entrada = ordensPorIN.get(item.id);
+    return entrada?.protocolo === item.protocoloTri7 && entrada.validade > Date.now() ? entrada : null;
 }
 
-function renderizarFocoIntimacao(item, fila) {
+function consultarOs(item) {
+    const atual = {protocolo:item.protocoloTri7, validade:Infinity, mensagem:'Consultando a Tri7…'};
+    ordensPorIN.set(item.id, atual);
+    atual.pendente = requisicaoAeri('/api/intimacoes/'+encodeURIComponent(item.id)+'/ordens-servico',
+        {background:true, signal:AbortSignal.timeout(30000)})
+        .then(dados => {
+            if (dados.protocolo !== item.protocoloTri7.trim() || !Array.isArray(dados.ordens)) throw Error();
+            atual.ordens = dados.ordens;
+            atual.mensagem = dados.ordens.length ? '' : 'Nenhuma OS vinculada a este protocolo na Tri7.';
+        })
+        .catch(() => { atual.mensagem = 'Saldo indisponível. Confira o protocolo e a conexão com a Tri7.'; })
+        .finally(() => {
+            atual.validade = Date.now()+validadeOs;
+            if (ordensPorIN.get(item.id)!==atual) return;
+            if (intimacaoSelecionadaId===item.id) renderizarIntimacoes();
+            else atualizarListaOs();
+        });
+    return atual;
+}
+
+// Consulta só uma linha por vez e não refaz o HTML da lista.
+function atualizarListaOs() {
+    if (document.hidden || exibindoLixeira || intimacaoSelecionadaId ||
+        !document.getElementById('in-painel').getClientRects().length) return;
+    const itens = new Map(intimacoes.map(i=>[i.id,i]));
+    for (const linha of document.querySelectorAll('#esteira-painel .entry[data-abrir]')) {
+        const item = itens.get(linha.dataset.abrir);
+        let detalhe = linha.querySelector('.in-saldo-lista');
+        if (!item?.protocoloTri7) {
+            detalhe?.remove();
+            continue;
+        }
+        let entrada = ordensAtuais(item);
+        if (!entrada && !consultaLista && Date.now() >= proximaConsulta) {
+            proximaConsulta = Date.now()+4500;
+            entrada = consultaLista = consultarOs(item);
+            entrada.pendente.finally(()=>{ if (consultaLista===entrada) consultaLista=null; });
+        }
+        if (!detalhe) {
+            detalhe = document.createElement('small');
+            detalhe.className = 'in-saldo-lista';
+            linha.children[2].append(detalhe);
+        }
+        detalhe.textContent = !entrada ? 'Aguardando consulta da OS' :
+            entrada.ordens?.length ? entrada.ordens.map(os=>'OS '+os.numero+' · '+
+                (os.saldo == null ? 'Saldo não informado' : formatarMoeda(os.saldo))).join('  |  ') : entrada.mensagem;
+    }
+}
+
+function saldosTri7(item) {
+    if (exibindoLixeira || !item.protocoloTri7) return '';
+    const consultaOs = ordensAtuais(item) || consultarOs(item);
+    const linhas = (consultaOs.ordens || []).map(os => {
+        const data = os.atualizadoEm?.slice(0,10);
+        return `<div class="in-os"><strong>OS ${escaparHtml(os.numero)}</strong>
+            <span>${escaparHtml(os.situacao || '')}</span>
+            <b>${os.saldo == null ? 'Saldo não informado' : formatarMoeda(Number(os.saldo))}</b>
+            <small>${data ? 'Saldo atualizado em '+formatarDataRotina(data) : 'Sem data de atualização'}</small></div>`;
+    });
+    return `<section class="in-quadro" aria-live="polite"><h3>Saldo por OS · Tri7</h3>${linhas.join('') || escaparHtml(consultaOs.mensagem)}</section>`;
+}
+
+function renderizarFocoIntimacao(item) {
     const foco = document.getElementById('rotina-foco');
-    if (!foco) return;
-    if (!item) {
-        foco.innerHTML = '<div class="rotina-in-vazio"><h2>Nenhum IN encontrado</h2><p>Confira a busca ou os filtros de fase. A lista diária inclui todos os INs ativos.</p></div>';
-        return;
-    }
+    const id = escaparHtml(item.id);
+    const etapa = faseDaEsteira(item);
+    const editavel = pode('alterar_intimacoes') && !exibindoLixeira;
+    const campo = (nome,valor) => `<div><dt>${nome}</dt><dd>${valorOuTraco(valor)}</dd></div>`;
+    const moeda = valor => valor == null || valor === '' ? '—' : formatarMoeda(valor);
+    const acao = (nome,texto,destaque=false) =>
+        `<button type="button" data-id="${id}" data-acao="${nome}" class="${destaque?'in-principal':''}">${texto}</button>`;
     const situacao = situacaoIntimacao(item);
     const novidade = temNovidadeRtd(item);
     const protocolosRtd = protocolosRtdIntimacao(item);
-    const indice = Math.max(0, fila.findIndex(registro => registro.id === item.id)) + 1;
-    const total = fila.length;
     const fase = item.fase || 'INTIMACAO';
     const podeExcluirProtocolosRtd = somenteAdm() && fase === 'INTIMACAO'
         && (protocolosRtd.length > 0 || Boolean(item.protocoloRtd));
@@ -306,8 +331,6 @@ function renderizarFocoIntimacao(item, fila) {
     const conferidoHoje = situacao.classe === 'verde' && !novidade;
     const pendente = intimacoesPendentes.has(item.id);
     const somenteLeitura = exibindoLixeira || !pode('conferir_intimacoes');
-    const avisoRtd = novidade ? `<div class="rotina-in-aviso-rtd"><strong>O Analisador RGI detectou uma novidade no RTD.</strong> Compare o andamento e consulte o histórico antes de concluir a conferência.<br><button type="button" data-acao="detalhes" data-id="${escaparHtml(item.id)}">Ver detalhes e documentos</button></div>` : '';
-    const dadosRtd = fase === 'INTIMACAO' ? `<section class="rotina-in-protocolo-rtd" aria-label="Número do protocolo RTD"><span>${protocolosRtd.length === 1 ? 'Número do protocolo RTD' : 'Protocolos RTD vinculados a este IN'}</span>${protocolosRtd.length ? protocolosRtd.map((protocolo, posicao) => `<strong class="rotina-in-protocolo-item">${escaparHtml(protocolo)}</strong>`).join('') : '<strong>Não informado no Analisador RGI</strong>'}</section>` : '';
     const rascunho = rascunhosConferencia.get(item.id) || {modo:'', nome:'', data:hojeLocal()};
     const ativo = document.activeElement;
     const preservarFoco = ativo?.closest('[data-mesa-conferencia]')?.dataset.id === item.id
@@ -335,22 +358,91 @@ function renderizarFocoIntimacao(item, fila) {
                 <p class="mesa-ajuda">${mudou ? 'O novo andamento e sua data serão salvos junto com a conferência de hoje.' : 'Selecionar uma opção não salva nada. Confirme a conferência no botão acima.'}</p>
             </fieldset>
         </form>`;
-    const botoesNavegacao = total > 1 ? `<div class="rotina-in-controles"><button type="button" data-foco-navegar="-1">← IN anterior</button><button type="button" data-foco-navegar="1">Próximo IN →</button></div>` : '';
-    foco.innerHTML = `<article class="rotina-in-cartao">
-        <div class="rotina-in-cabecalho"><div><span class="rotina-in-posicao">${escaparHtml(rotuloFaseIntimacao(fase).toLocaleUpperCase('pt-BR'))} · IN ${indice} DE ${total}</span><h2>${escaparHtml(item.protocolo)}</h2></div><span class="rotina-in-estado ${classeStatus}">${escaparHtml(status || 'Falta conferir')}</span></div>
-        <div class="rotina-in-partes"><div class="rotina-in-dado"><span>Credor</span><strong>${escaparHtml(item.credor || 'Não informado')}</strong></div><div class="rotina-in-dado"><span>Devedor</span><strong>${escaparHtml(item.devedor || 'Não informado')}</strong></div></div>
-        ${dadosRtd}
-        ${avisoRtd}
-        <div class="mesa-comparacao">
+    const enviar = editavel && fase==='INTIMACAO' ? acao('novo-envio-rtd','Preparar envio ao RTD',true) : '';
+    const conteudo = {
+        resumo: () => `<div class="in-opcoes">
+            <span class="in-fase">${escaparHtml(etapa.fase)}</span>
+            <span class="rotina-in-estado ${classeStatus}">${escaparHtml(status || 'Falta conferir')}</span>
+            <div class="in-botoes">
+                ${editavel ? acao('editar','Editar cadastro') : ''}${enviar}
+            </div>
+        </div>
+        <dl class="in-dados">
+            ${campo('Etapa',etapa.etapa)}
+            ${campo('Protocolo Tri7',item.protocoloTri7)}
+            ${campo('OS cadastrada',item.numeroOsTri7)}
+            ${campo('Credor',item.credor)}
+            ${campo('Devedor',item.devedor)}
+            ${campo('Certidão de decurso de prazo',item.certidaoDecursoPrazo)}
+            ${campo('Data da intimação',formatarDataRotina(item.dataIntimacao))}
+            ${campo('Certificação',formatarDataRotina(item.dataCertificacao))}
+            ${campo('Última conferência',formatarDataRotina(item.ultimaConferencia))}
+            ${campo('Pago na ONR',moeda(item.valorPagoOnr))}
+            ${campo('Valor usado',moeda(item.valorUsado))}
+            ${campo('Saldo interno · AERI',moeda(item.saldoOs))}
+        </dl>
+        ${saldosTri7(item)}
+        <section class="in-quadro"><h3>Último andamento · ${formatarDataRotina(item.ultimoAndamento)}</h3>
+            <p>${valorOuTraco(item.nomeAndamento)}</p>
+            ${etapa.aviso || etapa.resultado ? '<p>RTD · '+escaparHtml(etapa.aviso || etapa.resultado)+'</p>' : ''}
+        </section>
+        ${protocolosRtd.length ? `<section class="in-quadro"><h3>Protocolos RTD vinculados a este IN · ${protocolosRtd.length}</h3>
+            <div class="in-vinculos">${protocolosRtd.map(numero=>{
+                const pedido = item.rtd?.find(p=>p.protocolo===numero);
+                const rotulo = '<strong>'+escaparHtml(numero)+'</strong> '+escaparHtml(pedido?.situacao || 'Cadastro do IN');
+                return `<span>${rotulo}</span>`;
+            }).join('')}</div></section>` : ''}
+        ${exibindoLixeira && cargoAdministrativo() ? acao('restaurar','Restaurar IN') : ''}`,
+        documentos: () => `<div class="in-botoes">${botaoPastaIntimacao(item,true)}
+            ${editavel && fase==='INTIMACAO' ? acao('preparar-documentos-intimacao','Preparar documentos') : ''}${enviar}</div>
+            <div class="rotina-intimacao-detalhes">
+                ${!exibindoLixeira && fase==='INTIMACAO' ? detalhesRtd(item) : ''}
+                        ${editavel ? `<section class="rotina-documentos-acoes">
+            <div>
+                <h3>Documentos do processo</h3>
+                <p>Lê os PDFs do processo e o arquivo "Pedido de Desistência" em "Recebido para Intimacao". A nota abre no Word para conferir o signatário no ITI.</p>
+            </div>
+            <button type="button" class="rotina-gerar-desistencia" data-acao="gerar-desistencia" data-protocolo="${escaparHtml(item.protocolo)}">
+                Gerar nota de Desistência
+            </button>
+        </section>` : ''}
+            </div>`,
+        andamento: () => `
+        ${cargoAdministrativo() ? `<details class="rotina-in-mais-acoes"><summary>Mais ações administrativas</summary><div>${exibindoLixeira ? `<button type="button" data-acao="restaurar" data-id="${escaparHtml(item.id)}">Restaurar IN</button>` : `<button type="button" class="perigo" data-acao="excluir" data-id="${escaparHtml(item.id)}">Mover IN para a lixeira</button>`}${podeExcluirProtocolosRtd && !exibindoLixeira ? `<button type="button" class="rtd-exclusao-atalho" data-acao="excluir-protocolos-rtd" data-id="${escaparHtml(item.id)}">Remover protocolos RTD</button>` : ''}</div></details>` : ''}
+                    <div class="mesa-comparacao">
             <section class="mesa-referencia"><span class="mesa-rotulo">NO Analisador RGI</span><strong>${escaparHtml(item.nomeAndamento || 'Não informado')}</strong><small>Último andamento · ${formatarDataRotina(item.ultimoAndamento)}</small></section>
             ${statusOficioHtml(item.protocolo)}
         </div>
         ${botoesConferencia}
-        <div class="mesa-ferramentas"><button type="button" data-acao="detalhes" data-id="${escaparHtml(item.id)}" aria-expanded="${detalhesAbertos.has(item.id)}">${detalhesAbertos.has(item.id) ? 'Fechar histórico e documentos' : 'Histórico e documentos'}</button>${botaoPastaIntimacao(item, true)}${pode('alterar_intimacoes') && !exibindoLixeira ? `<button type="button" data-acao="editar" data-id="${escaparHtml(item.id)}">Editar cadastro</button>` : ''}${pode('alterar_intimacoes') && fase === 'INTIMACAO' && !exibindoLixeira ? `<button type="button" data-acao="preparar-documentos-intimacao" data-id="${escaparHtml(item.id)}">Preparar Documentos</button><button type="button" data-acao="novo-envio-rtd" data-id="${escaparHtml(item.id)}">Preparar envio ao RTD</button>` : ''}</div>
-        ${botoesNavegacao}
-        ${cargoAdministrativo() ? `<details class="rotina-in-mais-acoes"><summary>Mais ações administrativas</summary><div>${exibindoLixeira ? `<button type="button" data-acao="restaurar" data-id="${escaparHtml(item.id)}">Restaurar IN</button>` : `<button type="button" class="perigo" data-acao="excluir" data-id="${escaparHtml(item.id)}">Mover IN para a lixeira</button>`}${podeExcluirProtocolosRtd && !exibindoLixeira ? `<button type="button" class="rtd-exclusao-atalho" data-acao="excluir-protocolos-rtd" data-id="${escaparHtml(item.id)}">Remover protocolos RTD</button>` : ''}</div></details>` : ''}
-        ${detalhesAbertos.has(item.id) ? `<div class="rotina-foco-detalhes">${detalhesFaseInicial(item)}</div>` : ''}
-    </article>`;
+            <div class="rotina-intimacao-detalhes">
+                        ${editavel ? `<section class="rotina-documentos-acoes">
+            <div><h3>Movimentação financeira</h3><p>Crédito, repasse e estorno são lançados sem sobrescrever o histórico.</p></div>
+            <button type="button" data-acao="financeiro" data-id="${id}">Novo lançamento</button>
+        </section>
+        <section class="rotina-documentos-acoes">
+            <div><h3>Checklist da desistência</h3><p>Pedido, documentos, signatário e nota permanecem registrados no protocolo.</p></div>
+            <button type="button" data-acao="checklist" data-id="${id}">Atualizar checklist</button>
+        </section>` : ''}
+            </div>`,
+        historico: () => exibindoLixeira ? '<p>Restaure o IN para consultar o histórico.</p>' : historicoFicha(item),
+    };
+    const html = `<header class="in-topo">
+        <div><h2 id="in-titulo" tabindex="-1">${escaparHtml(item.protocolo)}</h2>
+        <p>${exibindoLixeira?'Lixeira · ':''}${escaparHtml(rotuloFaseIntimacao(fase))} · Protocolo Tri7: ${valorOuTraco(item.protocoloTri7)}</p></div>
+        <button type="button" aria-label="Fechar ficha" title="Voltar à esteira" data-fechar-ficha>×</button>
+    </header>
+    ${abaFicha==='resumo' ? '<div id="in-conteudo"><h3 class="in-resumo">Resumo</h3>'+conteudo.resumo()+'</div>' : `
+    <div class="in-abas" role="tablist" aria-label="Informações do IN">
+        ${Object.entries(abasFicha).map(([chave,nome])=>`<button type="button" role="tab" id="aba-in-${chave}" aria-controls="in-conteudo" aria-selected="${abaFicha===chave}" tabindex="${abaFicha===chave?0:-1}" data-aba-in="${chave}">${nome}</button>`).join('')}
+    </div>
+    <div role="tabpanel" id="in-conteudo" aria-labelledby="aba-in-${abaFicha}">${conteudo[abaFicha]()}</div>`}`;
+    // Não substituir a ficha durante consultas periódicas sem mudança.
+    if (ultimoHtmlFicha === html) return;
+    ultimoHtmlFicha = html;
+    const abertos = [...foco.querySelectorAll('details')].map(d=>d.open);
+    const mesmaAba = foco.querySelector('[aria-selected=true]')?.dataset.abaIn === abaFicha;
+    foco.innerHTML = html;
+    if (mesmaAba) foco.querySelectorAll('details').forEach((d,i)=>{ d.open=!!abertos[i]; });
     if (preservarFoco) {
         const campo = [...foco.querySelectorAll('[name]')].find(el => el.name === preservarFoco.nome
             && (el.type !== 'radio' || el.value === preservarFoco.valor));
@@ -359,98 +451,7 @@ function renderizarFocoIntimacao(item, fila) {
     }
 }
 
-function renderizarCentralAcao(filtradas) {
-    const lista = document.getElementById('rotina-fila');
-    const contador = document.getElementById('rotina-total-fila');
-    if (!lista) return;
-    let fila = filtradas;
-    if (filtroFila === 'PENDENTES') fila = fila.filter(item => situacaoIntimacao(item).classe !== 'verde');
-    if (filtroFila === 'RTD') fila = fila.filter(temNovidadeRtd);
-    filaConferenciaAtual = fila;
-    const feedback = document.getElementById('mesa-feedback');
-    if (feedback) { feedback.textContent = avisoMesa; feedback.hidden = !avisoMesa; }
-    if (!fila.some(item => item.id === intimacaoSelecionadaId)) intimacaoSelecionadaId = fila[0]?.id || null;
-    const selecionada = fila.find(item => item.id === intimacaoSelecionadaId) || null;
-    const vazio = filtroFila === 'RTD'
-        ? 'Nenhuma atualização nova do RTD nos protocolos que correspondem aos filtros.'
-        : filtroFila === 'PENDENTES'
-            ? 'Nenhum protocolo pendente de conferência nesta seleção.'
-            : 'Nenhum protocolo corresponde à busca atual.';
-    lista.innerHTML = fila.map(renderizarCartaoFila).join('') || `<div class="rotina-fila-vazia">${vazio}</div>`;
-    if (contador) contador.textContent = `${fila.length} ${fila.length === 1 ? 'protocolo' : 'protocolos'}`;
-    document.querySelectorAll('[data-fila-filtro]').forEach(botao => {
-        const ativo = botao.dataset.filaFiltro === filtroFila;
-        botao.classList.toggle('ativa', ativo);
-        botao.setAttribute('aria-pressed', String(ativo));
-    });
-    renderizarFocoIntimacao(selecionada, fila);
-}
-
-function renderizarCoberturaIntimacao() {
-    const painel = document.querySelector('.rotina-cobertura');
-    if (painel) painel.hidden = exibindoLixeira;
-    if (exibindoLixeira) return;
-    const total = intimacoes.length;
-    const conferidas = intimacoes.filter(item => situacaoIntimacao(item).classe === 'verde').length;
-    const restantes = Math.max(0, total - conferidas);
-    const percentual = total ? Math.round(conferidas / total * 100) : 0;
-    const progresso = document.querySelector('.rotina-cobertura-trilho');
-    const barra = document.getElementById('rotina-cobertura-barra');
-    const contagem = document.getElementById('rotina-cobertura-contagem');
-    const textoRestantes = document.getElementById('rotina-cobertura-restantes');
-    const proximo = document.getElementById('btn-proximo-in-pendente');
-    if (!progresso || !barra || !contagem || !textoRestantes || !proximo) return;
-    contagem.textContent = `${conferidas} de ${total} conferidos hoje · ${percentual}%`;
-    textoRestantes.textContent = restantes
-        ? `${restantes} ${restantes === 1 ? 'IN ainda precisa' : 'INs ainda precisam'} de conferência`
-        : total ? 'Conferência diária concluída para todos os INs ativos.' : 'Nenhum IN ativo na fila.';
-    barra.style.width = `${percentual}%`;
-    progresso.setAttribute('aria-valuenow', String(conferidas));
-    progresso.setAttribute('aria-valuemax', String(total));
-    proximo.disabled = !restantes;
-    proximo.querySelector('strong').textContent = restantes ? 'Revisar próximo IN pendente' : 'Todos conferidos por hoje';
-}
-
-async function abrirProximoInPendente() {
-    if (exibindoLixeira) {
-        exibindoLixeira = false;
-        const botaoLixeira = document.querySelector('[data-lixeira-intimacoes]');
-        if (botaoLixeira) botaoLixeira.textContent = 'Lixeira';
-        await carregarIntimacoes();
-    }
-    const pendente = intimacoes
-        .filter(item => situacaoIntimacao(item).classe !== 'verde')
-        .sort((a, b) => situacaoIntimacao(a).ordem - situacaoIntimacao(b).ordem || a.protocolo.localeCompare(b.protocolo))[0];
-    if (!pendente) return;
-    faseAtiva = 'TODAS';
-    filtroSituacao = 'TODAS';
-    filtroFila = 'PENDENTES';
-    document.getElementById('busca-intimacao').value = '';
-    document.getElementById('filtro-situacao-intimacao').value = 'TODAS';
-    intimacaoSelecionadaId = pendente.id;
-    renderizarIntimacoes();
-    document.getElementById('rotina-central-acao').scrollIntoView({block:'start', behavior:'smooth'});
-}
-
-function navegarFocoIntimacao(direcao = 1) {
-    const ids = [...document.querySelectorAll('#rotina-fila [data-selecionar-intimacao]')]
-        .map(botao => botao.dataset.selecionarIntimacao);
-    if (!ids.length) return;
-    const atual = ids.indexOf(intimacaoSelecionadaId);
-    const proximo = atual < 0 ? 0 : (atual + direcao + ids.length) % ids.length;
-    intimacaoSelecionadaId = ids[proximo];
-    mostrandoFormularioAndamentoId = null;
-    renderizarIntimacoes();
-}
-
-function campoCard(rotulo, valor, classe = '') {
-    return `<div class="rotina-card-campo ${classe}">
-        <span>${rotulo}</span>
-        <strong>${valor}</strong>
-    </div>`;
-}
-
-function detalhesFaseInicial(item) {
+function historicoFicha(item) {
     const historico = historicosOperacionais.get(item.id);
     const eventos = Array.isArray(historico)
         ? historico.map(evento => `<li><strong>${escaparHtml(evento.tipo)}</strong><span>${new Intl.DateTimeFormat('pt-BR', {dateStyle:'short', timeStyle:'short'}).format(new Date(evento.criado_em))} · ${escaparHtml(evento.usuario)}</span></li>`).join('')
@@ -468,50 +469,8 @@ function detalhesFaseInicial(item) {
         ? `<ul class="rtd-envios-lista">${envios.map(envio => `<li><strong>${escaparHtml(rotulosEnvio[envio.estado] || envio.estado)}</strong>${envio.ambiente === 'homologacao' ? '<span class="rtd-envio-ambiente">HOMOLOGAÇÃO</span>' : ''}${envio.protocolo ? `<span>Protocolo ${escaparHtml(envio.protocolo)}</span>` : ''}${envio.erro ? `<small>${escaparHtml(envio.erro)}</small>` : ''}<time>${new Intl.DateTimeFormat('pt-BR', {dateStyle:'short', timeStyle:'short'}).format(new Date(envio.criadoEm))}</time></li>`).join('')}</ul>`
         : (enviosRtdCarregando.has(item.id) ? '<p>Carregando envios…</p>' : '<p>Nenhum envio feito pelo Analisador RGI.</p>');
     return `<div class="rotina-intimacao-detalhes">
-        ${detalhesRtd(item)}
-        <div class="rotina-detalhes-separador"><span>CONTROLE INTERNO DO Analisador RGI</span><h3>Fase e conferências internas</h3></div>
-        <section class="rotina-card-grade rotina-card-identificacao">
-            ${item.fase === 'INTIMACAO' ? campoCard('Protocolo RTD', valorOuTraco(item.protocoloRtd)) : ''}
-            ${campoCard('N.º OS Tri7', valorOuTraco(item.numeroOsTri7))}
-            ${campoCard('Protocolo Tri7', valorOuTraco(item.protocoloTri7))}
-            ${campoCard('Certidão de Decurso de Prazo', valorOuTraco(item.certidaoDecursoPrazo), 'rotina-card-campo-largo')}
-            ${campoCard('Devedor', escaparHtml(item.devedor), 'rotina-card-campo-total')}
-        </section>
-        <section class="rotina-card-grade rotina-card-andamento">
-            ${campoCard('Data do Último Andamento', formatarDataRotina(item.ultimoAndamento))}
-            ${campoCard('Último Andamento', escaparHtml(item.nomeAndamento || 'Não informado'), 'rotina-card-campo-largo')}
-            ${campoCard('Data da Intimação', formatarDataRotina(item.dataIntimacao))}
-            ${campoCard('Dias Úteis Certificação', formatarDataRotina(item.dataCertificacao))}
-        </section>
-        <section class="rotina-card-financeiro">
-            ${campoCard('Valor pago pelo Cliente na ONR', formatarMoeda(item.valorPagoOnr))}
-            ${campoCard('Valor Usado', formatarMoeda(item.valorUsado))}
-            ${campoCard('Saldo na OS', formatarMoeda(item.saldoOs), 'rotina-card-saldo')}
-        </section>
-        ${pode('alterar_intimacoes') ? `<section class="rotina-documentos-acoes">
-            <div><h3>Movimentação financeira</h3><p>Crédito, repasse e estorno são lançados sem sobrescrever o histórico.</p></div>
-            <button type="button" data-acao="financeiro" data-id="${item.id}">Novo lançamento</button>
-        </section>
-        <section class="rotina-documentos-acoes">
-            <div><h3>Checklist da desistência</h3><p>Pedido, documentos, signatário e nota permanecem registrados no protocolo.</p></div>
-            <button type="button" data-acao="checklist" data-id="${item.id}">Atualizar checklist</button>
-        </section>` : ''}
-        ${pode('alterar_intimacoes') ? `<section class="rotina-documentos-acoes">
-            <div>
-                <h3>Documentos do processo</h3>
-                <p>Lê os PDFs do processo e o arquivo "Pedido de Desistência" em "Recebido para Intimacao". A nota abre no Word para conferir o signatário no ITI.</p>
-            </div>
-            <button type="button" class="rotina-gerar-desistencia" data-acao="gerar-desistencia" data-protocolo="${escaparHtml(item.protocolo)}">
-                Gerar nota de Desistência
-            </button>
-        </section>` : ''}
-        ${pode('alterar_intimacoes') && item.fase === 'INTIMACAO' ? `<section class="rotina-documentos-acoes">
-            <div><h3>Autuação e documentos da intimação</h3><p>Leia o ofício e a projeção, confira os dados e prepare os textos para os modelos da aba “Texto” da Tri7.</p></div>
-            <button type="button" class="rotina-gerar-desistencia" data-acao="preparar-documentos-intimacao" data-id="${item.id}">Preparar documentos</button>
-        </section>` : ''}
         ${item.fase === 'INTIMACAO' ? `<section class="rtd-envios-historico">
             <div class="rtd-envio-cabecalho"><div><span class="rtd-origem">SOLICITAÇÕES ENVIADAS PELO Analisador RGI</span><h3>Histórico de envios</h3></div>
-                ${pode('alterar_intimacoes') && item.fase === 'INTIMACAO' ? `<button type="button" data-acao="novo-envio-rtd" data-id="${item.id}">Preparar notificação</button>` : ''}
             </div>
             ${listaEnvios}
             <p>Enviar uma notificação cria um novo pedido na Central RTD; isso não responde nem altera o andamento interno do Analisador RGI.</p>
@@ -990,69 +949,40 @@ async function enviarNotificacaoRtd(evento) {
 }
 
 function renderizarIntimacoes() {
-    const tbody = document.getElementById('rotina-tbody');
-    renderizarCabecalho();
     document.querySelector('label[for="importar-intimacoes"]').hidden = !(pode('criar_intimacoes') && pode('alterar_intimacoes'));
     document.getElementById('btn-nova-intimacao').hidden = !pode('criar_intimacoes');
     document.getElementById('oficio-consulta-acoes').hidden = !pode('alterar_intimacoes');
     const termo = document.getElementById('busca-intimacao').value.trim();
-    const daFase = intimacoes.filter(item => faseAtiva === 'TODAS' || item.fase === faseAtiva);
-    const filtradas = daFase.filter(item => correspondeBuscaIntimacao(item, termo))
+    const filtradas = intimacoes.filter(item => correspondeBuscaIntimacao(item, termo))
         .filter(item => filtroSituacao === 'TODAS' || (filtroSituacao === 'RTD' ? temNovidadeRtd(item) : filtroSituacao === 'PENDENTES' ? ['vermelho','cinza'].includes(situacaoIntimacao(item).classe) : situacaoIntimacao(item).classe === filtroSituacao))
         .sort((a, b) => ordenarNovidadesRtd(a,b) || situacaoIntimacao(a).ordem - situacaoIntimacao(b).ordem || a.protocolo.localeCompare(b.protocolo));
 
-    renderizarCoberturaIntimacao();
+    const item = intimacoes.find(i=>i.id===intimacaoSelecionadaId);
+    document.getElementById('in-painel').hidden = !!item;
+    document.getElementById('rotina-central-acao').hidden = !item;
+    const feedback = document.getElementById('mesa-feedback');
+    feedback.textContent = avisoMesa;
+    feedback.hidden = !avisoMesa || abaFicha!=='andamento';
+    if (item) {
+        renderizarFocoIntimacao(item);
+        return;
+    }
+    intimacaoSelecionadaId = null;
+    ultimoHtmlFicha = '';
+    document.getElementById('rotina-foco').replaceChildren();
     renderizarAgendaIntimacoes();
-    mostrarEsteira(intimacoes, exibindoLixeira, id => {
-        intimacaoSelecionadaId = id;
-        mostrandoFormularioAndamentoId = null;
-        faseAtiva = filtroSituacao = filtroFila = 'TODAS';
-        document.getElementById('busca-intimacao').value = '';
-        document.getElementById('filtro-situacao-intimacao').value = 'TODAS';
-        renderizarIntimacoes();
-        document.getElementById('rotina-foco').scrollIntoView({block:'start'});
-    }, pode('alterar_intimacoes') ? id => abrirEnvioRtd(id) : null);
-    tbody.innerHTML = filtradas.map(item => {
-        const situacao = situacaoIntimacao(item);
-        const acoes = acoesIntimacao(item, true);
-        const linha = `<tr class="rotina-row rotina-row-${situacao.classe}">
-            <td><span class="rotina-status ${situacao.classe}"><i></i>${situacao.rotulo}</span><small>${situacao.detalhe}</small><small>Última conferência: ${item.ultimaConferencia ? formatarDataRotina(item.ultimaConferencia) : '—'}</small></td>
-            <td><strong class="rotina-protocolo">${escaparHtml(item.protocolo)}</strong></td>
-            <td>${escaparHtml(item.credor)}</td>
-            <td>${escaparHtml(item.devedor)}${item.fase === 'INTIMACAO' && item.devedorFonte === 'RTD' ? '<small>Identificado no documento RTD</small>' : ''}</td>
-            <td>${escaparHtml(item.nomeAndamento || 'Não informado')}</td>
-            <td>${formatarDataRotina(item.ultimoAndamento)}</td>
-            <td class="rtd-coluna">${item.fase === 'INTIMACAO' ? resumoRtd(item) : '—'}</td>
-            <td>${botaoPastaIntimacao(item)}</td>
-            <td>${acoes}</td>
-        </tr>`;
-        if (!detalhesAbertos.has(item.id)) return linha;
-        return `${linha}<tr class="rotina-detalhes-row"><td colspan="9">${detalhesFaseInicial(item)}</td></tr>`;
-    }).join('') || '<tr><td colspan="9" class="rotina-vazio">Nenhuma intimação cadastrada. Use “Nova intimação” ou importe sua planilha em CSV.</td></tr>';
-    renderizarCentralAcao(filtradas);
-
-    const contagens = {verde:0, amarelo:0, vermelho:0, cinza:0};
-    daFase.forEach(item => contagens[situacaoIntimacao(item).classe]++);
-    const novidadesRtd = intimacoes.filter(temNovidadeRtd).length;
-    const pendentes = daFase.filter(item => situacaoIntimacao(item).classe !== 'verde').length;
-    const resumo = document.getElementById('rotina-resumo');
-    if (resumo) resumo.innerHTML = [
-        ['azul','Protocolos no escopo',daFase.length], ['amarelo','Ações pendentes',pendentes],
-        ['rtd','Novidades do RTD',novidadesRtd], ['verde','Conferidas hoje',contagens.verde],
-    ].map(([classe, rotulo, valor]) => `<div class="rotina-resumo-card ${classe}"><span>${rotulo}</span><strong>${valor}</strong></div>`).join('');
-    [...FASES_INTIMACAO, 'TODAS'].forEach(fase => {
-        const total = fase === 'TODAS' ? intimacoes.length : intimacoes.filter(item => item.fase === fase).length;
-        document.querySelector(`[data-total-fase="${fase}"]`).textContent = total;
-    });
-    document.querySelectorAll('.rotina-fase-btn').forEach(botao => {
-        const ativa = botao.dataset.fase === faseAtiva;
-        botao.classList.toggle('ativa', ativa);
-        botao.setAttribute('aria-selected', String(ativa));
-    });
-    document.getElementById('rotina-total').textContent = `${filtradas.length} de ${daFase.length} protocolos no escopo`;
+    const gestao = document.getElementById('in-operacoes');
+    if (gestao) {
+        gestao.hidden = exibindoLixeira;
+        const opcoes = '<option value="">Outras ações de um IN…</option>' + filtradas.map(i=>`<option value="${escaparHtml(i.id)}">${escaparHtml(i.protocolo)}</option>`).join('');
+        if (gestao.innerHTML !== opcoes) gestao.innerHTML = opcoes;
+    }
+    mostrarEsteira(filtradas, exibindoLixeira, abrirFicha, !!termo || filtroSituacao !== 'TODAS');
+    atualizarListaOs();
 }
 
 export async function carregarIntimacoes(opcoes = {}) {
+    const lixeiraSolicitada = exibindoLixeira;
     iniciarConsultaOficio(renderizarIntimacoes, () => pode('alterar_intimacoes'));
     void carregarConsultaOficio();
     try {
@@ -1060,10 +990,11 @@ export async function carregarIntimacoes(opcoes = {}) {
             `/api/intimacoes${exibindoLixeira ? '?lixeira=true' : ''}`,
             {background:Boolean(opcoes.background)},
         );
+        if (lixeiraSolicitada !== exibindoLixeira) return;
         const atuaisPorId = new Map(intimacoes.map(item => [item.id, item]));
         intimacoes = recebidas.map(recebida => {
             const atual = atuaisPorId.get(recebida.id);
-            // A atualização automática roda a cada 5s (INTERVALO_ATUALIZACAO_MS
+            // A atualização automática roda a cada 30s (INTERVALO_ATUALIZACAO_MS
             // em app.js) e pode buscar a intimação um instante antes de uma
             // criação/edição/conferência ter comitado no banco. Sem essa
             // checagem, essa resposta desatualizada sobrescrevia silenciosamente
@@ -1082,11 +1013,22 @@ export async function carregarIntimacoes(opcoes = {}) {
 
 export function limparIntimacoes() {
     limparEsteira();
+    ordensPorIN.clear();
+    consultaLista = null;
+    proximaConsulta = 0;
+    document.getElementById('in-operacoes')?.replaceChildren();
     limparMontagem?.();
     limparConsultaOficio();
     intimacoes = [];
     rascunhosConferencia.clear();
-    filaConferenciaAtual = [];
+    origemFicha = null;
+    historicosOperacionais.clear();
+    enviosRtdPorIntimacao.clear();
+    exibindoLixeira = false;
+    filtroSituacao = 'TODAS';
+    document.getElementById('busca-intimacao').value = '';
+    const filtro = document.getElementById('filtro-situacao-intimacao');
+    if (filtro) filtro.value = 'TODAS';
     avisoMesa = '';
     intimacaoSelecionadaId = null;
     renderizarIntimacoes();
@@ -1107,7 +1049,7 @@ function abrirFormularioIntimacao() {
     document.getElementById('intimacao-id').value = '';
     document.getElementById('titulo-form-intimacao').textContent = 'Nova intimação';
     document.getElementById('intimacao-andamento').value = hojeLocal();
-    document.getElementById('intimacao-fase').value = FASES_INTIMACAO.includes(faseAtiva) ? faseAtiva : 'INTIMACAO';
+    document.getElementById('intimacao-fase').value = 'INTIMACAO';
     atualizarCamposFaseIntimacao();
     document.getElementById('intimacao-valor-pago').value = '530.07';
     document.getElementById('intimacao-valor-usado').value = '0.00';
@@ -1163,7 +1105,10 @@ async function salvarIntimacao(evento) {
         if (indice >= 0) intimacoes[indice] = salvo;
         else intimacoes.push(salvo);
         fecharFormularioIntimacao();
-        renderizarIntimacoes();
+        ordensPorIN.delete(salvo.id);
+        if (salvo.protocoloTri7) {
+            abrirFicha(salvo.id, document.getElementById('busca-intimacao'));
+        } else renderizarIntimacoes();
     } catch (falha) {
         if (falha.message.includes('alterada por outra pessoa')) {
             fecharFormularioIntimacao();
@@ -1260,9 +1205,9 @@ async function conferirIntimacao(id, novoAndamento = null, dataAndamento = null)
         const salvo = await requisicaoAeri(`/api/intimacoes/${id}/conferir`, opcoes);
         const indiceAtual = intimacoes.findIndex(item => item.id === id);
         if (indiceAtual >= 0) intimacoes[indiceAtual] = salvo;
-        mostrandoFormularioAndamentoId = null;
+        historicosOperacionais.delete(id);
         rascunhosConferencia.delete(id);
-        avisoMesa = `${salvo.protocolo}: ${novoAndamento ? 'novo andamento salvo e conferência registrada.' : 'conferência registrada sem alteração do andamento.'}`;
+        if (id === intimacaoSelecionadaId) avisoMesa = `${salvo.protocolo}: ${novoAndamento ? 'novo andamento salvo e conferência registrada.' : 'conferência registrada sem alteração do andamento.'}`;
     } catch (falha) {
         const indiceAtual = intimacoes.findIndex(item => item.id === id);
         if (indiceAtual >= 0) intimacoes[indiceAtual] = anterior;
@@ -1469,7 +1414,7 @@ function importarIntimacoesCsv(evento) {
                 devedor:id >= 0 ? (colunas[id] || '').trim() : (existente?.devedor || 'Não informado no relatório'),
                 nomeAndamento: nomeAndamento || 'Não informado',
                 ultimoAndamento:converterDataImportada(colunas[ia]),
-                fase: existente?.fase || faseAtiva,
+                fase: existente?.fase || fasePorAndamento(nomeAndamento),
                 protocoloRtd: existente?.protocoloRtd || '',
                 numeroOsTri7: existente?.numeroOsTri7 || '',
                 protocoloTri7: existente?.protocoloTri7 || '',
@@ -1540,16 +1485,6 @@ async function tratarAcaoTabela(evento) {
     }
     if (botao.dataset.acao === 'abrir-pasta') abrirPastaIntimacao(botao.dataset.protocolo);
     if (botao.dataset.acao === 'gerar-desistencia') gerarNotaDesistencia(botao.dataset.protocolo);
-    if (botao.dataset.acao === 'detalhes') {
-        if (detalhesAbertos.has(botao.dataset.id)) detalhesAbertos.delete(botao.dataset.id);
-        else {
-            detalhesAbertos.add(botao.dataset.id);
-            const item = intimacoes.find(registro => registro.id === botao.dataset.id);
-            await Promise.all([carregarHistoricoOperacional(botao.dataset.id),
-                ...(item?.fase === 'INTIMACAO' ? [carregarEnviosRtd(botao.dataset.id)] : [])]);
-        }
-        renderizarIntimacoes();
-    }
     if (botao.dataset.acao === 'novo-envio-rtd') abrirEnvioRtd(botao.dataset.id);
     if (botao.dataset.acao === 'excluir-protocolos-rtd') abrirExclusaoRtd(botao.dataset.id);
     if (botao.dataset.acao === 'preparar-documentos-intimacao') {
@@ -1565,6 +1500,8 @@ async function tratarAcaoTabela(evento) {
 }
 
 export function iniciarIntimacoes() {
+    setInterval(atualizarListaOs, 5000);
+    document.getElementById('in-painel').addEventListener('click', () => queueMicrotask(atualizarListaOs));
     limparMontagem = iniciarMontagem();
     iniciarDocumentosIntimacao((id, pares, credor) => abrirEnvioRtd(id, pares, credor));
     if (!document.getElementById('rtd-estilos')) {
@@ -1574,36 +1511,71 @@ export function iniciarIntimacoes() {
         // O legado RTD vem antes dos temas, sem mudar a prioridade das telas.
         document.head.insertBefore(css, document.getElementById('sync-theme'));
     }
+    const atalhos = document.querySelectorAll('[data-in-painel]');
+    atalhos.forEach(botao => botao.addEventListener('click', () => {
+        const abrir = botao.getAttribute('aria-expanded') !== 'true';
+        atalhos.forEach(atalho => {
+            const ativo = abrir && atalho === botao;
+            atalho.setAttribute('aria-expanded', String(ativo));
+            document.getElementById(atalho.getAttribute('aria-controls')).hidden = !ativo;
+        });
+    }));
     window.addEventListener('aeri:abrir-alerta', async evento => {
         if (evento.detail.modulo !== 'rotina') return;
-        faseAtiva='TODAS'; filtroSituacao='PENDENTES'; filtroFila='PENDENTES'; exibindoLixeira=false;
+        intimacaoSelecionadaId = null;
+        filtroSituacao = 'PENDENTES';
+        if (exibindoLixeira) intimacoes = [];
+        exibindoLixeira = false;
+        const voltar = document.querySelector('[data-lixeira-intimacoes]');
+        if (voltar) voltar.textContent = 'Lixeira';
         document.getElementById('filtro-situacao-intimacao').value='PENDENTES';
         await carregarIntimacoes();
     });
     const busca = document.getElementById('busca-intimacao');
     const seletor = document.createElement('select');
     seletor.id = 'filtro-situacao-intimacao';
-    seletor.innerHTML = '<option value="TODAS">Todas as situações</option><option value="PENDENTES">Pendentes / atrasadas / sem atividade</option><option value="verde">Conferidas hoje</option><option value="amarelo">Vencem hoje</option><option value="vermelho">Atrasadas</option><option value="cinza">Sem atividade</option>';
+    seletor.innerHTML = '<option value="TODAS">Todas as situações</option><option value="RTD">Novidades do RTD</option><option value="PENDENTES">Pendentes / atrasadas / sem atividade</option><option value="verde">Conferidas hoje</option><option value="amarelo">Vencem hoje</option><option value="vermelho">Atrasadas</option><option value="cinza">Sem atividade</option>';
+    seletor.setAttribute('aria-label','Filtrar por situação');
     seletor.addEventListener('change', () => { filtroSituacao = seletor.value; renderizarIntimacoes(); });
-    busca.parentElement.appendChild(seletor);
+    const menu = document.getElementById('in-acoes');
+    const extras = document.createElement('select');
+    extras.id = 'in-operacoes';
+    extras.setAttribute('aria-label','Outras ações de um IN');
+    menu.querySelector('.in-menu').append(seletor,extras);
+    extras.addEventListener('change', () => {
+        if (!extras.value) return;
+        const id = extras.value;
+        extras.value = '';
+        menu.open = false;
+        abrirFicha(id,menu.querySelector('summary'));
+        trocarAba('andamento');
+    });
+    menu.addEventListener('click', e=>{ if(e.target.closest('button,label')) menu.open=false; });
+    document.addEventListener('click', e=>{ if(!menu.contains(e.target)) menu.open=false; });
+    document.addEventListener('keydown', e=>{
+        if (e.key==='Escape') menu.open=false;
+        if (e.key==='/' && !e.ctrlKey && !e.altKey && !e.metaKey && busca.getClientRects().length &&
+            !e.target.closest('input, textarea, select, [contenteditable], [role="dialog"]')) {
+            e.preventDefault();
+            busca.focus();
+        }
+    });
     if (cargoAdministrativo()) {
         const lixeira = document.createElement('button');
-        lixeira.type = 'button'; lixeira.className = 'rotina-btn-secondary'; lixeira.textContent = 'Lixeira';
+        lixeira.type = 'button'; lixeira.className = 'btn'; lixeira.textContent = 'Lixeira';
         lixeira.dataset.lixeiraIntimacoes = '';
         lixeira.addEventListener('click', async () => {
             exibindoLixeira = !exibindoLixeira;
+            intimacoes = [];
+            filtroSituacao = seletor.value = 'TODAS';
+            busca.value = '';
+            renderizarIntimacoes();
             lixeira.textContent = exibindoLixeira ? 'Voltar às intimações' : 'Lixeira';
             await carregarIntimacoes();
         });
-        busca.parentElement.appendChild(lixeira);
+        menu.before(lixeira);
     }
     document.getElementById('busca-intimacao').addEventListener('input', renderizarIntimacoes);
-    document.getElementById('rotina-fases').addEventListener('click', evento => {
-        const botao = evento.target.closest('button[data-fase]');
-        if (!botao) return;
-        faseAtiva = botao.dataset.fase;
-        renderizarIntimacoes();
-    });
     document.getElementById('btn-nova-intimacao').addEventListener('click', abrirFormularioIntimacao);
     document.getElementById('btn-fechar-intimacao').addEventListener('click', fecharFormularioIntimacao);
     document.getElementById('btn-cancelar-intimacao').addEventListener('click', fecharFormularioIntimacao);
@@ -1637,48 +1609,33 @@ export function iniciarIntimacoes() {
     document.getElementById('intimacao-protocolo-rtd').addEventListener('input', evento => {
         evento.target.value = evento.target.value.replace(/\D/g, '').slice(0, 17);
     });
-    document.getElementById('rotina-tbody').addEventListener('click', tratarAcaoTabela);
-    document.getElementById('btn-proximo-in-pendente').addEventListener('click', abrirProximoInPendente);
-    document.getElementById('rotina-fila-filtros').addEventListener('click', evento => {
-        const filtro = evento.target.closest('[data-fila-filtro]');
-        if (!filtro) return;
-        filtroFila = filtro.dataset.filaFiltro;
-        filtroSituacao = 'TODAS';
-        document.getElementById('filtro-situacao-intimacao').value = 'TODAS';
-        if (['RTD', 'TODAS'].includes(filtroFila)) faseAtiva = 'TODAS';
-        renderizarIntimacoes();
-    });
-    document.getElementById('rotina-central-acao').addEventListener('click', async evento => {
-        const selecao = evento.target.closest('[data-selecionar-intimacao]');
-        if (selecao) {
-            intimacaoSelecionadaId = selecao.dataset.selecionarIntimacao;
-            mostrandoFormularioAndamentoId = null;
-            renderizarIntimacoes();
-            return;
-        }
-        const navegacao = evento.target.closest('[data-foco-navegar]');
-        if (navegacao) {
-            navegarFocoIntimacao(Number(navegacao.dataset.focoNavegar));
-            return;
-        }
-        const conferencia = evento.target.closest('[data-conferencia]');
-        if (conferencia) {
-            const id = conferencia.dataset.id;
-            if (conferencia.dataset.conferencia === 'igual') {
-                if (pode('conferir_intimacoes')) await conferirIntimacao(id);
-            } else if (conferencia.dataset.conferencia === 'mudou') {
-                if (!pode('conferir_intimacoes')) return;
-                mostrandoFormularioAndamentoId = id;
-                renderizarIntimacoes();
-                document.getElementById('rotina-in-novo-andamento')?.focus();
-            } else if (conferencia.dataset.conferencia === 'pular') {
-                navegarFocoIntimacao(1);
-            }
-            return;
-        }
-        await tratarAcaoTabela(evento);
-    });
     const centralMesa = document.getElementById('rotina-central-acao');
+    centralMesa.addEventListener('click', evento => {
+        const botao = evento.target.closest('button');
+        if (!botao) return;
+        if (botao.hasAttribute('data-fechar-ficha')) return fecharFicha();
+        if (botao.dataset.verRtd) {
+            trocarAba('documentos');
+            const documentos = [...centralMesa.querySelectorAll('[data-acao="rtd-documentos"]')];
+            const alvo = documentos.find(b=>b.dataset.rtd===botao.dataset.verRtd);
+            alvo?.closest('.rtd-pedido')?.scrollIntoView({block:'start'});
+            alvo?.focus({preventScroll:true});
+            return;
+        }
+        if (botao.dataset.abaIn) return trocarAba(botao.dataset.abaIn);
+        return tratarAcaoTabela(evento);
+    });
+    centralMesa.addEventListener('keydown', evento => {
+        if (evento.key==='Escape') return fecharFicha();
+        if (!evento.target.matches('[data-aba-in]')) return;
+        const abas = Object.keys(abasFicha);
+        const indice = abas.indexOf(abaFicha);
+        const destinos = {ArrowLeft:indice-1,ArrowRight:indice+1,Home:0,End:abas.length-1};
+        if (Object.hasOwn(destinos,evento.key)) {
+            evento.preventDefault();
+            trocarAba(abas[(destinos[evento.key]+abas.length)%abas.length]);
+        }
+    });
     centralMesa.addEventListener('input', evento => {
         const formulario = evento.target.closest('[data-mesa-conferencia]');
         if (!formulario || evento.target.type === 'radio') return;
@@ -1694,7 +1651,7 @@ export function iniciarIntimacoes() {
         const formulario = evento.target.closest('[data-mesa-conferencia]');
         const anterior = rascunhosConferencia.get(formulario.dataset.id) || {nome:'', data:hojeLocal()};
         rascunhosConferencia.set(formulario.dataset.id, {...anterior, modo:evento.target.value});
-        renderizarFocoIntimacao(intimacoes.find(item => item.id === formulario.dataset.id), filaConferenciaAtual);
+        renderizarFocoIntimacao(intimacoes.find(item => item.id === formulario.dataset.id));
     });
     centralMesa.addEventListener('submit', async evento => {
         const formulario = evento.target.closest('[data-mesa-conferencia]');
@@ -1711,13 +1668,7 @@ export function iniciarIntimacoes() {
     document.getElementById('rotina-agenda-dias').addEventListener('click', evento => {
         const protocolo = evento.target.closest('[data-agenda-intimacao]');
         if (!protocolo) return;
-        intimacaoSelecionadaId = protocolo.dataset.agendaIntimacao;
-        faseAtiva = 'TODAS';
-        filtroSituacao = 'TODAS';
-        filtroFila = 'TODAS';
-        document.getElementById('filtro-situacao-intimacao').value = 'TODAS';
-        renderizarIntimacoes();
-        document.querySelector('.rotina-fila-cartao.selecionado')?.scrollIntoView({block:'nearest', behavior:'smooth'});
+        abrirFicha(protocolo.dataset.agendaIntimacao, protocolo);
     });
     document.querySelector('.rotina-agenda-controles').addEventListener('click', evento => {
         const deslocamento = evento.target.closest('[data-agenda-semana]');

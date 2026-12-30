@@ -9,14 +9,20 @@ const root = path.resolve(__dirname, '..');
     try {
         const page = await browser.newPage({viewport:{width:1440,height:1080}});
         const erros = [];
+        page.setDefaultTimeout(4800);
         page.on('pageerror', erro => erros.push(erro.message));
         page.on('dialog', dialog => dialog.type() === 'confirm' ? dialog.accept() : dialog.dismiss());
         const registros = Array.from({length:6}, (_, i) => ({
             id:`teste-${i}`, protocolo:`IN0000000${i+1}X`, credor:i === 0 ? 'BANCO EXEMPLO' : 'CREDOR TESTE',
             devedor:`Pessoa Exemplo ${i+1}`, fase:['INTIMACAO','INTIMACAO','EDITAL','CONSOLIDACAO','EDITAL','INTIMACAO'][i],
             nomeAndamento:'Aguardando orçamento', ultimoAndamento:'2026-10-20', ultimaConferencia:null,
+            protocoloTri7:'180.00'+i, numeroOsTri7:'20261020-0'+i, valorPagoOnr:530.07, valorUsado:200, saldoOs:330.07,
+            dataCertificacao:i===2?'2026-10-21':i===3?'2027-01-12':null,
             historico:[], protocoloRtd:i === 0 ? '20260000000000001' : '', atualizadoEm:'2026-10-20T12:00:00Z',
-            rtd:i === 0 ? [{protocolo:'20260000000000002',novo:false,situacao:'Orçamento',eventos:[]}] : [],
+            rtd:i===0 ? ['20260000000000001','20260000000000002'].map(protocolo=>({
+                protocolo,novo:false,situacao:'Orçamento',eventos:[],dados:{Situacao:'Orçamento'},
+                consultadoEm:new Date().toISOString(),vinculo:'ENVIO_AERI'
+            })) : [],
             situacaoConferencia:{classe:'cinza',rotulo:'Falta conferir',detalhe:'',ordem:3},
         }));
         const envios = [];
@@ -47,6 +53,14 @@ const root = path.resolve(__dirname, '..');
             }
             if (url.pathname === '/api/sessao') return json({csrfToken:'teste-sintetico'});
             if (url.pathname === '/api/intimacoes') return json(registros);
+            if(url.pathname.endsWith('/ordens-servico')){
+                assert.equal(route.request().method(),'GET');
+                const item=registros.find(r=>url.pathname.includes('/'+r.id+'/'));
+                return json({protocolo:item.protocoloTri7,ordens:[
+                    {numero:'2026102011',saldo:'120.58',situacao:'Aberta',atualizadoEm:'2026-12-30'},
+                    {numero:'2026102012',saldo:null}
+                ]});
+            }
             if (url.pathname.endsWith('/conferir')) {
                 const dados = route.request().postDataJSON() || {};
                 envios.push(dados);
@@ -66,9 +80,9 @@ const root = path.resolve(__dirname, '..');
             return route.abort();
         });
         await page.goto('https://aeri-teste.invalid/');
-        const fila = page.locator('#rotina-fila [data-selecionar-intimacao]');
-        await fila.first().waitFor();
-        assert.equal(await fila.count(),6);
+        await page.locator('#esteira-in button[data-go="p0"]').waitFor({timeout:6000});
+        assert.equal(await page.locator('.rotina-cobertura,.rotina-fila-painel').count(),0);
+        assert(await page.locator('#rotina-foco').isHidden());
         assert.equal(await page.locator('.sidebar-nav .nav-item:not(button)').count(),0,'Navegação usa botões nativos');
         const folhas=await page.evaluate(()=>[...document.styleSheets].map(s=>s.href || ''));
         assert(folhas.findIndex(s=>s.includes('rtd_intimacoes.css')) < folhas.findIndex(s=>s.includes('sync-theme.css')));
@@ -77,13 +91,41 @@ const root = path.resolve(__dirname, '..');
         const foco=page.locator('#rotina-foco');
         page.setDefaultTimeout(6000);
         const painel = page.locator('#esteira-in');
-        assert(await painel.locator('[data-fase="0"]').isVisible());
-        await painel.screenshot({path:path.join(require('os').tmpdir(),'aeri-in-geral.png')});
-        await painel.locator('[data-fase="0"]').click();
+        assert(await painel.locator('button[data-go="p0"]').isVisible());
+        await page.locator('#in-painel').screenshot({path:path.join(require('os').tmpdir(),'aeri-in-geral.png')});
+        await page.locator('#in-acoes summary').click();
+        await page.locator('[aria-controls=in-oficio]').click();
+        assert(await page.locator('#in-oficio').isVisible());
+        await page.locator('#in-acoes summary').click();
+        await page.locator('[aria-controls=in-prazos]').click();
+        assert(await page.locator('#in-prazos').isVisible());
+        assert(await page.locator('#in-oficio').isHidden());
+        await page.locator('#in-acoes summary').click();
+        await page.locator('[aria-controls=in-prazos]').click();
+        await painel.locator('button[data-go="p0"]').click();
         await painel.screenshot({path:path.join(require('os').tmpdir(),'aeri-in-rtd.png')});
+        await painel.locator('[data-go="rtd"]').first().click();
         await painel.locator('[data-abrir="teste-0"]').click();
         assert.equal(await foco.locator('h2').textContent(),'IN00000001X');
-        await painel.locator('[data-enviar="teste-0"]').click();
+        const aba=async nome=>{
+            if (!await foco.locator('.in-abas').count()) {
+                const atual=await foco.locator('h2').textContent();
+                const id=registros.find(i=>i.protocolo===atual).id;
+                await fechar();
+                await page.locator('#in-acoes summary').click();
+                await page.locator('#in-operacoes').selectOption(id);
+            }
+            await foco.getByRole('tab',{name:nome,exact:true}).click();
+        };
+        const fechar=()=>foco.locator('[data-fechar-ficha]').click();
+        const abrir=i=>painel.locator('[data-abrir="teste-'+i+'"]').first().click();
+        assert(await painel.isHidden());
+        await foco.getByText(/120,58/).waitFor();
+        assert.equal(await foco.getByText('Saldo não informado').count(),1);
+        assert.equal(await foco.locator('[role=tab]').count(),0);
+        assert.equal(await foco.locator('button:not([data-fechar-ficha])').count(),2);
+        await foco.screenshot({path:path.join(require('os').tmpdir(),'aeri-in-ficha.png')});
+        await foco.locator('[data-acao=novo-envio-rtd]').click();
         const montar = page.locator('#montagem-rtd');
         await montar.locator('summary').click();
         const pdfs = await page.evaluate(async()=>{
@@ -106,33 +148,41 @@ const root = path.resolve(__dirname, '..');
         await montar.screenshot({path:path.join(require('os').tmpdir(),'aeri-in-pdf.png')});
         assert.equal(await page.locator('#rtd-arquivo-notificacao').inputValue(),'');
         await page.locator('#btn-fechar-rtd-notificacao').click();
-        await painel.locator('[data-enviar="teste-1"]').click();
+        await fechar();
+        await abrir(1);
+        await foco.locator('[data-acao=novo-envio-rtd]').click();
         assert.equal(await montar.locator('li').count(),0);
         await page.locator('#btn-fechar-rtd-notificacao').click();
-        await painel.locator('summary').click();
-        page.setDefaultTimeout(30000);
-        const documentos=foco.getByRole('button',{name:'Preparar Documentos',exact:true});
+        await fechar();
+        await abrir(0);
+        await aba('Documentos');
+        const documentos=foco.getByRole('button',{name:'Preparar documentos',exact:true});
         assert(await documentos.isVisible());
-        assert.deepEqual(await foco.locator('.mesa-ferramentas button').evaluateAll(bs=>bs.slice(-2).map(b=>b.textContent)),['Preparar Documentos','Preparar envio ao RTD']);
         await documentos.click();
         assert(await page.locator('#modal-documentos-intimacao').isVisible());
         assert.equal(await page.locator('#doc-int-in').inputValue(),'IN00000001X');
         await page.locator('#btn-fechar-documentos-intimacao').click();
+        await aba('Histórico');
+        await foco.getByText('Nenhum evento registrado.').waitFor();
+        await aba('Resumo');
         assert(await foco.getByText('20260000000000001',{exact:true}).isVisible());
         assert(await foco.getByText('20260000000000002',{exact:true}).isVisible());
+        await aba('Andamento');
         assert(await foco.locator('.mesa-confirmar').isDisabled());
         await foco.getByLabel('Mesmo andamento',{exact:false}).check();
         assert.equal(envios.length,0,'Selecionar opção não salva');
         await foco.getByRole('button',{name:'Registrar conferência sem alteração'}).click();
         await page.locator('#mesa-feedback').waitFor({state:'visible'});
         assert.equal(envios.length,1);
-        assert.equal(await fila.count(),6,'IN conferido continua na fila');
+        assert(await painel.isHidden());
         assert.equal(await foco.locator('h2').textContent(),'IN00000001X');
         await foco.getByLabel('Mesmo andamento',{exact:false}).check();
         assert(await foco.locator('.mesa-confirmar').isDisabled(),'Evita dupla conferência sem alteração');
         await foco.getByRole('radio',{name:'Novo andamento Encontrei uma movimentação diferente.'}).check();
         await foco.locator('[name=novoAndamento]').fill('Orçamento disponível');
         await foco.locator('[name=dataAndamento]').fill('2026-10-23');
+        await aba('Resumo');
+        await aba('Andamento');
         await page.evaluate(()=>window.recarregarMesa());
         assert.equal(await foco.locator('[name=novoAndamento]').inputValue(),'Orçamento disponível','Polling preserva rascunho');
         assert.equal(await foco.locator('[name=dataAndamento]').inputValue(),'2026-10-23');
@@ -140,27 +190,48 @@ const root = path.resolve(__dirname, '..');
         await page.waitForFunction(()=>document.querySelector('.mesa-referencia strong')?.textContent==='Orçamento disponível');
         assert.equal(envios[1].dataAndamento,'2026-10-23');
         assert.equal(envios[1].nomeAndamento,'Orçamento disponível');
+        await fechar();
+        const fila = painel.locator('.entry[data-abrir]');
         const busca = page.locator('#busca-intimacao');
-        for (const [termo,total] of [['BANCO EXEMPLO',1],['Pessoa Exemplo 3',1],['IN00000004X',1],['20260000000000002',1],['',6]]) {
+        for (const [termo,total] of [['BANCO EXEMPLO',1],['Pessoa Exemplo 3',1],['IN00000004X',1],['180003',1],['20260000000000002',1]]) {
             await busca.fill(termo); assert.equal(await fila.count(),total,`Busca ${termo}`);
         }
-        for (const fase of ['EDITAL','CONSOLIDACAO']) {
-            await page.locator(`[data-fase=${fase}]`).click();
-            assert.equal(await foco.locator('.rotina-in-protocolo-rtd').count(),0);
+        assert.match(await fila.locator('.in-saldo-lista').innerText(),/120,58/);
+        await abrir(0);
+        await page.keyboard.press('Escape');
+        assert.equal(await busca.inputValue(),'20260000000000002');
+        await busca.fill('');
+        const lixeira=page.locator('[data-lixeira-intimacoes]');
+        await lixeira.click();
+        await fila.first().waitFor();
+        await abrir(0);
+        assert.equal(await foco.locator('[data-acao=novo-envio-rtd],[data-acao=editar]').count(),0);
+        assert.equal(await foco.locator('[data-acao=restaurar]').count(),1);
+        await fechar();
+        await lixeira.click();
+        if (await page.locator('#in-crumb [data-go=home]').count()) await page.locator('#in-crumb [data-go=home]').click();
+        await painel.locator('button[data-go="p0"]').waitFor();
+        for (const fase of [1,2]) {
+            await painel.locator('button[data-go="p'+fase+'"]').click();
+            await painel.locator('[data-abrir]').first().click();
             assert.equal(await foco.locator('[data-acao=novo-envio-rtd]').count(),0);
+            await fechar();
+            await page.locator('#in-crumb [data-go=home]').click();
         }
-        await page.locator('[data-fase=TODAS]').click();
-        await page.locator('[data-selecionar-intimacao="teste-1"]').click();
+        await painel.locator('button[data-go="p0"]').click();
+        await painel.locator('[data-go="rtd"]').first().click();
+        await abrir(1);
+        await aba('Andamento');
         falhar=true;
         await foco.getByLabel('Mesmo andamento',{exact:false}).check();
         await foco.locator('.mesa-confirmar').click();
         await page.waitForFunction(()=>!document.querySelector('.mesa-editor fieldset').disabled);
+        await aba('Resumo');
         assert.equal(await foco.locator('.rotina-in-estado').textContent(),'Falta conferir','Falha não confirma item');
         falhar=false;
-        await page.locator('[data-selecionar-intimacao="teste-0"]').click();
-        assert((await page.locator('.rotina-fila-painel').boundingBox()).x < (await foco.boundingBox()).x,'Fila à esquerda e comparação à direita');
-        const cores=await page.evaluate(()=>['.rotina-in-cartao','.mesa-referencia','.mesa-consulta','.rotina-fila-painel'].map(s=>getComputedStyle(document.querySelector('#page-rotina '+s)).backgroundColor));
-        assert(cores.every(c=>c==='rgb(255, 255, 255)'),JSON.stringify(cores));
+        await fechar();
+        await abrir(0);
+        await aba('Andamento');
         await page.evaluate(()=>window.scrollTo(0,0));
         await page.evaluate(()=>window.mostrarPaginaTeste('inicio'));
         await page.evaluate(()=>window.mostrarPaginaTeste('rotina'));
@@ -176,8 +247,17 @@ const root = path.resolve(__dirname, '..');
         await page.setViewportSize({width:390,height:844});
         assert(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth),'Sem overflow horizontal');
         await page.screenshot({path:path.join(require('os').tmpdir(),'aeri-mesa-real-mobile.png'),fullPage:true});
+        await aba('Resumo');
+        await fechar();
+        await abrir(0);
+        assert(await foco.locator('[data-fechar-ficha]').evaluate(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;}));
+        await foco.screenshot({path:path.join(require('os').tmpdir(),'aeri-in-celular.png')});
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
+        await aba('Andamento');
         await page.evaluate(async()=>{document.body.dataset.perfil='USUARIO';window.aeriPermissoes={};await window.recarregarMesa();});
         assert.equal(await foco.locator('[data-mesa-conferencia]').count(),0,'Perfil sem permissão não registra conferência');
+        await aba('Resumo');
+        assert.equal(await foco.locator('[data-acao=novo-envio-rtd],[data-acao=editar]').count(),0);
         assert.deepEqual(erros,[]);
         console.log('OK Mesa: seis INs, busca, fases, RTD, confirmação explícita, data, rascunho, erro, tema branco e mobile.');
     } finally {await browser.close();}
